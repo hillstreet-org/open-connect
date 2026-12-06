@@ -45,7 +45,8 @@ function AuthPage() {
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const { loginWithPassword, loginWithPopup, loginWithRedirect, logout, getSession, isLoading } = useAuth();
+  const { loginWithPassword, loginWithPopup, loginWithRedirect, logout, getSession, isLoading } =
+    useAuth();
 
   useEffect(() => {
     const callbackError = parseAuthCallbackError(window.location.href);
