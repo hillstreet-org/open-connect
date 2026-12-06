@@ -267,7 +267,10 @@ function hostedAuthRedirect(request: Request, url: URL): Response | null {
 
   const isAdminHost = url.hostname === "admin.open-connect.site";
   const signup = !isAdminHost && (path === "/sign-up" || url.searchParams.get("mode") === "signup");
-  const destination = new URL(signup ? "/sign-up" : "/sign-in", "https://accounts.open-connect.site");
+  const destination = new URL(
+    signup ? "/sign-up" : "/sign-in",
+    "https://accounts.open-connect.site",
+  );
   destination.searchParams.set(
     "redirect_url",
     isAdminHost ? "https://admin.open-connect.site/admin" : "https://open-connect.site/dashboard",
