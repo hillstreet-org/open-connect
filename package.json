@@ -56,9 +56,9 @@
     "openclaw:exports:verify": "python3 scripts/generate_openclaw_exports.py --verify-build"
   },
   "dependencies": {
-    "@auth0/auth0-spa-js": "^2.31.0",
     "@browserbasehq/sdk": "2.24.0",
     "@cfworker/json-schema": "^4.1.4",
+    "@clerk/tanstack-react-start": "^1.7.26",
     "@data-client/react": "0.18.2",
     "@data-client/rest": "0.18.2",
     "@hookform/resolvers": "^7.0.3",

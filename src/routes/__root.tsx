@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DataProvider } from "@data-client/react";
 import {
@@ -138,8 +139,10 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
-        <Scripts />
+        <ClerkProvider>
+          {children}
+          <Scripts />
+        </ClerkProvider>
       </body>
     </html>
   );
