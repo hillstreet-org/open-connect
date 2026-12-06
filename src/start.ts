@@ -28,5 +28,9 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware, clerkMiddleware()],
+  requestMiddleware: [
+    errorMiddleware,
+    csrfMiddleware,
+    ...(process.env.CLERK_SECRET_KEY ? [clerkMiddleware()] : []),
+  ],
 }));
