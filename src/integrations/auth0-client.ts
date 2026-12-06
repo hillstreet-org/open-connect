@@ -3,7 +3,7 @@ import { createAuth0Client, type Auth0Client } from "@auth0/auth0-spa-js";
 
 const AUTH0_DOMAIN = import.meta.env["VITE_AUTH_DOMAIN"] ?? "dev-yd7je5twh6ug2h5v.us.auth0.com";
 const AUTH0_CLIENT_ID =
-  import.meta.env["VITE_AUTH_CLIENT_ID"] ?? "PPaN2Sm8hIpsRD0E6NbiGpVS2m8nqpl1";
+  import.meta.env["VITE_AUTH_CLIENT_ID"] ?? "kGCA7YgY8hJti4KHbT2aXvGr9tnpp9Um";
 const AUTH0_AUDIENCE =
   import.meta.env["VITE_AUTH_AUDIENCE"] ?? `https://dev-yd7je5twh6ug2h5v.us.auth0.com/api/v2/`;
 
