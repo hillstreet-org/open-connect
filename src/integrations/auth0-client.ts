@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createAuth0Client, type Auth0Client } from "@auth0/auth0-spa-js";
 
 const AUTH0_DOMAIN = import.meta.env["VITE_AUTH_DOMAIN"] ?? "dev-yd7je5twh6ug2h5v.us.auth0.com";
-const AUTH0_CLIENT_ID = import.meta.env["VITE_AUTH_CLIENT_ID"] ?? "PPaN2Sm8hIpsRD0E6NbiGpVS2m8nqpl1";
-const AUTH0_AUDIENCE = import.meta.env["VITE_AUTH_AUDIENCE"] ?? `https://dev-yd7je5twh6ug2h5v.us.auth0.com/api/v2/`;
+const AUTH0_CLIENT_ID =
+  import.meta.env["VITE_AUTH_CLIENT_ID"] ?? "PPaN2Sm8hIpsRD0E6NbiGpVS2m8nqpl1";
+const AUTH0_AUDIENCE =
+  import.meta.env["VITE_AUTH_AUDIENCE"] ?? `https://dev-yd7je5twh6ug2h5v.us.auth0.com/api/v2/`;
 
 export interface Auth0Session {
   user: { email?: string; name?: string; sub?: string } | undefined;
