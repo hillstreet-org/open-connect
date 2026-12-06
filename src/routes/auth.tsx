@@ -62,47 +62,34 @@ function AuthPage() {
           : callbackError.description,
       );
     }
-    const {
-      data: { subscription },
-    } = getSession((event, session) => {
-      if (event === "PASSWORD_RECOVERY") {
-        setMode("update_password");
-        return;
-      }
-      if (event === "SIGNED_IN" && session && mode !== "update_password") {
-        window.location.assign(returnTo);
-      }
-    });
 
     void getSession().then(({ data }) => {
       if (data.session && mode !== "update_password" && mode !== "reset") {
         window.location.assign(returnTo);
       }
     });
-
-    return () => subscription.unsubscribe();
-  }, [navigate, mode, returnTo]);
+  }, [navigate, mode, returnTo, getSession]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     try {
       if (mode === "signin") {
-        await loginWithPassword({ email, password });
+        await loginWithPassword(email, password);
         toast.success("Welcome back");
         window.location.assign(returnTo);
       } else if (mode === "signup") {
-        await loginWithPopup({ email, password, options: { screen_hint: "signup" } });
+        await loginWithPopup();
         toast.success("Account created. Check your email to verify it.");
         setMode("signin");
       } else if (mode === "reset") {
-        await loginWithPopup({ email, password, options: { screen_hint: "forgot_password" } });
+        await loginWithPopup();
         toast.success("Password reset email sent. Open the link to set a new password.");
         setMode("signin");
       } else if (mode === "update_password") {
         if (password.length < 8) throw new Error("Password must be at least 8 characters");
         if (password !== confirmPassword) throw new Error("Passwords do not match");
-        await loginWithPopup({ email, password, options: { screen_hint: "update_password" } });
+        await loginWithPopup();
         toast.success("Password updated");
         window.location.assign(returnTo);
       }
@@ -117,7 +104,7 @@ function AuthPage() {
   async function handleOAuth(provider: "github" | "google") {
     setBusy(true);
     try {
-      await loginWithPopup({ provider });
+      await loginWithPopup(provider);
       // Browser navigates to provider; keep busy until redirect
     } catch (error) {
       setBusy(false);

@@ -2,7 +2,7 @@
   "name": "open-connect",
   "version": "1.0.0",
   "private": true,
-  "description": "Open-Connect single AI gateway \u2014 MCP, models, skills, plugins, connectors on open-connect.site",
+  "description": "Open-Connect single AI gateway — MCP, models, skills, plugins, connectors on open-connect.site",
   "sideEffects": false,
   "type": "module",
   "scripts": {
@@ -56,6 +56,7 @@
     "openclaw:exports:verify": "python3 scripts/generate_openclaw_exports.py --verify-build"
   },
   "dependencies": {
+    "@auth0/auth0-spa-js": "^2.31.0",
     "@browserbasehq/sdk": "2.24.0",
     "@cfworker/json-schema": "^4.1.4",
     "@data-client/react": "0.18.2",
