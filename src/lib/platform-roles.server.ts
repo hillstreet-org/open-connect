@@ -55,7 +55,9 @@ export async function readPlatformRoleAssignments() {
   const db = await roleDatabase();
   const client = await clerkClient();
   const { results } = await db
-    .prepare("SELECT id, user_id, role, created_at FROM platform_role_assignments ORDER BY created_at DESC LIMIT 200")
+    .prepare(
+      "SELECT id, user_id, role, created_at FROM platform_role_assignments ORDER BY created_at DESC LIMIT 200",
+    )
     .all<RoleRow>();
   const emails = new Map<string, string>();
   for (let offset = 0; offset < results.length; offset += 100) {
@@ -82,7 +84,8 @@ export async function writePlatformRole(email: string, role: RoleRow["role"]) {
     ),
   );
   const user = candidates[0];
-  if (candidates.length !== 1 || !user) throw new Error("A unique verified Clerk account is required");
+  if (candidates.length !== 1 || !user)
+    throw new Error("A unique verified Clerk account is required");
   if (user.id === ownerId()) throw new Error("The configured owner role cannot be changed");
 
   const db = await roleDatabase();

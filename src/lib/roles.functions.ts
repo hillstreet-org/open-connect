@@ -22,7 +22,5 @@ export const assignRole = createServerFn({ method: "POST" })
   .handler(({ data }) => writePlatformRole(data.email, data.role));
 
 export const revokeRole = createServerFn({ method: "POST" })
-  .validator((input: unknown) =>
-    z.object({ user_id: z.string().trim().min(1), role }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ user_id: z.string().trim().min(1), role }).parse(input))
   .handler(({ data }) => deletePlatformRole(data.user_id, data.role));
