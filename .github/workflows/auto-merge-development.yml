@@ -8,16 +8,25 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pull-requests: write
+
+concurrency:
+  group: promote-development-to-staging
+  cancel-in-progress: false
 
 jobs:
   promote:
     name: Open promotion PR
     if: >
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'development')
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'development')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       OPEN_CONNECT_GITHUB_APP_ID: ${{ secrets.OPEN_CONNECT_GITHUB_APP_ID }}
       OPEN_CONNECT_GITHUB_APP_PRIVATE_KEY: ${{ secrets.OPEN_CONNECT_GITHUB_APP_PRIVATE_KEY }}
@@ -38,9 +47,35 @@ jobs:
             const base = 'staging';
             const head = 'development';
             const repository = { owner: context.repo.owner, repo: context.repo.repo };
+            const { data: branch } = await github.rest.repos.getBranch({
+              ...repository,
+              branch: head,
+            });
+            const candidate = branch.commit.sha;
+            const validatedRun = context.payload.workflow_run;
+            if (validatedRun) {
+              if (validatedRun.head_sha !== candidate) {
+                core.info('Development advanced while CI was running. Wait for CI on its new head.');
+                return;
+              }
+            } else {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                ...repository,
+                workflow_id: 'ci.yml',
+                branch: head,
+                event: 'push',
+                head_sha: candidate,
+                per_page: 1,
+              });
+              if (data.workflow_runs[0]?.conclusion !== 'success') {
+                core.setFailed('Development must pass push CI at its current head before promotion.');
+                return;
+              }
+            }
+
             const { data: comparison } = await github.rest.repos.compareCommitsWithBasehead({
               ...repository,
-              basehead: `${base}...${head}`,
+              basehead: `${base}...${candidate}`,
             });
             if (comparison.ahead_by === 0) {
               core.info('No development commits to promote.');
@@ -54,6 +89,14 @@ jobs:
             });
             if (prs.length) {
               core.info(`Existing promotion PR #${prs[0].number}`);
+              return;
+            }
+            const { data: current } = await github.rest.repos.getBranch({
+              ...repository,
+              branch: head,
+            });
+            if (current.commit.sha !== candidate) {
+              core.info('Development advanced during the promotion check.');
               return;
             }
             const { data: pr } = await github.rest.pulls.create({
