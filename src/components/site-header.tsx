@@ -99,7 +99,9 @@ export function SiteHeader() {
           ) : (
             <>
               <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex">
-                <Link reloadDocument to="/auth">Sign in</Link>
+                <Link reloadDocument to="/auth">
+                  Sign in
+                </Link>
               </Button>
               <Button asChild size="sm" className="hidden sm:inline-flex">
                 <Link reloadDocument to="/auth" search={{ mode: "signup" }}>

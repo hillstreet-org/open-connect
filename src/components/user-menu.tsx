@@ -23,13 +23,7 @@ function initials(name: string, email: string) {
   return base.slice(0, 2).toUpperCase();
 }
 
-function AccountMenuItems({
-  showAdmin,
-  onSignOut,
-}: {
-  showAdmin: boolean;
-  onSignOut: () => void;
-}) {
+function AccountMenuItems({ showAdmin, onSignOut }: { showAdmin: boolean; onSignOut: () => void }) {
   return (
     <>
       {showAdmin ? (
@@ -108,7 +102,9 @@ export function UserMenu({ sidebar = false }: { sidebar?: boolean }) {
     return (
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="sm">
-          <Link reloadDocument to="/auth">Sign in</Link>
+          <Link reloadDocument to="/auth">
+            Sign in
+          </Link>
         </Button>
         <Button asChild size="sm">
           <Link reloadDocument to="/auth" search={{ mode: "signup" }}>
