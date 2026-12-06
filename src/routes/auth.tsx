@@ -76,8 +76,8 @@ function AuthPage() {
     try {
       if (mode === "signin") {
         await loginWithPassword(email, password);
-        toast.success("Welcome back");
-        window.location.assign(returnTo);
+        // loginWithPassword redirects to Auth0 Universal Login;
+        // session check + redirect happens after callback in useEffect.
       } else if (mode === "signup") {
         await loginWithPopup();
         toast.success("Account created. Check your email to verify it.");
