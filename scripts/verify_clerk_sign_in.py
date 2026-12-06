@@ -1,0 +1,44 @@
+"""Check production login redirects without submitting credentials."""
+
+from http.client import HTTPSConnection
+from urllib.parse import parse_qs, urlsplit
+
+PORTAL = "accounts.open-connect.site"
+CHECKS = (
+    ("open-connect.site", "/auth", "/sign-in", "https://open-connect.site/dashboard"),
+    ("open-connect.site", "/sign-in", "/sign-in", "https://open-connect.site/dashboard"),
+    ("open-connect.site", "/sign-up", "/sign-up", "https://open-connect.site/dashboard"),
+    ("admin.open-connect.site", "/sign-in", "/sign-in", "https://admin.open-connect.site/admin"),
+)
+
+
+def main():
+    failures = []
+    for host, route, portal_path, return_url in CHECKS:
+        connection = HTTPSConnection(host, timeout=15)
+        try:
+            connection.request("GET", route, headers={"User-Agent": "Open-Connect deploy verification"})
+            response = connection.getresponse()
+            destination = urlsplit(response.getheader("Location") or "")
+            redirect_urls = parse_qs(destination.query).get("redirect_url")
+            if (
+                response.status != 302
+                or destination.scheme != "https"
+                or destination.netloc != PORTAL
+                or destination.path != portal_path
+                or redirect_urls != [return_url]
+            ):
+                failures.append(f"{host}{route}: unexpected login redirect (HTTP {response.status})")
+            else:
+                print(f"{host}{route}: Clerk redirect verified")
+        except (OSError, ValueError) as error:
+            failures.append(f"{host}{route}: {type(error).__name__}")
+        finally:
+            connection.close()
+
+    if failures:
+        raise SystemExit("\n".join(failures))
+
+
+if __name__ == "__main__":
+    main()
