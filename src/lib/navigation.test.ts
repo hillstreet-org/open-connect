@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { adminTab, settingsTab, settingsTabList } from "./settings-navigation.ts";
+import { cloudBrowserSection, cloudBrowserSections } from "./cloud-browser-sections.ts";
+import {
+  adminTab,
+  developerSection,
+  developerSections,
+  legacySettingsRedirect,
+  settingsTab,
+  settingsTabList,
+} from "./settings-navigation.ts";
 import { isAppPath } from "./shell.ts";
 import {
   appCategories,
@@ -92,14 +100,23 @@ test("connection surfaces remain internal and separate from Marketplace", () => 
     path.join(sourceRoot, "routes/_authenticated/integrations.tsx"),
     "utf8",
   );
+  // Developer page: tokens, OAuth apps you build, and apps you authorized.
   assert.ok(integrations.includes("<ApiKeysCard />"));
-  assert.ok(integrations.includes("setTelegramOpen(true)"));
-  assert.ok(integrations.includes("inbound-integrations.functions"));
+  assert.ok(integrations.includes("<OAuthIntegrationsCard />"));
+  assert.ok(integrations.includes("<AuthorizedAppsCard />"));
   assert.ok(!integrations.includes("universal-connector-dialog"));
   assert.ok(!integrations.includes("Remote MCP servers"));
-  for (const section of ['id="api-key"', 'id="apps"']) {
-    assert.ok(integrations.includes(section), "Missing integration section " + section);
+  // One hub: access (tokens, OAuth apps, authorized apps) and integrations
+  // (webhooks, Telegram + notification channels). Nothing is repeated in Settings.
+  for (const section of developerSections) {
+    assert.ok(
+      integrations.includes(`<TabsContent value="${section}"`),
+      "Missing hub tab panel " + section,
+    );
   }
+  assert.ok(integrations.includes("<IncomingWebhooks"));
+  assert.ok(integrations.includes("<TelegramIntegrationCard />"));
+  assert.ok(integrations.includes("<NotificationChannels"));
   assert.ok(!integrations.includes("ai-agents"), "AI Agents section should stay removed");
 
   const inboundMigration = readFileSync(
@@ -129,11 +146,15 @@ test("Settings keeps only personal tabs and duplicates no sidebar destinations",
   assert.ok(!userMenu.includes('to="/api-keys"'));
 
   // Settings keeps personal tabs only, in this order.
-  assert.deepEqual(settingsTabList(), ["profile", "security", "data", "integrations"]);
-  assert.ok(
-    settings.indexOf('value="data">Data Controls') <
-      settings.indexOf('value="integrations">Integrations'),
-  );
+  assert.deepEqual(settingsTabList(), ["profile", "security", "data"]);
+  assert.ok(!settings.includes('value="integrations"'));
+  for (const component of ["IncomingWebhooks", "NotificationChannels", "TelegramIntegrationCard"])
+    assert.ok(!settings.includes(component), "Settings duplicates " + component);
+  // Old #integrations links land on the hub.
+  assert.equal(legacySettingsRedirect("#integrations"), "webhooks");
+  assert.equal(legacySettingsRedirect("#profile"), null);
+  assert.equal(developerSection("apps"), "apps");
+  assert.equal(developerSection("bogus"), "api-key");
 
   // Every destination that already has a sidebar entry must not be repeated as a Settings card.
   for (const route of [
@@ -158,10 +179,8 @@ test("Settings keeps only personal tabs and duplicates no sidebar destinations",
     assert.ok(!settings.includes(`title="${title}"`), "Settings repeats card " + title);
   }
 
-  // Settings links to Apps; Custom MCP is removed from Integrations.
-  for (const section of ["apps"]) {
-    assert.ok(settings.includes('href="/integrations?section=' + section + '"'));
-  }
+  // Integrations live only in the Developer & integrations hub.
+  assert.ok(!settings.includes('href="/integrations?section=apps"'));
   assert.ok(!settings.includes('href="/integrations?section=custom-mcp"'));
   assert.ok(!settings.includes('href="/integrations?section=api-key"'));
   assert.ok(!settings.includes('href="/integrations?section=ai-agents"'));
@@ -402,10 +421,10 @@ test("Discover keeps Marketplace and Resources while resource types stay in the 
   );
 });
 
-test("Connections keeps Connectors, Credentials, AI Gateway, and AI Agency", () => {
+test("Connections keeps Connectors, Credentials, AI Gateway, and AI Factory", () => {
   assert.deepEqual(
     appCategories.find((group) => group.id === "connections")?.items.map((item) => item.label),
-    ["Connectors", "Credentials", "AI Gateway", "AI Agency"],
+    ["Connectors", "Credentials", "AI Gateway", "AI Factory"],
   );
 });
 
@@ -684,9 +703,8 @@ test("back navigation uses parents, clears section routes and stays absent on ma
   assert.equal(publicBackTarget("/"), null);
   assert.equal(publicBackTarget("/dashboard/"), null);
   assert.deepEqual(workspaceBackTarget("/integrations/"), {
-    to: "/settings",
-    hash: "integrations",
-    label: "Back to settings",
+    to: "/dashboard",
+    label: "Back to workspace",
   });
   assert.equal(workspaceBackTarget("/settings", "data")?.to, "/settings");
   assert.equal(workspaceBackTarget("/settings")?.to, "/dashboard");
@@ -712,13 +730,44 @@ test("public homepage removes Marketplace header navigation while preserving wor
   assert.ok(!project.includes("Back to projects"));
 });
 
-test("cloud computer is available from the single browser workspace", () => {
+test("cloud computer is a separate cloud workspace destination", () => {
   const cloud = appCategories.find((category) => category.id === "cloud");
   assert.ok(cloud?.items.some((item) => item.to === "/cloud-browser"));
-  assert.ok(!cloud?.items.some((item) => item.to === "/cloud-computer"));
-  const oldRoute = readFileSync(
+  assert.ok(cloud?.items.some((item) => item.to === "/cloud-computer"));
+  const computerIndex = cloud?.items.findIndex((item) => item.to === "/cloud-computer") ?? -1;
+  const browserIndex = cloud?.items.findIndex((item) => item.to === "/cloud-browser") ?? -1;
+  assert.equal(computerIndex, browserIndex + 1);
+  const route = readFileSync(
     path.resolve(process.cwd(), "src/routes/_authenticated/cloud-computer.tsx"),
     "utf8",
   );
-  assert.match(oldRoute, /redirect\(\{ to: "\/cloud-browser", search: \{ mode: "computer" \}/);
+  assert.match(route, /kind="computer"/);
+  assert.doesNotMatch(route, /redirect/);
+  assert.match(route, /CloudComputerManager/);
+  const browserRoute = readFileSync(
+    path.resolve(process.cwd(), "src/routes/_authenticated/cloud-browser.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(browserRoute, /CloudComputerManager/);
+  // One cloud browser for general use: TinyFish console only, no provider switcher.
+  assert.match(browserRoute, /CloudBrowserConsole/);
+  assert.match(browserRoute, /CloudBrowserSearch/);
+  for (const panel of [
+    "CloudBrowserFetch",
+    "CloudBrowserResearch",
+    "CloudBrowserMonitors",
+    "CloudBrowserDatasets",
+    "CloudBrowserProfilesPanel",
+  ])
+    assert.match(browserRoute, new RegExp(panel));
+  for (const section of cloudBrowserSections)
+    assert.match(browserRoute, new RegExp(`<TabsContent value="${section}"`));
+  assert.equal(cloudBrowserSection("monitor"), "monitor");
+  assert.equal(cloudBrowserSection("bogus"), "agent");
+  assert.doesNotMatch(browserRoute, /PlaywrightBrowser/);
+  assert.doesNotMatch(browserRoute, /CloudBrowserSwitcher/);
+  assert.doesNotMatch(browserRoute, /kind="computer"/);
+  assert.match(browserRoute, /to="\/cloud-computer"/);
+  assert.doesNotMatch(browserRoute, /search=\{\{ mode: "computer"/);
+  assert.doesNotMatch(browserRoute, /mode === "computer"/);
 });

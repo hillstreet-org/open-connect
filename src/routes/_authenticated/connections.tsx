@@ -1,5 +1,6 @@
 import {
   connectionLogin,
+  connectionMethodBadges,
   connectionUsesBrowserLogin,
   connectionReconnectReady,
 } from "@/lib/connection-login";
@@ -7,7 +8,10 @@ import {
   UniversalConnectorDialog,
   type ConnectorInitial,
 } from "@/components/universal-connector-dialog";
-import { refreshConnectorCapabilities } from "@/lib/connector-capabilities.functions";
+import {
+  autoSyncConnectorCapabilities,
+  refreshConnectorCapabilities,
+} from "@/lib/connector-capabilities.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -50,6 +54,7 @@ type CatalogApp = {
   oauth_supported?: boolean;
   connection_method?: string;
   auth_methods?: string[];
+  available_methods?: string[];
   logo?: string;
 };
 
@@ -229,6 +234,18 @@ function ConnectionsPage() {
       if (stale.length) void queryClient.invalidateQueries({ queryKey: ["app-connections"] });
     })();
   }, [user, mine.data, refreshCapabilities, queryClient]);
+  const autoSyncCapabilities = useServerFn(autoSyncConnectorCapabilities);
+  const autoSyncedUser = useRef<string | null>(null);
+  useEffect(() => {
+    if (!user || autoSyncedUser.current === user.id) return;
+    autoSyncedUser.current = user.id;
+    void autoSyncCapabilities({ data: {} })
+      .then((result) => {
+        if (result.refreshed > 0)
+          void queryClient.invalidateQueries({ queryKey: ["app-connections"] });
+      })
+      .catch(() => undefined);
+  }, [user, autoSyncCapabilities, queryClient]);
   const connectMutation = useMutation({
     mutationFn: (input: string | { provider: string; connection_id: string }) =>
       connectFn({ data: typeof input === "string" ? { provider: input } : input }),
@@ -436,10 +453,10 @@ function ConnectionsPage() {
   }, [managedApp, managedConnectionId, mine.data]);
 
   function statusBadgeClass(status: string) {
-    if (status === "connected") return "border-emerald-500/40 bg-emerald-500/10 text-emerald-400";
-    if (status === "pending") return "border-amber-500/40 bg-amber-500/10 text-amber-400";
+    if (status === "connected") return "border-success/40 bg-success/10 text-success";
+    if (status === "pending") return "border-warning/40 bg-warning/10 text-warning";
     if (status === "error" || status === "degraded")
-      return "border-red-500/40 bg-red-500/10 text-red-400";
+      return "border-destructive/40 bg-destructive/10 text-destructive";
     return "";
   }
 
@@ -532,7 +549,7 @@ function ConnectionsPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 shrink-0 border-red-500/50 px-2 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300"
+              className="h-6 shrink-0 border-destructive/50 px-2 text-xs text-destructive hover:bg-destructive/10"
               disabled={uninstallMutation.isPending}
               title={`Remove all ${connections.length} account${connections.length === 1 ? "" : "s"} of ${first.display_name}`}
               onClick={() => uninstallMutation.mutate(connections.map((c) => c.id))}
@@ -565,6 +582,18 @@ function ConnectionsPage() {
             <p className="text-xs text-muted-foreground">
               {`${app.category} · ${connectionLogin(app).label}`}
             </p>
+            {connectionMethodBadges(app).length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {connectionMethodBadges(app).map((badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-full border border-border/70 px-1.5 py-px text-[10px] leading-4 text-muted-foreground"
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         {!user ? (
@@ -581,7 +610,7 @@ function ConnectionsPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 shrink-0 border-blue-600 bg-blue-700 px-2 text-xs text-white hover:bg-blue-800 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400"
+              className="h-6 shrink-0 border-primary/50 bg-primary/10 px-2 text-xs text-primary hover:bg-primary/20 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40"
               disabled={connectMutation.isPending}
               title={
                 app.oauth && !app.oauth_ready
@@ -857,7 +886,7 @@ function ConnectionsPage() {
       )}
 
       <Card className="mt-8 bg-pillar shadow-panel">
-        <CardHeader className="p-5">
+        <CardHeader className="p-4">
           <Badge variant="outline" className="w-fit border-primary/40 text-primary">
             <Lock className="mr-1 size-3" /> Credential boundary
           </Badge>
@@ -927,6 +956,8 @@ function ConnectionsPage() {
             </DialogTitle>
             <DialogDescription>
               Manage each account separately. Adding an account keeps your existing connections.
+              Apps that officially support both methods offer a provider sign-in and an API key or
+              token.
             </DialogDescription>
           </DialogHeader>
           {managedConnections.length > 0 ? (
@@ -984,7 +1015,7 @@ function ConnectionsPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 shrink-0 border-red-500/50 px-2.5 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                        className="h-6 shrink-0 border-destructive/50 px-2.5 text-xs text-destructive hover:bg-destructive/10"
                         disabled={disconnectMutation.isPending}
                         onClick={() => disconnectMutation.mutate(c.id)}
                       >
@@ -1001,7 +1032,7 @@ function ConnectionsPage() {
             </p>
           )}
           <Button
-            className="bg-blue-700 text-white hover:bg-blue-800 hover:text-white"
+            className="bg-primary text-primary-foreground hover:bg-primary/90"
             disabled={
               !managedApp ||
               connectMutation.isPending ||
@@ -1036,6 +1067,33 @@ function ConnectionsPage() {
                 ? connectionLogin(managedApp).action
                 : "Connect account"}
           </Button>
+          {managedApp &&
+          managedApp.connection_method !== "api_key" &&
+          (managedApp.available_methods ?? []).includes("api_key") &&
+          !["custom_mcp", "custom_api", "proton_pass", "proton_drive"].includes(
+            managedApp.provider,
+          ) ? (
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={connectMutation.isPending}
+              onClick={() => {
+                if (!managedApp) return;
+                setConnectionName("");
+                setDescription("");
+                setAuthHeader("X-API-Key");
+                setReconnectId(undefined);
+                setAccountLabel("");
+                setEndpointUrl("");
+                setApiKey("");
+                setSelectedApp(managedApp);
+                closeManagedDialog();
+              }}
+            >
+              <KeyRound aria-hidden="true" className="size-4" />
+              Use an API key or token instead
+            </Button>
+          ) : null}
         </DialogContent>
       </Dialog>
 

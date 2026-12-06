@@ -1,5 +1,6 @@
 import { Validator, type Schema } from "@cfworker/json-schema";
 import { beforeEach, expect, mock, test } from "bun:test";
+import { reviewedResourceFixture } from "./resource-review.fixture";
 
 let post: (args: { request: Request }) => Promise<Response>;
 let authenticated = true;
@@ -11,12 +12,12 @@ let managedReads = 0;
 const managedIdentityReads: string[] = [];
 let savedConnectionRows: Array<Record<string, unknown>> = [];
 const resource = {
+  ...reviewedResourceFixture(),
   slug: "fixture-approved-tool",
   name: "Approved fixture",
   description: null,
   resource_type: "tool",
   installation_type: "mcp",
-  installation_config: { review_state: "approved" },
   verified: true,
 };
 const tables: string[] = [];
@@ -374,7 +375,7 @@ beforeEach(() => {
   tables.length = 0;
   privateReads.length = 0;
   resource.verified = true;
-  resource.installation_config = { review_state: "approved" };
+  resource.installation_config = reviewedResourceFixture().installation_config;
   connectionProvider = "twilio";
   connectionReadOnly = false;
   connectionError = false;
@@ -529,6 +530,64 @@ test("control decisions reject non-admins and bounded keys before approval write
     keyBoundary = boundary;
     await expect(call("decide_control_approval", args)).rejects.toThrow("personal API key");
     expect(tables).not.toContain("control_approvals");
+  }
+});
+
+test("developer access rejects bounded keys before account-wide reads", async () => {
+  scopes = ["mcp:connect", "secrets:read"];
+  for (const boundary of [
+    { organizationId: "fixture-org" },
+    { workspaceId: "fixture-workspace" },
+    { projectId: "fixture-project" },
+  ]) {
+    keyBoundary = boundary;
+    tables.length = 0;
+    const response = await call("list_developer_access");
+    await expectAccessDenied(response);
+    expect(JSON.stringify(await response.json())).toContain("personal context");
+    for (const table of ["api_keys", "oauth_clients", "incoming_webhooks", "notification_channels"])
+      expect(tables).not.toContain(table);
+  }
+});
+
+test("TinyFish cloud browser tools are listed and refuse bounded keys before any credential read", async () => {
+  scopes = ["mcp:connect", "tools:invoke", "connections:read"];
+  const listed = await post({
+    request: new Request("https://fixture.invalid/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    }),
+  });
+  const names = ((await listed.json()).result.tools as { name: string }[]).map((t) => t.name);
+  for (const name of [
+    "cloud_browser_search",
+    "cloud_browser_fetch",
+    "cloud_browser_run",
+    "cloud_browser_get_run",
+    "cloud_browser_cancel_run",
+    "cloud_browser_research_start",
+    "cloud_browser_research_get",
+    "cloud_browser_monitors",
+    "cloud_browser_monitor_create",
+    "cloud_browser_dataset_create",
+    "cloud_browser_dataset_rows",
+  ])
+    expect(names).toContain(name);
+  for (const boundary of [
+    { organizationId: "fixture-org" },
+    { workspaceId: "fixture-workspace" },
+    { projectId: "fixture-project" },
+  ]) {
+    keyBoundary = boundary;
+    tables.length = 0;
+    credentialReads.length = 0;
+    await expect(call("cloud_browser_search", { query: "news" })).rejects.toThrow("personal key");
+    expect(tables).not.toContain("app_connections");
+    expect(credentialReads).toEqual([]);
   }
 });
 
@@ -777,8 +836,16 @@ test("unverified catalog entries remain ineligible for installation", async () =
   expect(tables).not.toContain("capability_installations");
 });
 
-test("verified resources with missing or quarantined review state cannot install", async () => {
-  for (const config of [{}, null, [], { review_state: "quarantined_metadata" }]) {
+test("verified resources without explicit execution and review evidence cannot install", async () => {
+  for (const config of [
+    {},
+    null,
+    [],
+    { review_state: "quarantined_metadata" },
+    { review_state: "approved" },
+    { review_state: "approved", executable: true },
+    { ...reviewedResourceFixture().installation_config, executable: "true" },
+  ]) {
     resource.installation_config = config as typeof resource.installation_config;
     await expect(call("install_capability", { resource_id: resource.slug })).rejects.toThrow(
       "cannot be installed",

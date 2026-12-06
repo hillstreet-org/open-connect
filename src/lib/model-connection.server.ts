@@ -8,7 +8,8 @@ export type SavedModelConnection = {
 };
 
 export type SavedModelUpstream = {
-  name: (typeof COMPATIBLE_GATEWAY_PROVIDERS)[number]["id"] | "litellm";
+  name:
+    (typeof COMPATIBLE_GATEWAY_PROVIDERS)[number]["id"] | "litellm" | "anthropic" | "cloudflare";
   baseUrl: string;
   headers: Record<string, string>;
 };
@@ -41,7 +42,7 @@ function endpointForLiteLlm(metadata: unknown): string {
   }
   const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   const privateAddress =
-    /^(?:0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(hostname) ||
+    /^(?:0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname) ||
     hostname === "::1" ||
     /^(?:fc|fd|fe8|fe9|fea|feb)/.test(hostname);
   if (
@@ -59,9 +60,29 @@ function endpointForLiteLlm(metadata: unknown): string {
   return url.toString().replace(/\/+$/, "");
 }
 
+/** Custom OpenAI-compatible deployments honor a saved endpoint when it differs from the catalog. */
+function customGatewayEndpoint(metadata: unknown, catalogBaseUrl: string): string {
+  if (!metadata || typeof metadata !== "object") return catalogBaseUrl;
+  const raw = (metadata as Record<string, unknown>)["endpoint_url"];
+  if (typeof raw !== "string" || !raw.trim()) return catalogBaseUrl;
+  if (raw.trim().replace(/\/+$/, "") === catalogBaseUrl.replace(/\/+$/, "")) {
+    return catalogBaseUrl;
+  }
+  return endpointForLiteLlm(metadata);
+}
+
 const COMPATIBLE_MODEL_ENDPOINTS: Record<string, string> = Object.fromEntries(
   COMPATIBLE_GATEWAY_PROVIDERS.map((provider) => [provider.id, provider.baseUrl]),
 );
+
+const ANTHROPIC_CATALOG_BASE = "https://api.anthropic.com/v1";
+
+/** Claude subscription (OAuth) accounts are routed through the Anthropic OpenAI-compatible layer. */
+function isSubscriptionConnection(metadata: unknown): boolean {
+  if (!metadata || typeof metadata !== "object") return false;
+  const record = metadata as Record<string, unknown>;
+  return record["mode"] === "oauth_subscription" && record["subscription"] === true;
+}
 
 /** Resolve connected OpenAI-compatible model providers for this user only. */
 export async function savedModelUpstreams(
@@ -76,10 +97,31 @@ export async function savedModelUpstreams(
   const configured: SavedModelUpstream[] = [];
   for (const connection of connections) {
     if (
-      !(connection.provider in COMPATIBLE_MODEL_ENDPOINTS || connection.provider === "litellm") ||
+      !(
+        connection.provider in COMPATIBLE_MODEL_ENDPOINTS ||
+        connection.provider === "litellm" ||
+        connection.provider === "anthropic"
+      ) ||
       connection.status !== "connected"
     ) {
       continue;
+    }
+    // The native Anthropic API is not OpenAI-compatible; only a saved custom
+    // endpoint (a router or proxy serving Claude) or a Claude subscription
+    // account (routed through the Anthropic OpenAI-compatible layer) can
+    // serve /v1 requests.
+    const subscriptionAccount = isSubscriptionConnection(connection.metadata);
+    if (connection.provider === "anthropic" && !subscriptionAccount) {
+      try {
+        if (
+          customGatewayEndpoint(connection.metadata, ANTHROPIC_CATALOG_BASE) ===
+          ANTHROPIC_CATALOG_BASE
+        ) {
+          continue;
+        }
+      } catch {
+        continue;
+      }
     }
     const reference = connection.credential_reference?.match(
       new RegExp(`^credential://${connection.provider}/([0-9a-f-]{36})$`, "i"),
@@ -94,18 +136,42 @@ export async function savedModelUpstreams(
       // A removed/stale account must not prevent the user's other accounts from working.
       continue;
     }
+    let upstreamBaseUrl: string;
+    if (connection.provider === "litellm") {
+      upstreamBaseUrl = endpointForLiteLlm(connection.metadata);
+    } else if (connection.provider === "anthropic" && subscriptionAccount) {
+      upstreamBaseUrl = ANTHROPIC_CATALOG_BASE;
+    } else if (connection.provider === "anthropic") {
+      try {
+        upstreamBaseUrl = customGatewayEndpoint(connection.metadata, ANTHROPIC_CATALOG_BASE);
+      } catch {
+        // An invalid custom Claude endpoint must not block the user's other providers.
+        continue;
+      }
+    } else {
+      try {
+        upstreamBaseUrl = customGatewayEndpoint(
+          connection.metadata,
+          COMPATIBLE_MODEL_ENDPOINTS[
+            connection.provider as Exclude<SavedModelUpstream["name"], "litellm" | "cloudflare">
+          ]!,
+        );
+      } catch {
+        // An invalid custom endpoint must not block the user's other providers.
+        continue;
+      }
+    }
     configured.push({
       name: connection.provider as SavedModelUpstream["name"],
-      baseUrl:
-        connection.provider === "litellm"
-          ? endpointForLiteLlm(connection.metadata)
-          : COMPATIBLE_MODEL_ENDPOINTS[
-              connection.provider as Exclude<SavedModelUpstream["name"], "litellm">
-            ]!,
+      baseUrl: upstreamBaseUrl,
       headers: {
         Authorization: `Bearer ${credential}`,
         "Content-Type": "application/json",
         ...(connection.provider === "openrouter" ? { "X-Title": "Open-Connect" } : {}),
+        // Claude subscription OAuth tokens require the Anthropic OAuth beta header.
+        ...(connection.provider === "anthropic" && subscriptionAccount
+          ? { "anthropic-beta": "oauth-2025-04-20" }
+          : {}),
       },
     });
   }
