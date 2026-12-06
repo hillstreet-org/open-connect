@@ -104,7 +104,8 @@ function AuthPage() {
   async function handleOAuth(provider: "github" | "google") {
     setBusy(true);
     try {
-      await loginWithPopup(provider);
+      // Auth0 connection names: GitHub = "github", Google = "google-oauth2"
+      await loginWithPopup(provider === "google" ? "google-oauth2" : "github");
       // Browser navigates to provider; keep busy until redirect
     } catch (error) {
       setBusy(false);
