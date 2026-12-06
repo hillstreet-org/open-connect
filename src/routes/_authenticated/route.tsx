@@ -1,14 +1,13 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { auth } from "@clerk/tanstack-react-start/server";
+import { readWorkspaceSession } from "@/lib/clerk-session.functions";
 import { WorkspaceShell } from "@/components/workspace-shell";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    // Clerk auth replaces Supabase session verification
-    const { userId } = await auth();
-    if (!userId) throw redirect({ to: "/sign-in/$" });
-    return { user: { id: userId } };
+    const user = await readWorkspaceSession();
+    if (!user) throw redirect({ to: "/sign-in/$" });
+    return { user };
   },
   component: () => (
     <WorkspaceShell>
