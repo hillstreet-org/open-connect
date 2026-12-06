@@ -60,6 +60,8 @@ import { Route as ApiCampaignStudioRouteImport } from './routes/api/campaign-stu
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth/authorize'
 import { Route as OauthRegisterRouteImport } from './routes/oauth/register'
 import { Route as OauthTokenRouteImport } from './routes/oauth/token'
+import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
+import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as V1IndexRouteImport } from './routes/v1/index'
 import { Route as V1ModelsRouteImport } from './routes/v1/models'
 import { Route as AuthenticatedProjectAccessProjectIdRouteImport } from './routes/_authenticated/project-access.$projectId'
@@ -338,6 +340,16 @@ const OauthTokenRoute = OauthTokenRouteImport.update({
   path: '/oauth/token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignInSplatRoute = SignInSplatRouteImport.update({
+  id: '/sign-in/$',
+  path: '/sign-in/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpSplatRoute = SignUpSplatRouteImport.update({
+  id: '/sign-up/$',
+  path: '/sign-up/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const V1IndexRoute = V1IndexRouteImport.update({
   id: '/v1/',
   path: '/v1/',
@@ -458,6 +470,8 @@ export interface FileRoutesByFullPath {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/': typeof V1IndexRoute
   '/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
@@ -523,6 +537,8 @@ export interface FileRoutesByTo {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1': typeof V1IndexRoute
   '/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
@@ -590,6 +606,8 @@ export interface FileRoutesById {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/v1/models': typeof V1ModelsRoute
   '/v1/': typeof V1IndexRoute
   '/_authenticated/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
@@ -657,6 +675,8 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/token'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/v1/models'
     | '/v1/'
     | '/project-access/$projectId'
@@ -722,6 +742,8 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/token'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/v1/models'
     | '/v1'
     | '/project-access/$projectId'
@@ -788,6 +810,8 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/token'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/v1/models'
     | '/v1/'
     | '/_authenticated/project-access/$projectId'
@@ -816,6 +840,8 @@ export interface RootRouteChildren {
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   OauthRegisterRoute: typeof OauthRegisterRoute
   OauthTokenRoute: typeof OauthTokenRoute
+  SignInSplatRoute: typeof SignInSplatRoute
+  SignUpSplatRoute: typeof SignUpSplatRoute
   V1ModelsRoute: typeof V1ModelsRoute
   V1IndexRoute: typeof V1IndexRoute
   ApiInternalSchedulerRoute: typeof ApiInternalSchedulerRoute
@@ -1187,6 +1213,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sign-in/$': {
+      id: '/sign-in/$'
+      path: '/sign-in/$'
+      fullPath: '/sign-in/$'
+      preLoaderRoute: typeof SignInSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up/$': {
+      id: '/sign-up/$'
+      path: '/sign-up/$'
+      fullPath: '/sign-up/$'
+      preLoaderRoute: typeof SignUpSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v1/': {
       id: '/v1/'
       path: '/v1'
@@ -1412,6 +1452,8 @@ const rootRouteChildren: RootRouteChildren = {
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   OauthRegisterRoute: OauthRegisterRoute,
   OauthTokenRoute: OauthTokenRoute,
+  SignInSplatRoute: SignInSplatRoute,
+  SignUpSplatRoute: SignUpSplatRoute,
   V1ModelsRoute: V1ModelsRoute,
   V1IndexRoute: V1IndexRoute,
   ApiInternalSchedulerRoute: ApiInternalSchedulerRoute,
