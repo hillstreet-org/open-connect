@@ -18,8 +18,7 @@ type Statement = {
 
 function roleDatabase() {
   const db = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB") as
-    | { prepare(query: string): Statement }
-    | undefined;
+    { prepare(query: string): Statement } | undefined;
   if (!db) throw new Error("Platform role database is unavailable");
   return db;
 }
