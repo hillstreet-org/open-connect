@@ -31,6 +31,6 @@ export const startInstance = createStart(() => ({
   requestMiddleware: [
     errorMiddleware,
     csrfMiddleware,
-    ...(process.env.CLERK_SECRET_KEY ? [clerkMiddleware()] : []),
+    ...(process.env["CLERK_SECRET_KEY"] ? [clerkMiddleware()] : []),
   ],
 }));
