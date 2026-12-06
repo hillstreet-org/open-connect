@@ -1,5 +1,6 @@
 import { auth, clerkClient } from "@clerk/tanstack-react-start/server";
 import type { AppRole } from "./rbac";
+import { getRuntimeBinding } from "./runtime-env.server";
 
 type RoleRow = {
   id: string;
@@ -15,12 +16,12 @@ type Statement = {
   run(): Promise<unknown>;
 };
 
-async function roleDatabase() {
-  const { env } = (await import("cloudflare:workers")) as {
-    env?: { OPEN_CONNECT_CONTROL_DB?: { prepare(query: string): Statement } };
-  };
-  if (!env?.OPEN_CONNECT_CONTROL_DB) throw new Error("Platform role database is unavailable");
-  return env.OPEN_CONNECT_CONTROL_DB;
+function roleDatabase() {
+  const db = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB") as
+    | { prepare(query: string): Statement }
+    | undefined;
+  if (!db) throw new Error("Platform role database is unavailable");
+  return db;
 }
 
 function ownerId() {
@@ -38,7 +39,7 @@ async function signedInUserId() {
 export async function readMyPlatformRoles(): Promise<AppRole[]> {
   const userId = await signedInUserId();
   if (userId === ownerId()) return ["owner"];
-  const db = await roleDatabase();
+  const db = roleDatabase();
   const row = await db
     .prepare("SELECT role FROM platform_role_assignments WHERE user_id = ?")
     .bind(userId)
@@ -52,7 +53,7 @@ async function requirePlatformOwner() {
 
 export async function readPlatformRoleAssignments() {
   await requirePlatformOwner();
-  const db = await roleDatabase();
+  const db = roleDatabase();
   const client = await clerkClient();
   const { results } = await db
     .prepare(
@@ -88,7 +89,7 @@ export async function writePlatformRole(email: string, role: RoleRow["role"]) {
     throw new Error("A unique verified Clerk account is required");
   if (user.id === ownerId()) throw new Error("The configured owner role cannot be changed");
 
-  const db = await roleDatabase();
+  const db = roleDatabase();
   const row = await db
     .prepare(
       `INSERT INTO platform_role_assignments (id, user_id, role, created_at)
@@ -105,7 +106,7 @@ export async function writePlatformRole(email: string, role: RoleRow["role"]) {
 export async function deletePlatformRole(userId: string, role: RoleRow["role"]) {
   await requirePlatformOwner();
   if (userId === ownerId()) throw new Error("The configured owner role cannot be changed");
-  const db = await roleDatabase();
+  const db = roleDatabase();
   await db
     .prepare("DELETE FROM platform_role_assignments WHERE user_id = ? AND role = ?")
     .bind(userId, role)

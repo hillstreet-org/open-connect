@@ -1,3 +1,11 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const requestBindings = new AsyncLocalStorage<Record<string, unknown>>();
+
+export function getRuntimeBinding(name: string): unknown {
+  return requestBindings.getStore()?.[name];
+}
+
 type RuntimeEnvTarget = Record<string, string | undefined>;
 type RuntimeEnvLoader = () => Promise<unknown>;
 
@@ -53,6 +61,11 @@ export async function runWithRuntimeEnv<T>(
   loadRuntimeEnv: RuntimeEnvLoader = getCloudflareRuntimeEnv,
   target: RuntimeEnvTarget = process.env,
 ): Promise<T> {
-  await hydrateRuntimeEnv(fetchEnv, loadRuntimeEnv, target);
-  return await run();
+  const runtimeEnv = await loadRuntimeEnv();
+  await hydrateRuntimeEnv(fetchEnv, async () => runtimeEnv, target);
+  const bindings = {
+    ...(runtimeEnv && typeof runtimeEnv === "object" ? runtimeEnv : {}),
+    ...(fetchEnv && typeof fetchEnv === "object" ? fetchEnv : {}),
+  };
+  return await requestBindings.run(bindings, run);
 }
