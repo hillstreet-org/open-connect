@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/integrations/auth0-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,6 +45,8 @@ function AuthPage() {
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const { loginWithPassword, loginWithPopup, loginWithRedirect, logout, getSession, isLoading } = useAuth();
+
   useEffect(() => {
     const callbackError = parseAuthCallbackError(window.location.href);
     if (callbackError) {
@@ -61,7 +63,7 @@ function AuthPage() {
     }
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    } = getSession((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         setMode("update_password");
         return;
@@ -71,7 +73,7 @@ function AuthPage() {
       }
     });
 
-    void supabase.auth.getSession().then(({ data }) => {
+    void getSession().then(({ data }) => {
       if (data.session && mode !== "update_password" && mode !== "reset") {
         window.location.assign(returnTo);
       }
@@ -85,34 +87,21 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        await loginWithPassword({ email, password });
         toast.success("Welcome back");
         window.location.assign(returnTo);
       } else if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/auth?returnTo=${encodeURIComponent(returnTo)}`,
-            data: { display_name: displayName || email.split("@")[0] },
-          },
-        });
-        if (error) throw error;
+        await loginWithPopup({ email, password, options: { screen_hint: "signup" } });
         toast.success("Account created. Check your email to verify it.");
         setMode("signin");
       } else if (mode === "reset") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth?mode=update_password&returnTo=${encodeURIComponent(returnTo)}`,
-        });
-        if (error) throw error;
+        await loginWithPopup({ email, password, options: { screen_hint: "forgot_password" } });
         toast.success("Password reset email sent. Open the link to set a new password.");
         setMode("signin");
       } else if (mode === "update_password") {
         if (password.length < 8) throw new Error("Password must be at least 8 characters");
         if (password !== confirmPassword) throw new Error("Passwords do not match");
-        const { error } = await supabase.auth.updateUser({ password });
-        if (error) throw error;
+        await loginWithPopup({ email, password, options: { screen_hint: "update_password" } });
         toast.success("Password updated");
         window.location.assign(returnTo);
       }
@@ -127,20 +116,13 @@ function AuthPage() {
   async function handleOAuth(provider: "github" | "google") {
     setBusy(true);
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${window.location.origin}/auth?returnTo=${encodeURIComponent(returnTo)}`,
-          skipBrowserRedirect: false,
-        },
-      });
-      if (error) throw error;
+      await loginWithPopup({ provider });
       // Browser navigates to provider; keep busy until redirect
     } catch (error) {
       setBusy(false);
       const raw = error instanceof Error ? error.message : String(error);
       const hint = /provider is not enabled|Unsupported provider|validation_failed/i.test(raw)
-        ? ` ${provider === "github" ? "GitHub" : "Google"} is not enabled in Supabase Auth → Providers. Use email/password or enable the provider (see docs/OWNER_AND_AUTH.md).`
+        ? ` ${provider === "github" ? "GitHub" : "Google"} is not enabled in Auth0 → Connections. Use email/password or enable the provider.`
         : "";
       toast.error(`${raw}${hint}`);
     }
@@ -274,7 +256,7 @@ function AuthPage() {
                 </Button>
               </div>
               <p className="pt-1 text-center text-[11px] text-muted-foreground">
-                GitHub/Google require the provider enabled in Supabase Auth. Email always works.
+                Email always works. GitHub/Google require the provider enabled in Auth0.
               </p>
             </>
           ) : null}
