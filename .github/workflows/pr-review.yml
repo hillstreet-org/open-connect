@@ -1,66 +1,77 @@
 name: PR — Reviewer
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main, development]
+    branches: [main, staging, development]
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
   review:
     name: Automated review checklist
-    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.OPEN_CONNECT_RUNNER_TARGET || '"ubuntu-latest"') }}
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
-      pull-requests: write
-      contents: read
+      issues: write
+      pull-requests: read
     env:
       OPEN_CONNECT_GITHUB_APP_CLIENT_ID: Iv23liMHn0ak4IQofH2Z
-      OPEN_CONNECT_GITHUB_APP_PRIVATE_KEY: ${{ secrets.OPEN_CONNECT_GITHUB_APP_PRIVATE_KEY }}
     steps:
       - name: Create GitHub App token
-        if: env.OPEN_CONNECT_GITHUB_APP_CLIENT_ID != '' && env.OPEN_CONNECT_GITHUB_APP_PRIVATE_KEY != ''
         id: app-token
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ env.OPEN_CONNECT_GITHUB_APP_CLIENT_ID }}
           private-key: ${{ secrets.OPEN_CONNECT_GITHUB_APP_PRIVATE_KEY }}
+          permission-issues: write
+          permission-pull-requests: read
 
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          token: ${{ steps.app-token.outputs.token || github.token }}
-
-      - name: Changed files summary
-        id: changes
-        run: |
-          BASE="${{ github.event.pull_request.base.sha }}"
-          HEAD="${{ github.event.pull_request.head.sha }}"
-          echo "### Changed files" > /tmp/review.md
-          git diff --name-status "$BASE"..."$HEAD" >> /tmp/review.md || true
-          echo "" >> /tmp/review.md
-          echo "### Guardrails" >> /tmp/review.md
-          if git diff --name-only "$BASE"..."$HEAD" | grep -E '\.env$|credentials|secret' ; then
-            echo "- ⚠️ Possible secrets in diff — do not merge until reviewed" >> /tmp/review.md
-            echo "secrets_risk=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "- ✅ No obvious secret filenames in diff" >> /tmp/review.md
-            echo "secrets_risk=false" >> "$GITHUB_OUTPUT"
-          fi
-          if git diff --name-only "$BASE"..."$HEAD" | grep -E 'src/routes/well-known/' ; then
-            echo "- ⚠️ well-known routes under src/routes can break TanStack build — prefer src/server.ts" >> /tmp/review.md
-          fi
-          echo "- CI must pass before merge to main" >> /tmp/review.md
-          echo "- Prefer squash merge; keep main deployable" >> /tmp/review.md
-
-      - name: Comment on PR
+      # This workflow uses only GitHub API metadata. Never check out or run PR code here.
+      - name: Update the review checklist
         uses: actions/github-script@v9
         with:
-          github-token: ${{ steps.app-token.outputs.token || github.token }}
+          github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const fs = require('fs');
-            const body = fs.readFileSync('/tmp/review.md', 'utf8');
-            github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: '## Automated reviewer\n\n' + body
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+            const number = context.issue.number;
+            const { data: pr } = await github.rest.pulls.get({ ...repo, pull_number: number });
+            if (pr.state !== 'open' || pr.draft || pr.head.sha !== context.payload.pull_request.head.sha) return;
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...repo,
+              pull_number: number,
+              per_page: 100,
             });
+            const marker = '<!-- open-connect-review-checklist -->';
+            const paths = files.flatMap(file => [file.filename, file.previous_filename].filter(Boolean));
+            const checks = [
+              '- Required validation must pass for this PR.',
+              paths.some(path => /\.env$|credentials|secret/i.test(path))
+                ? '- Review changes to environment, credential, or secret-related paths.'
+                : '- The filename scan found no environment, credential, or secret-related paths.',
+            ];
+            if (files.length < pr.changed_files) checks.push('- The file list is incomplete. Review the remaining changes.');
+            if (paths.some(path => path.startsWith('src/routes/well-known/'))) {
+              checks.push('- Review well-known routes for TanStack build compatibility.');
+            }
+            if (['development', 'staging'].includes(pr.head.ref) && pr.head.repo?.full_name === pr.base.repo.full_name) {
+              checks.push('- Preserve promotion history with a merge commit.');
+            }
+            const body = [marker, '## Automated reviewer', '', 'Commit: ' + pr.head.sha, '',
+              'Changed files: ' + pr.changed_files, '', ...checks].join('\n');
+
+            const params = { ...repo, issue_number: number };
+            const comments = await github.paginate(github.rest.issues.listComments, { ...params, per_page: 100 });
+            const existing = comments.find(comment =>
+              comment.performed_via_github_app?.slug === 'ai-agenteam' &&
+              (comment.body?.startsWith(marker) || comment.body?.startsWith('## Automated reviewer\n')));
+            if (existing?.body === body) return;
+            if (existing) {
+              await github.rest.issues.updateComment({ ...repo, comment_id: existing.id, body });
+              return;
+            }
+            await github.rest.issues.createComment({ ...params, body });
