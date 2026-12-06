@@ -28,7 +28,13 @@ def main():
                 or destination.path != portal_path
                 or redirect_urls != [return_url]
             ):
-                failures.append(f"{host}{route}: unexpected login redirect (HTTP {response.status})")
+                # Report routing differences without including any redirect tokens or queries.
+                failures.append(
+                    f"{host}{route}: unexpected login redirect (HTTP {response.status}); "
+                    f"host={destination.hostname or '(relative or absent)'}, "
+                    f"expected_path={destination.path == portal_path}, "
+                    f"expected_return={redirect_urls == [return_url]}"
+                )
             else:
                 print(f"{host}{route}: Clerk redirect verified")
         except (OSError, ValueError) as error:
