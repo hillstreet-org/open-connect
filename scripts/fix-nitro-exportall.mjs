@@ -66,15 +66,20 @@ for (const file of roots.flatMap((root) => [...walk(root)])) {
   if (source.includes(marker)) continue;
 
   const lines = source.split("\n");
+  // Insertion point: after the leading import block only. Never scan past
+  // executable code (a trailing `export {}` is not an insertion point);
+  // import-free chunks insert at the very top (index 0).
   let insertAfter = -1;
   for (let i = 0; i < lines.length; i++) {
-    if (/^\s*(import|export)\b/.test(lines[i]) || lines[i].startsWith("import ")) {
+    const line = lines[i];
+    if (/^\s*import\b/.test(line)) {
       insertAfter = i;
-    } else if (insertAfter >= 0 && lines[i].trim() !== "") {
-      break;
+      continue;
     }
+    const trimmed = line.trim();
+    if (trimmed === "" || trimmed.startsWith("//") || trimmed.startsWith("/*")) continue;
+    break;
   }
-  if (insertAfter < 0) continue;
 
   // Affected = any helper/interop used before its definition. Hoisting must
   // be transitive (hoisted __exportAll itself calls __defProp at runtime),
@@ -96,14 +101,33 @@ for (const file of roots.flatMap((root) => [...walk(root)])) {
   const helpers = [];
   const interops = [];
   const seen = new Set();
+  // Names bound by static imports anywhere in the chunk. A CJS interop
+  // (`var import_x = __toESM(require_x())`) may only be hoisted when every
+  // `require_*` it calls is such an imported binding; hoisting it above a
+  // locally bundled `var require_x = __commonJS(...)` factory would run
+  // the interop before the factory exists.
+  const importedNames = new Set();
+  for (const match of source.matchAll(/^\s*import\s*\{([^}]*)\}/gm)) {
+    for (const part of match[1].split(",")) {
+      const alias = part
+        .split(/\s+as\s+/)
+        .pop()
+        ?.trim();
+      if (alias) importedNames.add(alias);
+    }
+  }
   for (const match of source.matchAll(/^var (__\w+|import_\w+) =/gm)) {
     const name = match[1];
     if (seen.has(name)) continue;
     seen.add(name);
     const block = extractBlock(source, match.index).trim();
     if (!block) continue;
-    if (name.startsWith("__")) helpers.push(block);
-    else interops.push(block);
+    if (name.startsWith("__")) {
+      helpers.push(block);
+    } else {
+      const required = [...block.matchAll(/\b(require_\w+)\s*\(/g)].map((m) => m[1]);
+      if (required.every((req) => importedNames.has(req))) interops.push(block);
+    }
   }
 
   const hoisted = [...helpers, ...interops];
