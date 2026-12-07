@@ -26,7 +26,7 @@ import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/automations")({
   validateSearch: (search): { template?: "agent-fixture" } =>
-    search.template === "agent-fixture" ? { template: "agent-fixture" } : {},
+    search["template"] === "agent-fixture" ? { template: "agent-fixture" } : {},
   head: () => ({
     meta: [
       { title: "Automations — Open-Connect" },
@@ -46,7 +46,7 @@ function AutomationRoute() {
   return <AutomationsPage key={template ?? "default"} draft={draft} />;
 }
 
-function AutomationsPage({ draft }: { draft?: WorkTemplate }) {
+function AutomationsPage({ draft }: { draft: WorkTemplate | undefined }) {
   const qc = useQueryClient();
   const { user } = useAuth();
   const list = useServerFn(listAutomations);
