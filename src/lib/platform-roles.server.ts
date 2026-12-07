@@ -53,7 +53,9 @@ export async function requirePlatformOwner() {
   if (!isOwnerConsoleHost(hostname)) {
     throw new Error("Forbidden: use the owner console");
   }
-  if ((await signedInUserId()) !== ownerId()) throw new Error("Forbidden: owner required");
+  const userId = await signedInUserId();
+  if (userId !== ownerId()) throw new Error("Forbidden: owner required");
+  return userId;
 }
 
 export async function readPlatformRoleAssignments() {
