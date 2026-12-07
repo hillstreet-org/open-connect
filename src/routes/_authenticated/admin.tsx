@@ -6,6 +6,7 @@ import { adminTab } from "@/lib/settings-navigation";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OrganizationPanel } from "@/components/organization-panel";
+import { PlatformRolePanel } from "@/components/platform-role-panel";
 import { AccessReferencePanel } from "@/components/access-reference-panel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -64,7 +65,8 @@ function AdminPage() {
           <TabsTrigger value="organization">Organization</TabsTrigger>
           <TabsTrigger value="access">Access reference</TabsTrigger>
         </TabsList>
-        <TabsContent value="organization">
+        <TabsContent value="organization" className="space-y-5">
+          <PlatformRolePanel />
           <OrganizationPanel />
         </TabsContent>
         <TabsContent value="access">

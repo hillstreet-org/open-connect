@@ -602,23 +602,25 @@ test("System administration keeps one entry point with organization and access t
   assert.ok(!settings.includes('title="User roles"'));
 });
 
-test("Organization panel owns people and roles in one place", () => {
-  const panel = readFileSync(
-    path.resolve(process.cwd(), "src/components/organization-panel.tsx"),
+test("Owner console keeps organization and Clerk platform roles in one place", () => {
+  const sourceRoot = path.resolve(process.cwd(), "src");
+  const orgPanel = readFileSync(path.join(sourceRoot, "components/organization-panel.tsx"), "utf8");
+  const platformPanel = readFileSync(
+    path.join(sourceRoot, "components/platform-role-panel.tsx"),
     "utf8",
   );
-  // One people list carries the organization role, platform role, and group controls.
-  assert.ok(panel.includes("Organization role"));
-  assert.ok(panel.includes("Platform role"));
-  assert.ok(panel.includes("roleLabel"));
-  assert.ok(panel.includes("assignRole"));
-  // Legacy platform values (owner/publisher) collapse onto assignable roles for the select.
-  assert.ok(panel.includes("canonicalAppRole"));
-  // Pending invitations can be cancelled with confirmation.
-  assert.ok(panel.includes("cancelOrganizationInvitation"));
-  assert.ok(panel.includes("Cancel invitation"));
-  // No second "assign by email" form duplicating the invite flow.
-  assert.ok(!panel.includes("Assign role"));
+  const admin = readFileSync(path.join(sourceRoot, "routes/_authenticated/admin.tsx"), "utf8");
+
+  assert.ok(admin.includes("<OrganizationPanel />"));
+  assert.ok(admin.includes("<PlatformRolePanel />"));
+  assert.ok(orgPanel.includes("Organization role"));
+  assert.ok(orgPanel.includes("cancelOrganizationInvitation"));
+  assert.ok(orgPanel.includes("Cancel invitation"));
+  assert.ok(!orgPanel.includes("assignRole"));
+  assert.ok(platformPanel.includes("useAuth"));
+  assert.ok(platformPanel.includes("listRoleAssignments"));
+  assert.ok(platformPanel.includes("assignRole"));
+  assert.ok(platformPanel.includes("Account email"));
 });
 
 test("cancelling an invitation revokes only pending rows for organization managers", () => {
