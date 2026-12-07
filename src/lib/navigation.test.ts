@@ -583,7 +583,7 @@ test("System administration keeps one entry point with organization and access t
 
   assert.ok(admin.includes('value="organization"'));
   assert.ok(admin.includes('value="access"'));
-  assert.ok(admin.includes("OrganizationPanel"));
+  assert.ok(admin.includes("OwnerOrganizationPanel"));
   assert.ok(admin.includes("AccessReferencePanel"));
   // Platform roles are managed inside the Organization people list, not a separate tab.
   assert.ok(!admin.includes('value="roles"'));
@@ -611,7 +611,7 @@ test("Owner console keeps organization and Clerk platform roles in one place", (
   );
   const admin = readFileSync(path.join(sourceRoot, "routes/_authenticated/admin.tsx"), "utf8");
 
-  assert.ok(admin.includes("<OrganizationPanel />"));
+  assert.ok(admin.includes("<OwnerOrganizationPanel />"));
   assert.ok(admin.includes("<PlatformRolePanel />"));
   assert.ok(orgPanel.includes("Organization role"));
   assert.ok(orgPanel.includes("cancelOrganizationInvitation"));

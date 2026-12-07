@@ -5,7 +5,7 @@ import { isPublicOpenConnectHost } from "@/lib/portal-hosts";
 import { adminTab } from "@/lib/settings-navigation";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { OrganizationPanel } from "@/components/organization-panel";
+import { OwnerOrganizationPanel } from "@/components/owner-organization-panel";
 import { PlatformRolePanel } from "@/components/platform-role-panel";
 import { AccessReferencePanel } from "@/components/access-reference-panel";
 
@@ -67,7 +67,7 @@ function AdminPage() {
         </TabsList>
         <TabsContent value="organization" className="space-y-5">
           <PlatformRolePanel />
-          <OrganizationPanel />
+          <OwnerOrganizationPanel />
         </TabsContent>
         <TabsContent value="access">
           <AccessReferencePanel />
