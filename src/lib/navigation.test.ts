@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { clerkPortalUrl } from "./portal-hosts.ts";
 import { cloudBrowserSection, cloudBrowserSections } from "./cloud-browser-sections.ts";
 import {
   adminTab,
@@ -775,4 +776,21 @@ test("cloud computer is a separate cloud workspace destination", () => {
   assert.match(browserRoute, /to="\/cloud-computer"/);
   assert.doesNotMatch(browserRoute, /search=\{\{ mode: "computer"/);
   assert.doesNotMatch(browserRoute, /mode === "computer"/);
+});
+
+test("production Clerk sign-up returns clients to the dashboard and admins to sign-in", () => {
+  const publicUrl = clerkPortalUrl("open-connect.site", true);
+  const adminUrl = clerkPortalUrl("admin.open-connect.site", true);
+  assert.ok(publicUrl && adminUrl);
+  assert.equal(new URL(publicUrl).pathname, "/sign-up");
+  assert.equal(
+    new URL(publicUrl).searchParams.get("redirect_url"),
+    "https://open-connect.site/dashboard",
+  );
+  assert.equal(new URL(adminUrl).pathname, "/sign-in");
+  assert.equal(
+    new URL(adminUrl).searchParams.get("redirect_url"),
+    "https://admin.open-connect.site/admin",
+  );
+  assert.equal(clerkPortalUrl("dev.open-connect.site", true), null);
 });

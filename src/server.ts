@@ -15,7 +15,7 @@ import {
 import { handleAiFactoryMcp } from "./lib/ai-factory-mcp";
 import { handleAiFactoryTeamRun } from "./lib/ai-factory-team-run-http.server";
 import { withSecurityHeaders } from "./lib/security-headers";
-import { isPublicOpenConnectHost } from "./lib/portal-hosts";
+import { clerkPortalUrl, isPublicOpenConnectHost } from "./lib/portal-hosts";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -278,18 +278,14 @@ function hostedAuthRedirect(request: Request, url: URL): Response | null {
     });
   }
   if (path !== "/auth" && path !== "/sign-in" && path !== "/sign-up") return null;
-  const signup = !isAdminHost && (path === "/sign-up" || url.searchParams.get("mode") === "signup");
-  const destination = new URL(
-    signup ? "/sign-up" : "/sign-in",
-    "https://accounts.open-connect.site",
+  const destination = clerkPortalUrl(
+    url.hostname,
+    path === "/sign-up" || url.searchParams.get("mode") === "signup",
   );
-  destination.searchParams.set(
-    "redirect_url",
-    isAdminHost ? "https://admin.open-connect.site/admin" : "https://open-connect.site/dashboard",
-  );
+  if (!destination) return null;
   return new Response(null, {
     status: 302,
-    headers: { location: destination.toString(), "cache-control": "no-store" },
+    headers: { location: destination, "cache-control": "no-store" },
   });
 }
 
