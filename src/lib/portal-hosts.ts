@@ -16,3 +16,13 @@ export function clerkPortalUrl(hostname: string, signup = false): string | null 
   );
   return destination.toString();
 }
+
+export function isOwnerConsoleHost(hostname: string): boolean {
+  return [
+    "admin.open-connect.site",
+    "dev.open-connect.site",
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+  ].includes(hostname);
+}
