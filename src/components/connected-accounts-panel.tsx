@@ -43,7 +43,9 @@ interface ClerkExternalAccount {
   username?: string | null;
 }
 
-function normalizeIdentities(accounts: readonly ClerkExternalAccount[] | undefined): UserIdentity[] {
+function normalizeIdentities(
+  accounts: readonly ClerkExternalAccount[] | undefined,
+): UserIdentity[] {
   return (accounts ?? []).map((account) => ({
     identity_id: account.id,
     provider: account.provider.replace(/^oauth_/, ""),
@@ -128,7 +130,8 @@ function AccountIdentities({ userId }: { userId: string }) {
   const connect = useMutation({
     mutationFn: async (provider: ConnectableProvider) => {
       if (!clerkUser) throw new Error("Not signed in");
-      const strategy = provider === "google" ? "oauth_google" : provider === "github" ? "oauth_github" : null;
+      const strategy =
+        provider === "google" ? "oauth_google" : provider === "github" ? "oauth_github" : null;
       if (!strategy) throw new Error("That provider is not available");
       const url = new URL(window.location.href);
       url.searchParams.set(CALLBACK_PARAM, provider);
