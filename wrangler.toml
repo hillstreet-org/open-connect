@@ -14,6 +14,7 @@ compatibility_flags = [ "nodejs_compat" ]
 
 [vars]
 OPEN_CONNECT_CLERK_OWNER_ID = "user_3N7MqdBrDR4f1hqqSQaZ3DlqfLR"
+OPEN_CONNECT_CLERK_ADMIN_IDS = "user_3N7l0Az4Q78YvO6UJsEzU8uLvg4"
 OAUTH_MTLS_MODE = "optional"
 PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
 # Clerk publishable key is public by design. It must live in [vars] (plaintext)
@@ -47,6 +48,7 @@ database_id = "6505f1b0-e4f0-4eed-9c41-2d78c3285b0b"
 [env.preview.vars]
 OPEN_CONNECT_D1_ORGANIZATION_PREVIEW = "true"
 OPEN_CONNECT_CLERK_OWNER_ID = "user_3N7GXASDkSdluXS5XedE7k8yuho"
+OPEN_CONNECT_CLERK_ADMIN_IDS = "user_3N8IYzFE5IXfYoZw9IDrKVi59Hy"
 OAUTH_MTLS_MODE = "optional"
 PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
 CLERK_PUBLISHABLE_KEY = "pk_test_ZGVhci1jaXZldC02NDQxLmNsZXJrLmFjY291bnRzLmRldiQ"
