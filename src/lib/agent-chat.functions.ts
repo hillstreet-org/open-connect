@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { saveChatRow } from "./agent-chat-store";
 import { chatSaveSchema, chatMessageSchema } from "./agent-chat";
 
 export const listAgentChats = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       before: z
@@ -43,7 +43,7 @@ export const listAgentChats = createServerFn({ method: "GET" })
     };
   });
 export const getAgentChat = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await (context.supabase as SupabaseClient)
@@ -56,13 +56,13 @@ export const getAgentChat = createServerFn({ method: "GET" })
     return { ...row, messages: z.array(chatMessageSchema).max(200).parse(row.messages) };
   });
 export const saveAgentChat = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(chatSaveSchema)
   .handler(async ({ data, context }) => {
     return saveChatRow(context.supabase as SupabaseClient, context.userId, data);
   });
 export const deleteAgentChat = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     const { error } = await (context.supabase as SupabaseClient)
@@ -75,7 +75,7 @@ export const deleteAgentChat = createServerFn({ method: "POST" })
   });
 
 export const renameAgentChat = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       id: z.string().uuid(),

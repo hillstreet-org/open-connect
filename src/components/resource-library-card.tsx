@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, Download, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { useUser } from "@clerk/tanstack-react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { detectResourceMeta, isArchiveFilename } from "@/lib/resource-detect";
 import {
@@ -70,6 +71,7 @@ export function ResourceLibraryCard({
   showProjectAssignment?: boolean;
   showResourceList?: boolean;
 }) {
+  const { user: clerkUser } = useUser();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const listFn = useServerFn(listMyResources);
@@ -135,12 +137,9 @@ export function ResourceLibraryCard({
         ? detected.resource_type
         : defaultType,
     };
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) throw new Error("Not signed in");
+    if (!clerkUser) throw new Error("Not signed in");
 
-    const path = `${user.id}/${Date.now()}-${meta.slug}-${fileObj.name}`;
+    const path = `${clerkUser.id}/${Date.now()}-${meta.slug}-${fileObj.name}`;
     const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, fileObj, {
       upsert: false,
       contentType: fileObj.type || "application/octet-stream",
@@ -168,7 +167,7 @@ export function ResourceLibraryCard({
       const references = await supabase
         .from("resources")
         .select("id")
-        .eq("owner_id", user.id)
+        .eq("owner_id", clerkUser?.id ?? "")
         .eq("package_path", path)
         .limit(1);
       if (!references.error && references.data?.length === 0)

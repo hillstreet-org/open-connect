@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 /**
  * Cloud Browser workspace sections (Research, Monitor, Datasets, Wallet). Every
@@ -15,7 +15,7 @@ async function client(userId: string) {
 const id = z.string().min(1).max(128);
 
 export const getCloudBrowserWallet = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { CloudBrowserNotConnectedError } = await import("@/lib/tinyfish.server");
     try {
@@ -34,7 +34,7 @@ export const getCloudBrowserWallet = createServerFn({ method: "GET" })
 // ---------- Research ----------
 
 export const listCloudBrowserResearch = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { summarizeResearch } = await import("@/lib/tinyfish");
     const { data } = await (await client(context.userId)).listResearch(20);
@@ -42,7 +42,7 @@ export const listCloudBrowserResearch = createServerFn({ method: "GET" })
   });
 
 export const startCloudBrowserResearch = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ query: z.string().min(1).max(10_000), mode: z.enum(["deep", "max"]) }))
   .handler(async ({ data, context }) => {
     const { normalizeResearch } = await import("@/lib/tinyfish");
@@ -52,7 +52,7 @@ export const startCloudBrowserResearch = createServerFn({ method: "POST" })
   });
 
 export const getCloudBrowserResearch = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id }))
   .handler(async ({ data, context }) => {
     const { summarizeResearch } = await import("@/lib/tinyfish");
@@ -60,7 +60,7 @@ export const getCloudBrowserResearch = createServerFn({ method: "GET" })
   });
 
 export const cancelCloudBrowserResearch = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id }))
   .handler(async ({ data, context }) => {
     await (await client(context.userId)).cancelResearch(data.id);
@@ -83,14 +83,14 @@ function monitorView(monitor: import("@/lib/tinyfish").Monitor) {
 }
 
 export const listCloudBrowserMonitors = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { monitors } = await (await client(context.userId)).listMonitors();
     return (monitors ?? []).map(monitorView);
   });
 
 export const createCloudBrowserMonitor = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       type: z.enum(["fetch", "search"]),
@@ -108,7 +108,7 @@ export const createCloudBrowserMonitor = createServerFn({ method: "POST" })
   });
 
 export const updateCloudBrowserMonitor = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id, action: z.enum(["pause", "resume", "run", "delete"]) }))
   .handler(async ({ data, context }) => {
     const tf = await client(context.userId);
@@ -121,7 +121,7 @@ export const updateCloudBrowserMonitor = createServerFn({ method: "POST" })
 // ---------- Datasets ----------
 
 export const listCloudBrowserDatasets = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { summarizeDataset } = await import("@/lib/tinyfish");
     const { data } = await (await client(context.userId)).listDatasets(20);
@@ -129,7 +129,7 @@ export const listCloudBrowserDatasets = createServerFn({ method: "GET" })
   });
 
 export const createCloudBrowserDataset = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       prompt: z.string().min(3).max(15_000),
@@ -144,7 +144,7 @@ export const createCloudBrowserDataset = createServerFn({ method: "POST" })
   });
 
 export const getCloudBrowserDatasetRows = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id }))
   .handler(async ({ data, context }) => {
     const rows = await (await client(context.userId)).datasetRows(data.id, 200);
@@ -168,7 +168,7 @@ export const getCloudBrowserDatasetRows = createServerFn({ method: "GET" })
   });
 
 export const updateCloudBrowserDataset = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id, action: z.enum(["populate", "delete"]) }))
   .handler(async ({ data, context }) => {
     const tf = await client(context.userId);

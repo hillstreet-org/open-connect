@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 /**
  * Subscription sign-in (ChatGPT / Claude).
@@ -221,7 +221,7 @@ async function storeSubscriptionAccount(
 }
 
 export const startAiProviderSignIn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { provider?: string }) => ({
     provider: (input?.provider ?? "").trim().toLowerCase(),
   }))
@@ -312,7 +312,7 @@ export const startAiProviderSignIn = createServerFn({ method: "POST" })
   });
 
 export const completeAiProviderSignIn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { provider?: string; code?: string; state?: string }) => ({
     provider: (input?.provider ?? "").trim().toLowerCase(),
     code: (input?.code ?? "").trim(),

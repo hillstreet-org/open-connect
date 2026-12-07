@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 type ProfileDomain = { domain: string; cookie_count?: number };
 
@@ -13,7 +13,7 @@ function profileDomains(profile: object): Array<{ domain: string; cookies: numbe
 
 /** Connection, default profile and recent runs for the Cloud Browser console. */
 export const getCloudBrowserOverview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { cloudBrowserClient, CloudBrowserNotConnectedError, CLOUD_BROWSER_SETUP_HINT } =
       await import("@/lib/tinyfish.server");
@@ -60,7 +60,7 @@ export const getCloudBrowserOverview = createServerFn({ method: "GET" })
   });
 
 export const startCloudBrowserRun = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       url: z.string().min(1).max(2048),
@@ -89,7 +89,7 @@ export const startCloudBrowserRun = createServerFn({ method: "POST" })
   });
 
 export const getCloudBrowserRun = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ runId: z.string().min(1).max(128) }))
   .handler(async ({ data, context }) => {
     const { cloudBrowserClient } = await import("@/lib/tinyfish.server");
@@ -99,7 +99,7 @@ export const getCloudBrowserRun = createServerFn({ method: "GET" })
   });
 
 export const cancelCloudBrowserRun = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ runId: z.string().min(1).max(128) }))
   .handler(async ({ data, context }) => {
     const { cloudBrowserClient } = await import("@/lib/tinyfish.server");
@@ -110,7 +110,7 @@ export const cancelCloudBrowserRun = createServerFn({ method: "POST" })
 
 /** Profile operations always use the signed-in user's own provider credential. */
 export const getCloudBrowserProfile = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ profileId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/) }))
   .handler(async ({ data, context }) => {
     const { cloudBrowserClient } = await import("@/lib/tinyfish.server");
@@ -120,7 +120,7 @@ export const getCloudBrowserProfile = createServerFn({ method: "GET" })
   });
 
 export const saveCloudBrowserProfile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       profileId: z
@@ -142,7 +142,7 @@ export const saveCloudBrowserProfile = createServerFn({ method: "POST" })
   });
 
 export const createDirectCloudBrowser = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       url: z.string().min(1).max(2048),
@@ -168,7 +168,7 @@ export const createDirectCloudBrowser = createServerFn({ method: "POST" })
   });
 
 export const finishDirectCloudBrowser = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       sessionId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
@@ -208,7 +208,7 @@ export const finishDirectCloudBrowser = createServerFn({ method: "POST" })
 
 /** Live web search through the signed-in user's own TinyFish connection. */
 export const searchCloudBrowserWeb = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       query: z.string().min(1).max(500),
@@ -237,7 +237,7 @@ export const searchCloudBrowserWeb = createServerFn({ method: "POST" })
 
 /** Read one public page as Markdown through the user's TinyFish connection. */
 export const fetchCloudBrowserPage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ url: z.string().url().max(2048) }))
   .handler(async ({ data, context }) => {
     const { cloudBrowserClient } = await import("@/lib/tinyfish.server");

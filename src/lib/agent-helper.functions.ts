@@ -3,7 +3,7 @@ import { attachmentContext, attachmentSchema, helperModelMessages } from "@/lib/
 import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
 import { nextCronOccurrence } from "@/lib/schedule-cron";
 import {
@@ -905,7 +905,7 @@ async function requestFreeModel(
 }
 
 export const askAgentHelper = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       messages?: Array<{ role?: string; content?: string; attachments?: unknown }>;
@@ -1108,7 +1108,7 @@ export const askAgentHelper = createServerFn({ method: "POST" })
   });
 
 export const enhanceCopilotPrompt = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { prompt?: string; mode?: string }) => {
     const prompt = typeof input?.prompt === "string" ? input.prompt.trim().slice(0, 2000) : "";
     if (prompt.length < 3) throw new Error("Write a few words first, then enhance the prompt.");

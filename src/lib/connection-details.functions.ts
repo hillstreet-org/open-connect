@@ -1,11 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { connectionIdentity } from "@/lib/connection-presentation";
 import { isExecutableMcpProvider } from "@/lib/remote-mcp";
 
 export const getConnectionDetails = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ connectionId: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     const { data: connection, error } = await context.supabase

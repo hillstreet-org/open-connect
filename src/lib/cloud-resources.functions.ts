@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { hasRole, type AppRole } from "@/lib/rbac";
 
 type AuthContext = {
@@ -77,7 +77,7 @@ const maxPerUser = () =>
   Math.min(Math.max(Number(process.env["CLOUD_COMPUTER_MAX_PER_USER"] ?? 1) || 1, 1), 5);
 
 export const getCloudComputerSetup = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const server = await import("@/lib/cloud-resources.server");
     const admin = await isAdmin(context as unknown as AuthContext);
@@ -111,7 +111,7 @@ export const getCloudComputerSetup = createServerFn({ method: "GET" })
   });
 
 export const createCloudComputer = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       region: z.string().min(2).max(64),
@@ -151,7 +151,7 @@ export const createCloudComputer = createServerFn({ method: "POST" })
   });
 
 export const controlCloudComputer = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       id: z.string().regex(/^[a-f0-9]{24}$/),
@@ -173,7 +173,7 @@ export const controlCloudComputer = createServerFn({ method: "POST" })
   });
 
 export const getCloudPhoneSetup = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const admin = await isAdmin(context as unknown as AuthContext);
     const bundle = await providerCredential(context.userId, "twilio").catch(() => null);
@@ -203,7 +203,7 @@ export const getCloudPhoneSetup = createServerFn({ method: "GET" })
   });
 
 export const searchCloudPhoneNumbers = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       country: z.string().regex(/^[A-Z]{2}$/),
@@ -217,7 +217,7 @@ export const searchCloudPhoneNumbers = createServerFn({ method: "POST" })
   });
 
 export const purchaseCloudPhoneNumber = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       phoneNumber: z.string().regex(/^\+[1-9][0-9]{6,14}$/),

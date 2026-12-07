@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 function assertMcpUrl(raw: string): string {
   let url: URL;
@@ -15,7 +15,7 @@ function assertMcpUrl(raw: string): string {
 }
 
 export const listAgentConnections = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("agent_connections")
@@ -28,7 +28,7 @@ export const listAgentConnections = createServerFn({ method: "GET" })
   });
 
 export const connectAgent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { name: string; mcpUrl: string; toolkitId?: string | null }) => ({
     name: input.name.trim(),
     mcpUrl: input.mcpUrl,
@@ -105,7 +105,7 @@ export const connectAgent = createServerFn({ method: "POST" })
   });
 
 export const disconnectAgent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input.id }))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("agent_connections").delete().eq("id", data.id);

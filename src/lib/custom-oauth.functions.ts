@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { auth, discoverOAuthMetadata } from "@modelcontextprotocol/sdk/client/auth.js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { oauthProvider, type OAuthBundle } from "./custom-oauth.server";
 import { publicFetch } from "./public-fetch.server";
 import { normalizeConnectionSetup, type ConnectionSetupInput } from "./connection-setup";
@@ -19,7 +19,7 @@ async function hash(value: string) {
   ).join("");
 }
 export const beginCustomOAuth = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (
       input: ConnectionSetupInput & {
@@ -155,7 +155,7 @@ export const beginCustomOAuth = createServerFn({ method: "POST" })
     return { id: row.id as string, authorization_url: authorization };
   });
 export const finishCustomOAuth = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { code: string; state: string }) => input)
   .handler(async ({ data, context }) => {
     if (!data.code || !data.state) throw new Error("OAuth callback is incomplete");

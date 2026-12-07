@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 export type MemoryType = "fact" | "preference" | "decision" | "instruction" | "summary";
 export type KnowledgeSourceType =
@@ -62,7 +62,7 @@ function canonicalizeSourceUrl(value?: string) {
 }
 
 export const listMemories = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { projectId?: string | undefined; memoryType?: string }) => ({
     projectId: input?.projectId || null,
     memoryType: input?.memoryType || null,
@@ -85,7 +85,7 @@ export const listMemories = createServerFn({ method: "GET" })
   });
 
 export const createMemory = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       title: string;
@@ -126,7 +126,7 @@ export const createMemory = createServerFn({ method: "POST" })
   });
 
 export const setMemoryPinned = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string; pinned: boolean }) => ({
     id: input?.id ?? "",
     pinned: Boolean(input?.pinned),
@@ -142,7 +142,7 @@ export const setMemoryPinned = createServerFn({ method: "POST" })
   });
 
 export const deleteMemory = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input?.id ?? "" }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("Memory id required");
@@ -152,7 +152,7 @@ export const deleteMemory = createServerFn({ method: "POST" })
   });
 
 export const removeDuplicateMemories = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { projectId?: string | undefined }) => ({
     projectId: input?.projectId || null,
   }))
@@ -176,7 +176,7 @@ export const removeDuplicateMemories = createServerFn({ method: "POST" })
   });
 
 export const listKnowledge = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { projectId?: string | undefined; query?: string | undefined }) => ({
     projectId: input?.projectId || null,
     query: (input?.query ?? "").trim().slice(0, 200),
@@ -202,7 +202,7 @@ export const listKnowledge = createServerFn({ method: "GET" })
   });
 
 export const createKnowledge = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       title: string;
@@ -263,7 +263,7 @@ export const createKnowledge = createServerFn({ method: "POST" })
   });
 
 export const archiveKnowledge = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input?.id ?? "" }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("Knowledge id required");
@@ -276,7 +276,7 @@ export const archiveKnowledge = createServerFn({ method: "POST" })
   });
 
 export const removeDuplicateKnowledge = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { projectId?: string | undefined }) => ({
     projectId: input?.projectId || null,
   }))
@@ -301,7 +301,7 @@ export const removeDuplicateKnowledge = createServerFn({ method: "POST" })
   });
 
 export const listContextProjectAssignments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { kind: "memory" | "knowledge"; id: string }) => ({
     kind: input.kind,
     id: input.id,
@@ -332,7 +332,7 @@ export const listContextProjectAssignments = createServerFn({ method: "GET" })
   });
 
 export const addContextToProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { kind: "memory" | "knowledge"; id: string; projectId: string }) => ({
     kind: input.kind,
     id: input.id,
@@ -391,7 +391,7 @@ export const addContextToProject = createServerFn({ method: "POST" })
   });
 
 export const exportContextData = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { exportOwnedContext } = await import("@/lib/data-controls.server");
     return exportOwnedContext(context.supabase, context.userId);

@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 export const runPlaywrightTask = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ goal: z.string().trim().min(1).max(8000) }))
   .handler(async ({ context, data }) => {
     const { runPlaywrightTask: run } = await import("@/lib/playwright-agent.server");
@@ -23,13 +23,13 @@ export const runPlaywrightTask = createServerFn({ method: "POST" })
     return { ...result, history_saved: !error };
   });
 export const listPlaywrightTools = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { playwrightWorker } = await import("@/lib/playwright-worker.server");
     return playwrightWorker(context.userId);
   });
 export const callPlaywrightTool = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({ name: z.string().min(1).max(100), arguments: z.record(z.string(), z.unknown()) }),
   )
@@ -39,14 +39,14 @@ export const callPlaywrightTool = createServerFn({ method: "POST" })
   });
 
 export const cancelPlaywrightTask = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { playwrightTaskControl } = await import("@/lib/playwright-worker.server");
     return playwrightTaskControl(context.userId, "cancel");
   });
 
 export const startPlaywrightSignIn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       url: z
@@ -70,7 +70,7 @@ export const startPlaywrightSignIn = createServerFn({ method: "POST" })
     };
   });
 export const endPlaywrightSignIn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { playwrightViewControl } = await import("@/lib/playwright-worker.server");
     return playwrightViewControl(context.userId, "end");

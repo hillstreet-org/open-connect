@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 export const testFreeModel = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { resolveAutoFreeRoutes, resolveUserUpstreams } = await import("@/lib/gateway.server");
     const routes = await resolveAutoFreeRoutes(await resolveUserUpstreams(context.userId));

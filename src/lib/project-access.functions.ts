@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { PROJECT_ROLES, type ProjectRole } from "@/lib/identity";
 
@@ -46,7 +46,7 @@ async function getCandidateEmails(userIds: string[]) {
 }
 
 export const listProjectAccess = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string }) => ({ projectId: input.projectId }))
   .handler(async ({ data, context }) => {
     const project = await requireProjectAdmin(context.supabase, context.userId, data.projectId);
@@ -98,7 +98,7 @@ export const listProjectAccess = createServerFn({ method: "GET" })
   });
 
 export const setProjectMemberRole = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; userId: string; role: string }) => ({
     projectId: input.projectId,
     userId: input.userId,
@@ -128,7 +128,7 @@ export const setProjectMemberRole = createServerFn({ method: "POST" })
   });
 
 export const removeProjectMember = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; userId: string }) => ({
     projectId: input.projectId,
     userId: input.userId,

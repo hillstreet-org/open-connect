@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { hasRole } from "./rbac";
 import { sandboxSummary } from "./sandbox-state";
 
 /** Deployment sandbox credentials are restricted to platform administrators. */
 export const managePlatformSandbox = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.discriminatedUnion("action", [
       z.object({ action: z.literal("status") }),

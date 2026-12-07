@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { validateIntegrationInput, type OAuthIntegration } from "./oauth-integrations";
 
 const CLIENT_ID_RE = /^oc_cli_[0-9a-f]{32,48}$/;
@@ -18,7 +18,7 @@ function friendly(error: { message?: string } | null, fallback: string): never {
 }
 
 export const listOAuthIntegrations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.rpc("oc_list_oauth_integrations");
     if (error) friendly(error, "Could not load OAuth integrations.");
@@ -26,7 +26,7 @@ export const listOAuthIntegrations = createServerFn({ method: "GET" })
   });
 
 export const createOAuthIntegration = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { name: string; redirect_uris: string[] }) => validateIntegrationInput(input))
   .handler(async ({ data, context }) => {
     const { data: created, error } = await context.supabase.rpc("oc_create_oauth_integration", {
@@ -38,7 +38,7 @@ export const createOAuthIntegration = createServerFn({ method: "POST" })
   });
 
 export const updateOAuthIntegration = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { client_id: string; name: string; redirect_uris: string[] }) => ({
     client_id: clientId(input.client_id),
     ...validateIntegrationInput(input),
@@ -54,7 +54,7 @@ export const updateOAuthIntegration = createServerFn({ method: "POST" })
   });
 
 export const rotateOAuthIntegrationSecret = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { client_id: string }) => ({ client_id: clientId(input.client_id) }))
   .handler(async ({ data, context }) => {
     const { data: rotated, error } = await context.supabase.rpc(
@@ -66,7 +66,7 @@ export const rotateOAuthIntegrationSecret = createServerFn({ method: "POST" })
   });
 
 export const revokeOAuthIntegration = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { client_id: string }) => ({ client_id: clientId(input.client_id) }))
   .handler(async ({ data, context }) => {
     const { data: revoked, error } = await context.supabase.rpc("oc_revoke_oauth_integration", {
