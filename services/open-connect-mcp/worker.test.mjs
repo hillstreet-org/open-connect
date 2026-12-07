@@ -56,40 +56,61 @@ test("challenges unauthenticated MCP requests with the protected-resource metada
 });
 
 test("rejects a Clerk token with the wrong audience", async () => {
-  const response = await worker.fetch(new Request(RESOURCE, {
-    method: "POST",
-    headers: { authorization: `Bearer ${token({ aud: "https://wrong.example/mcp" })}`, "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-  }), env());
+  const response = await worker.fetch(
+    new Request(RESOURCE, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token({ aud: "https://wrong.example/mcp" })}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+    }),
+    env(),
+  );
   assert.equal(response.status, 401);
 });
 
 test("rejects a token from an untrusted issuer", async () => {
-  const response = await worker.fetch(new Request(RESOURCE, {
-    method: "POST",
-    headers: { authorization: `Bearer ${token({ iss: "https://attacker.example" })}`, "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-  }), env());
+  const response = await worker.fetch(
+    new Request(RESOURCE, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token({ iss: "https://attacker.example" })}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+    }),
+    env(),
+  );
   assert.equal(response.status, 401);
 });
 
 test("accepts a correctly signed Clerk token for the exact resource audience", async () => {
-  const response = await worker.fetch(new Request(RESOURCE, {
-    method: "POST",
-    headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-  }), env());
+  const response = await worker.fetch(
+    new Request(RESOURCE, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+    }),
+    env(),
+  );
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.result.serverInfo.name, "open-connect-mcp");
 });
 
 test("rejects expired Clerk access tokens", async () => {
-  const response = await worker.fetch(new Request(RESOURCE, {
-    method: "POST",
-    headers: { authorization: `Bearer ${token({ exp: Math.floor(Date.now() / 1000) - 600 })}`, "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-  }), env());
+  const response = await worker.fetch(
+    new Request(RESOURCE, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token({ exp: Math.floor(Date.now() / 1000) - 600 })}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+    }),
+    env(),
+  );
   assert.equal(response.status, 401);
 });
 
@@ -97,24 +118,36 @@ test("rejects a tampered JWT signature", async () => {
   const signed = token();
   const [header, payload, signature] = signed.split(".");
   const altered = (signature.startsWith("a") ? "b" : "a") + signature.slice(1);
-  const response = await worker.fetch(new Request(RESOURCE, {
-    method: "POST",
-    headers: { authorization: `Bearer ${header}.${payload}.${altered}`, "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-  }), env());
+  const response = await worker.fetch(
+    new Request(RESOURCE, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${header}.${payload}.${altered}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+    }),
+    env(),
+  );
   assert.equal(response.status, 401);
 });
 
 test("requires authentication before exposing the MCP tool catalogue", async () => {
-  const response = await worker.fetch(new Request(RESOURCE, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }),
-  }), env());
+  const response = await worker.fetch(
+    new Request(RESOURCE, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }),
+    }),
+    env(),
+  );
   assert.equal(response.status, 401);
 });
 
 test("protects the agent API with the same Clerk issuer and audience checks", async () => {
-  const response = await worker.fetch(new Request("https://mcp.open-connect.site/agent/default/chat"), env());
+  const response = await worker.fetch(
+    new Request("https://mcp.open-connect.site/agent/default/chat"),
+    env(),
+  );
   assert.equal(response.status, 401);
 });

@@ -51,7 +51,10 @@ function metadata(env) {
 }
 
 function challenge(env, error) {
-  const resourceMetadata = new URL(METADATA_PATH, new URL(settings(env).resource).origin).toString();
+  const resourceMetadata = new URL(
+    METADATA_PATH,
+    new URL(settings(env).resource).origin,
+  ).toString();
   const value = `Bearer resource_metadata="${resourceMetadata}"${error ? `, error="${error}"` : ""}`;
   return json({ error: error || "unauthorized" }, 401, {
     "www-authenticate": value,
@@ -173,13 +176,17 @@ export class OpenConnectAgent {
     this.state = state;
     this.env = env;
     this.sql = state.storage.sql;
-    this.sql.exec("CREATE TABLE IF NOT EXISTS turns (id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, content TEXT NOT NULL, at INTEGER NOT NULL)");
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS turns (id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, content TEXT NOT NULL, at INTEGER NOT NULL)",
+    );
   }
 
   async fetch(request) {
     const url = new URL(request.url);
     if (url.pathname === "/history") {
-      return json({ turns: this.sql.exec("SELECT role, content, at FROM turns ORDER BY id").toArray() });
+      return json({
+        turns: this.sql.exec("SELECT role, content, at FROM turns ORDER BY id").toArray(),
+      });
     }
     if (url.pathname === "/reset") {
       this.sql.exec("DELETE FROM turns");
@@ -189,22 +196,37 @@ export class OpenConnectAgent {
       const body = await request.json();
       const message = String(body.message || "").trim();
       if (!message) return json({ error: "message_required" }, 400);
-      const history = this.sql.exec("SELECT role, content FROM turns ORDER BY id DESC LIMIT 20").toArray().reverse();
+      const history = this.sql
+        .exec("SELECT role, content FROM turns ORDER BY id DESC LIMIT 20")
+        .toArray()
+        .reverse();
       const messages = [
-        { role: "system", content: "You are the Open Connect assistant. Be concise. Never invent pricing or plan details." },
+        {
+          role: "system",
+          content:
+            "You are the Open Connect assistant. Be concise. Never invent pricing or plan details.",
+        },
         ...history.map((turn) => ({ role: turn.role, content: turn.content })),
         { role: "user", content: message },
       ];
       let reply = "(model unavailable)";
       try {
-        const result = await this.env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages, max_tokens: 512 });
+        const result = await this.env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+          messages,
+          max_tokens: 512,
+        });
         reply = result.response || reply;
       } catch (error) {
         reply = `Model error: ${error.message}`;
       }
       const now = Date.now();
       this.sql.exec("INSERT INTO turns (role, content, at) VALUES (?, ?, ?)", "user", message, now);
-      this.sql.exec("INSERT INTO turns (role, content, at) VALUES (?, ?, ?)", "assistant", reply, now);
+      this.sql.exec(
+        "INSERT INTO turns (role, content, at) VALUES (?, ?, ?)",
+        "assistant",
+        reply,
+        now,
+      );
       return json({ reply });
     }
     return json({ error: "not_found" }, 404);
@@ -248,17 +270,30 @@ async function handleMcp(request, env) {
       return json({
         jsonrpc: "2.0",
         id,
-        result: { content: [{ type: "text", text: JSON.stringify({ status: "operational", environment: env.ENVIRONMENT }) }] },
+        result: {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({ status: "operational", environment: env.ENVIRONMENT }),
+            },
+          ],
+        },
       });
     }
     if (name === "open_connect_agent_chat") {
-      if (!env.AGENT) return json({ jsonrpc: "2.0", id, error: { code: -32000, message: "Agent service unavailable" } }, 503);
+      if (!env.AGENT)
+        return json(
+          { jsonrpc: "2.0", id, error: { code: -32000, message: "Agent service unavailable" } },
+          503,
+        );
       const stub = env.AGENT.get(env.AGENT.idFromName(`${auth.claims.sub}:default`));
-      const response = await stub.fetch(new Request("https://agent.internal/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message: String(args.message || "") }),
-      }));
+      const response = await stub.fetch(
+        new Request("https://agent.internal/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ message: String(args.message || "") }),
+        }),
+      );
       const result = await response.json();
       return json({
         jsonrpc: "2.0",
@@ -266,7 +301,14 @@ async function handleMcp(request, env) {
         result: { content: [{ type: "text", text: result.reply || "" }] },
       });
     }
-    return json({ jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown tool: ${String(name || "")}` } }, 400);
+    return json(
+      {
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32602, message: `Unknown tool: ${String(name || "")}` },
+      },
+      400,
+    );
   }
 
   return json({ jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found" } }, 404);
@@ -289,7 +331,11 @@ export default {
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ ok: true, environment: env.ENVIRONMENT || "unknown", auth: "clerk", issuer, resource }, 200, corsHeaders());
+      return json(
+        { ok: true, environment: env.ENVIRONMENT || "unknown", auth: "clerk", issuer, resource },
+        200,
+        corsHeaders(),
+      );
     }
 
     if (url.pathname === "/mcp") {
