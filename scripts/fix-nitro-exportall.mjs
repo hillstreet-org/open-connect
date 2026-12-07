@@ -10,10 +10,18 @@
  * interop assignments). Later identical redeclarations reassign the
  * same values, which is harmless. Idempotent via a marker comment.
  */
-import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const root = ".output/server";
+// Production Pages builds emit .output/server; preview builds emit
+// dist/_worker.js. Patch whichever exists; never fail the build over it.
+const roots = [".output/server", "dist/_worker.js", "dist/server"].filter((dir) =>
+  existsSync(dir),
+);
+if (!roots.length) {
+  console.log("fix-nitro-exportall: no server output directory found, skipping");
+  process.exit(0);
+}
 const marker = "/* fix-nitro-exportall: hoisted helper definitions */";
 
 function* walk(dir) {
@@ -55,7 +63,7 @@ function extractBlock(source, start) {
 }
 
 let patched = 0;
-for (const file of walk(root)) {
+for (const file of roots.flatMap((root) => [...walk(root)])) {
   const source = readFileSync(file, "utf8");
   if (source.includes(marker)) continue;
 
