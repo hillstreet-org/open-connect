@@ -1,54 +1,32 @@
-import { useAuth as useClerkAuth, useUser } from "@clerk/tanstack-react-start";
+import { useEffect, useState } from "react";
+import type { Session, User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
 
-/**
- * Clerk-backed session hook.
- *
- * Keeps the historical `{ user, loading }` shape used across the app so
- * consumers can migrate off Supabase sessions without changing their call
- * sites. `user.id` is the immutable Clerk user ID.
- */
-export type AppUser = {
-  id: string;
-  email: string;
-  user_metadata: Record<string, unknown>;
-  is_anonymous: boolean;
-  username: string | undefined;
-  primaryEmailAddress: { emailAddress: string } | null;
-  imageUrl: string | undefined;
-  fullName: string | undefined;
-};
+export function useAuth() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
 
-export function useAuth(): {
-  session: null;
-  user: AppUser | null;
-  loading: boolean;
-} {
-  const { isLoaded: authLoaded, isSignedIn } = useClerkAuth();
-  const { isLoaded: userLoaded, user } = useUser();
+  useEffect(() => {
+    let active = true;
 
-  const loading = !authLoaded || !userLoaded;
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
+      setLoading(false);
+    });
 
-  let appUser: AppUser | null = null;
-  if (isSignedIn && user) {
-    const email = user.primaryEmailAddress?.emailAddress ?? "";
-    const metadata = (user.publicMetadata ?? {}) as Record<string, unknown>;
-    appUser = {
-      id: user.id,
-      email,
-      user_metadata: {
-        display_name: user.fullName ?? user.username ?? undefined,
-        avatar_url: user.imageUrl,
-        ...metadata,
-      },
-      is_anonymous: false,
-      username: user.username ?? undefined,
-      primaryEmailAddress: user.primaryEmailAddress
-        ? { emailAddress: user.primaryEmailAddress.emailAddress }
-        : null,
-      imageUrl: user.imageUrl,
-      fullName: user.fullName ?? undefined,
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setSession(data.session);
+      setLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.subscription.unsubscribe();
     };
-  }
+  }, []);
 
-  return { session: null, user: appUser, loading };
+  const user: User | null = session?.user ?? null;
+  return { session, user, loading };
 }
