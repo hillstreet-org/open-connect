@@ -9,7 +9,16 @@ import { AccessReferencePanel } from "@/components/access-reference-panel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
-    if (!(await canOpenOwnerConsole())) throw redirect({ to: "/dashboard" });
+    const host = typeof window === "undefined" ? "" : window.location.hostname;
+    if (host === "open-connect.site") {
+      throw redirect({ href: "https://admin.open-connect.site/admin" });
+    }
+    if (!(await canOpenOwnerConsole())) {
+      if (host === "admin.open-connect.site") {
+        throw redirect({ href: "https://open-connect.site/dashboard" });
+      }
+      throw redirect({ to: "/dashboard" });
+    }
   },
   head: () => ({
     meta: [

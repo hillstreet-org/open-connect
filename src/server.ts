@@ -263,9 +263,20 @@ function hostedAuthRedirect(request: Request, url: URL): Response | null {
   }
 
   const path = url.pathname.replace(/\/+$/, "");
-  if (path !== "/auth" && path !== "/sign-in" && path !== "/sign-up") return null;
-
   const isAdminHost = url.hostname === "admin.open-connect.site";
+  const portal =
+    isAdminHost && !path
+      ? "/admin"
+      : !isAdminHost && path === "/admin"
+        ? "https://admin.open-connect.site/admin"
+        : null;
+  if (portal) {
+    return new Response(null, {
+      status: 302,
+      headers: { location: portal, "cache-control": "no-store" },
+    });
+  }
+  if (path !== "/auth" && path !== "/sign-in" && path !== "/sign-up") return null;
   const signup = !isAdminHost && (path === "/sign-up" || url.searchParams.get("mode") === "signup");
   const destination = new URL(
     signup ? "/sign-up" : "/sign-in",
