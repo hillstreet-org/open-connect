@@ -54,7 +54,7 @@
     "ai-factory:exports:check": "node scripts/generate-ai-factory-exports.mjs --check",
     "openclaw:exports": "python3 scripts/generate_openclaw_exports.py",
     "openclaw:exports:verify": "python3 scripts/generate_openclaw_exports.py --verify-build",
-    "test:open-connect-mcp": "node --test services/open-connect-mcp/worker.test.mjs"
+    "test:open-connect-mcp": "node --test services/open-connect-mcp/worker.test.mjs services/open-connect-mcp-auth-gateway/worker.test.mjs"
   },
   "dependencies": {
     "@browserbasehq/sdk": "2.24.0",
