@@ -2,7 +2,7 @@
 
 ## Isolation
 - Scope every record and retrieval by organization, workspace, project, task, and run.
-- HoopStreet, HillStreet internal operations, and KobePlay client operations are separate workspaces.
+- Keep restricted client systems outside the shared agent-brain index and provider context packets.
 - Never expose private staff, salary, credentials, client records, or one project's private context to another agent without an explicit grant.
 
 ## Write policy
