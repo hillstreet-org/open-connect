@@ -1,0 +1,32 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "open-connect-mcp-auth-gateway",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "mcp.open-connect.site/.well-known/oauth-protected-resource/mcp",
+      "zone_name": "open-connect.site"
+    },
+    {
+      "pattern": "mcp.open-connect.site/mcp*",
+      "zone_name": "open-connect.site"
+    }
+  ],
+  "services": [
+    {
+      "binding": "MCP_BACKEND",
+      "service": "open-connect-api"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "CLERK_ISSUER": "https://clerk.open-connect.site",
+    "MCP_RESOURCE_URL": "https://mcp.open-connect.site/mcp"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
