@@ -27,7 +27,15 @@ The Mac uploader accepts all ordinary file types for the archive and text or Mar
 
 4. Confirm the B2 account budget permits the pilot. Supply the actual region and configured S3 remote with `--upload --destination "$B2_REMOTE_AND_BUCKET" --region "$B2_REGION" --rclone-config "$RCLONE_CONFIG_PATH"`. The pilot uses `rclone copy` and compares checksums for existing objects. Preserve prior B2 object versions and leave upload-triggered B2 notifications disabled until their usage and cost are reviewed. [Rclone copy](https://rclone.org/commands/rclone_copy/) · [Backblaze event notification costs](https://www.backblaze.com/docs/cloud-storage-data-caps-and-alerts)
 5. Restore the pilot file to a separate temporary directory using the recovery identity and compare its SHA-256 with the source. Confirm the uploader cannot read the curated knowledge prefix, reach another project, or delete backups. Ensure the project reader cannot open the Desktop archive or submission prefixes.
-6. After the pilot passes, use a per-source macOS LaunchAgent with `StartInterval` set to 60 seconds for initial change detection. A validated macOS filesystem-events watcher can trigger the same command sooner. Reconcile after wake and reconnect. Run one uploader at a time for each prefix and keep retry, concurrency and transfer limits bounded. Mac changes can wait while the device is asleep or offline. Stop or unload the uploader if privacy, scope, restore, or cost readiness changes.
+6. After the pilot restore passes, supervise one native watcher per approved source with macOS launchd. The watcher uses recursive FSEvents, coalesces bursts and scans every minute to catch changes after wake, reconnect or missed events. It runs one pilot process at a time. Keep the verified rclone binary on the job's PATH and stop the job if privacy, scope, restore or cost readiness changes.
+
+   ```sh
+   swiftc scripts/watch_macos_b2_upload.swift -o watch-macos-b2-upload
+   ./watch-macos-b2-upload scripts/macos_b2_upload.py "$APPROVED_SOURCE" \
+     --kind desktop --workspace "$WORKSPACE" --project "$PROJECT" --source-id "$SOURCE_ID"
+   ```
+
+   This command watches in offline plan mode. Add the upload options from step 4 after approval. Use absolute program and source paths in the LaunchAgent.
 
 The source path list is passed to rclone in memory. The uploader reports metadata only. Mark a backup healthy after a successful copy and a representative recovery check. Local edits and deletions preserve the remote backup versions.
 
