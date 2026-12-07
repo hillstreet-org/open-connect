@@ -1,6 +1,4 @@
-import type { Database } from "@/integrations/supabase/types";
-
-export type AppRole = Database["public"]["Enums"]["app_role"];
+export type AppRole = "user" | "developer" | "publisher" | "admin" | "owner";
 
 /** Higher index = more privilege. Legacy Owner and Publisher values are converted during migration. */
 export const ROLE_RANK: Record<AppRole, number> = {
