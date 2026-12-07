@@ -111,7 +111,7 @@ export async function verifyClerkToken(token, env) {
   if (!audiences.includes(resource)) throw new Error("invalid_audience");
 
   const now = Math.floor(Date.now() / 1000);
-  if (!Number.isFinite(claims.exp) || claims.exp <= now - 30) {
+  if (!Number.isFinite(claims.exp) || claims.exp <= now) {
     throw new Error("expired_token");
   }
   if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 30)) {
