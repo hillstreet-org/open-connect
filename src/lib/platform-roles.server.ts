@@ -1,6 +1,6 @@
 import { auth, clerkClient } from "@clerk/tanstack-react-start/server";
 import { getRequest } from "@tanstack/react-start/server";
-import { isPublicOpenConnectHost } from "./portal-hosts";
+import { isOwnerConsoleHost } from "./portal-hosts";
 import type { AppRole } from "./rbac";
 import { getRuntimeBinding } from "./runtime-env.server";
 
@@ -50,7 +50,7 @@ export async function readMyPlatformRoles(): Promise<AppRole[]> {
 
 export async function requirePlatformOwner() {
   const { hostname } = new URL(getRequest().url);
-  if (isPublicOpenConnectHost(hostname)) {
+  if (!isOwnerConsoleHost(hostname)) {
     throw new Error("Forbidden: use the owner console");
   }
   if ((await signedInUserId()) !== ownerId()) throw new Error("Forbidden: owner required");

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { clerkPortalUrl } from "./portal-hosts.ts";
+import { clerkPortalUrl, isOwnerConsoleHost } from "./portal-hosts.ts";
 import { cloudBrowserSection, cloudBrowserSections } from "./cloud-browser-sections.ts";
 import {
   adminTab,
@@ -793,4 +793,20 @@ test("production Clerk sign-up returns clients to the dashboard and admins to si
     "https://admin.open-connect.site/admin",
   );
   assert.equal(clerkPortalUrl("dev.open-connect.site", true), null);
+});
+
+test("owner console accepts only the dedicated admin and development hosts", () => {
+  for (const hostname of ["admin.open-connect.site", "dev.open-connect.site", "localhost"]) {
+    assert.equal(isOwnerConsoleHost(hostname), true);
+  }
+  for (const hostname of [
+    "open-connect.site",
+    "www.open-connect.site",
+    "app.open-connect.site",
+    "open-connect-app.pages.dev",
+    "preview.open-connect-app.pages.dev",
+    "admin.open-connect.site.example.com",
+  ]) {
+    assert.equal(isOwnerConsoleHost(hostname), false);
+  }
 });
