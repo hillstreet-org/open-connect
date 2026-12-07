@@ -20,7 +20,8 @@ What this checks
 2. **Roster pages** — all 9 roster pages return their own real HTML, not the
    SPA shell (delegated to the existing `validate_ai_factory_roster.py`).
 3. **Export URLs** — the per-agent export URLs resolve.
-4. **MCP endpoint** — `/ai-factory/mcp` answers `initialize`, `tools/list`, and
+4. **Application runtime** — the home page, catalog, and health endpoint respond.
+5. **MCP endpoint** — `/ai-factory/mcp` answers `initialize`, `tools/list`, and
    all three tools, with 103 agents in the roster.
 
 When production does not match main, the gate can optionally name the build
@@ -57,6 +58,7 @@ import urllib.request
 from pathlib import Path
 
 import cloudflare_pages
+from validate_production_health import validate_health
 
 DEFAULT_BASE_URL = "https://open-connect.site"
 EXPECTED_AGENT_COUNT = 103
@@ -784,6 +786,28 @@ def check_mcp(base_url: str) -> Check:
     )
 
 
+def check_application_runtime(base_url: str) -> Check:
+    check = Check("application runtime")
+    for route in ("/", "/explore"):
+        status, body = http_get(f"{base_url}{route}")
+        if status != 200:
+            return check.fail(f"GET {route} -> HTTP {status}")
+        if b"<html" not in body.lower() or b"This page didn't load" in body:
+            return check.fail(f"GET {route} did not render an application page")
+
+    route = "/api/v1/health"
+    status, body = http_get(f"{base_url}{route}")
+    if status != 200:
+        return check.fail(f"GET {route} -> HTTP {status}")
+    try:
+        failures = validate_health(json.loads(body))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return check.fail(f"GET {route} did not return JSON")
+    if failures:
+        return check.fail(f"GET {route}: " + ", ".join(failures))
+    return check.pass_("home page, catalog, and health endpoint verified")
+
+
 def run_once(
     base_url: str,
     expected: str,
@@ -792,6 +816,7 @@ def run_once(
 ) -> list[Check]:
     return [
         check_commit(base_url, expected, cf),
+        check_application_runtime(base_url),
         check_roster(base_url, script),
         check_exports(base_url),
         check_use_in(base_url),
