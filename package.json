@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite dev",
     "prebuild": "node scripts/unpack-ai-factory-roster.mjs && node scripts/build-ai-agency-platform.mjs && node scripts/generate-ai-factory-exports.mjs && python3 scripts/generate_openclaw_exports.py && node scripts/write-build-info.mjs",
-    "build": "vite build",
+    "build": "vite build && node scripts/fix-nitro-exportall.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
