@@ -21,13 +21,15 @@ export const agentGuides: Record<GuideKind, Guide> = {
     entries: [
       {
         title: "Choose a multi-agent pattern",
-        description: "Compare a single agent, a handoff, and a manager with specialists against the same fixture.",
+        description:
+          "Compare a single agent, a handoff, and a manager with specialists against the same fixture.",
         steps: [
           "Write one objective, a fixed output schema, and a test fixture with a known answer.",
           "Run a single-agent baseline. Split research, drafting, and review only when a role needs distinct context or tools.",
           "Assign one coordinator to collect results and resolve disagreement. Compare accuracy, latency, and tool usage.",
         ],
-        check: "The coordinator returns a schema-valid answer and can explain any unverified claim.",
+        check:
+          "The coordinator returns a schema-valid answer and can explain any unverified claim.",
         sources: [
           {
             label: "Agents Cookbook · Multi-agent systems",
@@ -40,18 +42,20 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "OpenAI Cookbook · Agents",
             url: "https://developers.openai.com/cookbook/topic/agents",
-          }
+          },
         ],
       },
       {
         title: "Test a tool-using agent",
-        description: "Give an agent a narrow tool contract and test success, failure, and missing permissions.",
+        description:
+          "Give an agent a narrow tool contract and test success, failure, and missing permissions.",
         steps: [
           "Use typed inputs and outputs with an explicit allowlist of tools and data scopes.",
           "Test a successful call, malformed arguments, and a denied or timed-out connection with fixtures.",
           "Record the request ID, result status, and evidence without logging credentials or sensitive payloads.",
         ],
-        check: "Each fixture yields its expected status and the trace identifies the step that produced it.",
+        check:
+          "Each fixture yields its expected status and the trace identifies the step that produced it.",
         sources: [
           {
             label: "OpenAI Cookbook · Agents",
@@ -64,7 +68,7 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "OpenAI Cookbook on GitHub",
             url: "https://github.com/openai/openai-cookbook",
-          }
+          },
         ],
       },
       {
@@ -75,7 +79,8 @@ export const agentGuides: Record<GuideKind, Guide> = {
           "Run the current and proposed versions on the same inputs. Compare valid outputs and side effects.",
           "Keep the previous version available. Promote the proposed version after the agreed checks pass.",
         ],
-        check: "The release record names the evaluated version, fixture outcomes, and a rollback target.",
+        check:
+          "The release record names the evaluated version, fixture outcomes, and a rollback target.",
         sources: [
           {
             label: "OpenAI Cookbook · Deployment Manager",
@@ -84,9 +89,9 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "Microsoft AI Agent Runbooks",
             url: "https://microsoft.github.io/ai-agent-runbooks/",
-          }
+          },
         ],
-      }
+      },
     ],
   },
   runbook: {
@@ -118,7 +123,7 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "Runbook AI · Runbook Library",
             url: "https://runbookai.net/runbooks/",
-          }
+          },
         ],
       },
       {
@@ -134,18 +139,20 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "Pylon · Support Agent Runbooks",
             url: "https://docs.usepylon.com/pylon-docs/agents/support-agent/build/runbooks",
-          }
+          },
         ],
       },
       {
         title: "Verify service recovery",
-        description: "Check that the user journey recovered and record the action that restored it.",
+        description:
+          "Check that the user journey recovered and record the action that restored it.",
         steps: [
           "Review the incident scope, latest deployment, and known-good version.",
           "Record the recovery action and its result. Compare a health check with an affected user flow.",
           "If the checks disagree, keep the incident open and record the next diagnostic action.",
         ],
-        check: "The incident includes fresh timestamps and evidence for both the health check and user flow.",
+        check:
+          "The incident includes fresh timestamps and evidence for both the health check and user flow.",
         sources: [
           {
             label: "Microsoft AI Agent Runbooks",
@@ -154,14 +161,15 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "Agentic Runbook · Incident Operations",
             url: "https://agenticrunbook.com/",
-          }
+          },
         ],
-      }
+      },
     ],
   },
   playbook: {
     title: "Playbook",
-    description: "Decision guides for choosing agent roles, automation scope, and rollout criteria.",
+    description:
+      "Decision guides for choosing agent roles, automation scope, and rollout criteria.",
     entries: [
       {
         title: "Roll out an agent workflow",
@@ -171,7 +179,8 @@ export const agentGuides: Record<GuideKind, Guide> = {
           "Start with a representative dry run using the least-privilege tools available. Choose a baseline and measurable exit criteria.",
           "Run a small pilot, review the outcomes and failure cases, then decide whether to expand, revise, or pause.",
         ],
-        check: "The owner can point to pilot evidence, promotion criteria, and a pause or rollback procedure.",
+        check:
+          "The owner can point to pilot evidence, promotion criteria, and a pause or rollback procedure.",
         sources: [
           {
             label: "Agent Academy · Agentic AI Business Analyst",
@@ -184,18 +193,20 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "Microsoft AI Agent Runbooks",
             url: "https://microsoft.github.io/ai-agent-runbooks/",
-          }
+          },
         ],
       },
       {
         title: "Automate a document intake",
-        description: "Design a workflow that validates extracted fields before handing work downstream.",
+        description:
+          "Design a workflow that validates extracted fields before handing work downstream.",
         steps: [
           "List document types and required fields. Agree a minimum confidence threshold and a handling path for exceptions.",
           "Evaluate extraction with representative fixtures and record missing fields and validation failures.",
           "Route uncertain records for review. Track verified fields and attach the source document reference to the output.",
         ],
-        check: "A downstream reader can trace each accepted field to its review outcome and source.",
+        check:
+          "A downstream reader can trace each accepted field to its review outcome and source.",
         sources: [
           {
             label: "ABBYY · Document Automation",
@@ -204,7 +215,7 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "Agent Academy · Agentic AI Business Analyst",
             url: "https://agentacademy.ai/courses/agentic-ai-business-analyst/",
-          }
+          },
         ],
       },
       {
@@ -215,7 +226,8 @@ export const agentGuides: Record<GuideKind, Guide> = {
           "Run it manually and verify the output. Define a timeout, a duplicate-run policy, and how to queue work when free quota runs out.",
           "Set a schedule only after the manual result meets the acceptance criteria. Verify the first scheduled run in history.",
         ],
-        check: "The first scheduled run used the intended provider, produced one expected result, and recorded its status.",
+        check:
+          "The first scheduled run used the intended provider, produced one expected result, and recorded its status.",
         sources: [
           {
             label: "OpenAI Cookbook · ChatGPT",
@@ -224,9 +236,9 @@ export const agentGuides: Record<GuideKind, Guide> = {
           {
             label: "OpenAI Cookbook · Deployment Manager",
             url: "https://developers.openai.com/cookbook/examples/agents_sdk/deployment_manager/readme",
-          }
+          },
         ],
-      }
+      },
     ],
-  }
+  },
 };

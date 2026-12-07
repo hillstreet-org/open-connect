@@ -2,7 +2,8 @@ const STEPS = Object.freeze(["discover", "read", "verify"]);
 const ALLOWED_OUTCOMES = new Set(["ok", "forbidden", "timeout", "quota"]);
 
 export function runFixture({ eventKey, observations, seen = [], maxSteps = 5 }) {
-  if (typeof eventKey !== "string" || !eventKey.trim()) throw new TypeError("Event key is required");
+  if (typeof eventKey !== "string" || !eventKey.trim())
+    throw new TypeError("Event key is required");
   if (!Number.isSafeInteger(maxSteps) || maxSteps < 1) throw new RangeError("Invalid step budget");
 
   const trace = [];
