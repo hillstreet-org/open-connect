@@ -5,13 +5,14 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo, UserMenu } from "@/components/user-menu";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { appCategories, flatAppNav, flatPublicNav, publicCategories } from "@/lib/nav";
 import { isAppPath } from "@/lib/shell";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
-  const { user, loading } = useAuth();
+  const { userId: user, isLoaded } = useClerkAuth();
+  const loading = !isLoaded;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const inApp = Boolean(user) && isAppPath(pathname);
   const [open, setOpen] = useState(false);
@@ -98,10 +99,12 @@ export function SiteHeader() {
           ) : (
             <>
               <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex">
-                <Link to="/auth">Sign in</Link>
+                <Link reloadDocument to="/auth">
+                  Sign in
+                </Link>
               </Button>
               <Button asChild size="sm" className="hidden sm:inline-flex">
-                <Link to="/auth" search={{ mode: "signup" }}>
+                <Link reloadDocument to="/auth" search={{ mode: "signup" }}>
                   Get started
                 </Link>
               </Button>
@@ -172,6 +175,7 @@ export function SiteHeader() {
             {!user ? (
               <>
                 <Link
+                  reloadDocument
                   to="/auth"
                   search={{ mode: "signup" }}
                   onClick={() => setOpen(false)}
@@ -180,6 +184,7 @@ export function SiteHeader() {
                   Get started
                 </Link>
                 <Link
+                  reloadDocument
                   to="/auth"
                   onClick={() => setOpen(false)}
                   className="block rounded-full border border-border bg-card px-4 py-3.5 text-center text-sm font-medium"

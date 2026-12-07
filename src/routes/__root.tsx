@@ -1,4 +1,4 @@
-import { ClerkProvider } from "@clerk/tanstack-react-start";
+import { ClerkProvider, useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DataProvider } from "@data-client/react";
 import {
@@ -17,7 +17,6 @@ import { reportError } from "../lib/error-reporting";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Toaster } from "@/components/ui/sonner";
-import { useAuth } from "@/hooks/use-auth";
 import { usesWorkspaceChrome } from "@/lib/shell";
 
 function NotFoundComponent() {
@@ -150,7 +149,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { user } = useAuth();
+  const { userId: user } = useClerkAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const privateRoute = useRouterState({
     select: (state) => state.matches.some((match) => match.routeId === "/_authenticated"),

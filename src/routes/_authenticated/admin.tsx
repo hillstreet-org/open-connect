@@ -1,14 +1,27 @@
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { createFileRoute, redirect, useLocation } from "@tanstack/react-router";
 import { Shield } from "lucide-react";
-import { useRoles } from "@/hooks/use-roles";
-import { roleLabel } from "@/lib/rbac";
+import { canOpenOwnerConsole } from "@/lib/clerk-session.functions";
+import { isPublicOpenConnectHost } from "@/lib/portal-hosts";
 import { adminTab } from "@/lib/settings-navigation";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OrganizationPanel } from "@/components/organization-panel";
+import { PlatformRolePanel } from "@/components/platform-role-panel";
 import { AccessReferencePanel } from "@/components/access-reference-panel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: async () => {
+    const host = typeof window === "undefined" ? "" : window.location.hostname;
+    if (isPublicOpenConnectHost(host)) {
+      throw redirect({ href: "https://admin.open-connect.site/admin" });
+    }
+    if (!(await canOpenOwnerConsole())) {
+      if (host === "admin.open-connect.site") {
+        throw redirect({ href: "https://open-connect.site/dashboard" });
+      }
+      throw redirect({ to: "/dashboard" });
+    }
+  },
   head: () => ({
     meta: [
       { title: "System administration — Open-Connect" },
@@ -22,7 +35,6 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function AdminPage() {
   const navigate = Route.useNavigate();
   const location = useLocation();
-  const { primary } = useRoles();
   const active = adminTab(location.hash);
 
   return (
@@ -34,7 +46,7 @@ function AdminPage() {
         <div>
           <h1 className="text-3xl font-semibold">System administration</h1>
           <p className="text-sm text-muted-foreground">
-            Your role: <Badge variant="secondary">{roleLabel(primary)}</Badge>
+            Your role: <Badge variant="secondary">Owner</Badge>
           </p>
         </div>
       </div>
@@ -53,7 +65,8 @@ function AdminPage() {
           <TabsTrigger value="organization">Organization</TabsTrigger>
           <TabsTrigger value="access">Access reference</TabsTrigger>
         </TabsList>
-        <TabsContent value="organization">
+        <TabsContent value="organization" className="space-y-5">
+          <PlatformRolePanel />
           <OrganizationPanel />
         </TabsContent>
         <TabsContent value="access">

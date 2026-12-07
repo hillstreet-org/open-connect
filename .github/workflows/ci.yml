@@ -130,14 +130,8 @@ jobs:
           assert d.get('authorization_endpoint')
           print('oauth ok')
           "
-      - name: Public pages
-        run: |
-          set -e
-          for p in / /auth /models /resources /connections /explore; do
-            read -r code effective_url <<< "$(curl -sS -L --max-redirs 5 -o /dev/null -w '%{http_code} %{url_effective}' "https://open-connect.site$p")"
-            echo "$p -> $effective_url $code"
-            test "$code" = "200"
-          done
+      # deploy-verify.yml checks the Clerk redirects without following them to
+      # the hosted sign-in pages. An Access sign-in page can also return 200.
       - name: AI Factory roster pages
         # The roster is static HTML, not an SPA route, and has regressed twice
         # (exact-path 404s, then a 308/307 canonicalization loop). Assert each

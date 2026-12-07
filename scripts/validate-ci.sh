@@ -71,6 +71,9 @@ python3 -m unittest discover -s scripts -p 'verify_production_deploy_test.py' -v
 printf '\n%s\n' 'Cloudflare build-detail contract tests'
 python3 -m unittest discover -s scripts -p 'cloudflare_pages_test.py' -v
 
+printf '\n%s\n' 'D1 organization import contract tests'
+python3 -m unittest discover -s scripts -p 'prepare_d1_organization_import_test.py' -v
+
 printf '\n%s\n' 'Auto-fix scope contract tests'
 python3 -m unittest discover -s scripts -p 'validate_autofix_scope_test.py' -v
 
