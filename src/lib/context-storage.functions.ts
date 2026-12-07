@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { CONTEXT_FILE_BUCKET, assertOwnFilePath } from "./context-storage";
 export type ContextPreview = {
   id: string;
@@ -26,7 +26,7 @@ export type ContextStorageOverview = {
   files: StoredContextFile[];
 };
 export const getContextStorage = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { after?: string }) => ({ after: input?.after || null }))
   .handler(async ({ data, context }) => {
     const { data: overview, error } = await (context.supabase as SupabaseClient).rpc(
@@ -37,7 +37,7 @@ export const getContextStorage = createServerFn({ method: "GET" })
     return overview as ContextStorageOverview;
   });
 export const getContextRecord = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string; kind: "memory" | "knowledge" }) => {
     if (!["memory", "knowledge"].includes(input.kind)) throw new Error("Unknown context type");
     return input;
@@ -53,7 +53,7 @@ export const getContextRecord = createServerFn({ method: "GET" })
     return row;
   });
 export const getContextFileUrl = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { path: string; download?: boolean }) => input)
   .handler(async ({ data, context }) => {
     const path = assertOwnFilePath(context.userId, data.path);
@@ -64,7 +64,7 @@ export const getContextFileUrl = createServerFn({ method: "POST" })
     return { url: signed.signedUrl };
   });
 export const removeContextFile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { path: string }) => input)
   .handler(async ({ data, context }) => {
     const path = assertOwnFilePath(context.userId, data.path);

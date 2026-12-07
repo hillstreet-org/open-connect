@@ -2,7 +2,7 @@ import { z } from "zod";
 import { taskInput, taskStatusInput, validTimezone, validateOneTime } from "@/lib/operations";
 import type { Json } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { assertAutomationRunnable } from "@/lib/automation-readiness";
 import { buildAdaptivePlan } from "@/lib/autonomous-control";
 import { nextCronOccurrence } from "@/lib/schedule-cron";
@@ -16,7 +16,7 @@ export type ActionType = "notify" | "webhook" | "mcp" | "agent" | "pipeline" | "
 /* ─── Tasks ─────────────────────────────────────────────── */
 
 export const listTasks = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { projectId?: string | undefined; status?: string }) => ({
     projectId: input?.projectId ?? null,
     status: input?.status ?? null,
@@ -27,7 +27,7 @@ export const listTasks = createServerFn({ method: "GET" })
   });
 
 export const createTask = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => taskInput.parse(input))
   .handler(async ({ data, context }) => {
     if (data.projectId) {
@@ -57,7 +57,7 @@ export const createTask = createServerFn({ method: "POST" })
   });
 
 export const updateTaskStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => taskStatusInput.parse(input))
   .handler(async ({ data, context }) => {
     const { updateOwnedTaskStatus } = await import("@/lib/ops-data.server");
@@ -67,7 +67,7 @@ export const updateTaskStatus = createServerFn({ method: "POST" })
 /* ─── Schedules ─────────────────────────────────────────── */
 
 export const listSchedules = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("schedules")
@@ -81,7 +81,7 @@ export const listSchedules = createServerFn({ method: "GET" })
   });
 
 export const createSchedule = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       name: string;
@@ -146,7 +146,7 @@ export const createSchedule = createServerFn({ method: "POST" })
   });
 
 export const setScheduleStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) =>
     z.object({ id: z.uuid(), status: z.enum(["active", "paused"]) }).parse(input),
   )
@@ -189,7 +189,7 @@ export const setScheduleStatus = createServerFn({ method: "POST" })
 /* ─── Automations ───────────────────────────────────────── */
 
 export const listAutomations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("automations")
@@ -203,7 +203,7 @@ export const listAutomations = createServerFn({ method: "GET" })
   });
 
 export const createAutomation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       name: string;
@@ -258,7 +258,7 @@ export const createAutomation = createServerFn({ method: "POST" })
   });
 
 export const toggleAutomation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string; enabled: boolean }) => ({
     id: input.id,
     enabled: Boolean(input.enabled),
@@ -275,7 +275,7 @@ export const toggleAutomation = createServerFn({ method: "POST" })
   });
 
 export const runAutomation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input.id }))
   .handler(async ({ data, context }) => {
     const now = new Date().toISOString();
@@ -462,7 +462,7 @@ export const runAutomation = createServerFn({ method: "POST" })
 
 /** RLS and an explicit user filter keep prompt/output history private to its owner. */
 export const listAutomationRuns = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;

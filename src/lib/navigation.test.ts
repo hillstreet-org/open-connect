@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { clerkPortalUrl, isOwnerConsoleHost } from "./portal-hosts.ts";
 import { cloudBrowserSection, cloudBrowserSections } from "./cloud-browser-sections.ts";
 import {
   adminTab,
@@ -583,7 +584,7 @@ test("System administration keeps one entry point with organization and access t
 
   assert.ok(admin.includes('value="organization"'));
   assert.ok(admin.includes('value="access"'));
-  assert.ok(admin.includes("OrganizationPanel"));
+  assert.ok(admin.includes("OwnerOrganizationPanel"));
   assert.ok(admin.includes("AccessReferencePanel"));
   // Platform roles are managed inside the Organization people list, not a separate tab.
   assert.ok(!admin.includes('value="roles"'));
@@ -611,7 +612,7 @@ test("Owner console keeps organization and Clerk platform roles in one place", (
   );
   const admin = readFileSync(path.join(sourceRoot, "routes/_authenticated/admin.tsx"), "utf8");
 
-  assert.ok(admin.includes("<OrganizationPanel />"));
+  assert.ok(admin.includes("<OwnerOrganizationPanel />"));
   assert.ok(admin.includes("<PlatformRolePanel />"));
   assert.ok(orgPanel.includes("Organization role"));
   assert.ok(orgPanel.includes("cancelOrganizationInvitation"));
@@ -775,4 +776,37 @@ test("cloud computer is a separate cloud workspace destination", () => {
   assert.match(browserRoute, /to="\/cloud-computer"/);
   assert.doesNotMatch(browserRoute, /search=\{\{ mode: "computer"/);
   assert.doesNotMatch(browserRoute, /mode === "computer"/);
+});
+
+test("production Clerk sign-up returns clients to the dashboard and admins to sign-in", () => {
+  const publicUrl = clerkPortalUrl("open-connect.site", true);
+  const adminUrl = clerkPortalUrl("admin.open-connect.site", true);
+  assert.ok(publicUrl && adminUrl);
+  assert.equal(new URL(publicUrl).pathname, "/sign-up");
+  assert.equal(
+    new URL(publicUrl).searchParams.get("redirect_url"),
+    "https://open-connect.site/dashboard",
+  );
+  assert.equal(new URL(adminUrl).pathname, "/sign-in");
+  assert.equal(
+    new URL(adminUrl).searchParams.get("redirect_url"),
+    "https://admin.open-connect.site/admin",
+  );
+  assert.equal(clerkPortalUrl("dev.open-connect.site", true), null);
+});
+
+test("owner console accepts only the dedicated admin and development hosts", () => {
+  for (const hostname of ["admin.open-connect.site", "dev.open-connect.site", "localhost"]) {
+    assert.equal(isOwnerConsoleHost(hostname), true);
+  }
+  for (const hostname of [
+    "open-connect.site",
+    "www.open-connect.site",
+    "app.open-connect.site",
+    "open-connect-app.pages.dev",
+    "preview.open-connect-app.pages.dev",
+    "admin.open-connect.site.example.com",
+  ]) {
+    assert.equal(isOwnerConsoleHost(hostname), false);
+  }
 });

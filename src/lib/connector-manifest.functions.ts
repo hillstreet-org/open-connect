@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { publicText } from "./public-fetch.server";
 import { openApiOperations } from "./openapi-connector";
 import { normalizeRemoteMcpEndpoint } from "./remote-mcp";
 export const loadPluginSchema = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { url: string }) => ({
     url: normalizeRemoteMcpEndpoint("custom_mcp", input.url),
   }))

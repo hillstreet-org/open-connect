@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { normalizeLibraryBulkInput, planCollectionAdd } from "@/lib/library-bulk";
 
@@ -97,7 +97,7 @@ async function ensureSkillsCollection(context: {
 }
 
 export const listLibraryResources = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { resourceType?: string }) => ({
     resourceType: input?.resourceType ?? null,
   }))
@@ -107,7 +107,7 @@ export const listLibraryResources = createServerFn({ method: "GET" })
   });
 
 export const addResourceToLibrary = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { resourceId: string; collectionId?: string | undefined | null }) => ({
     resourceId: input?.resourceId ?? "",
     collectionId: input?.collectionId ?? null,
@@ -182,7 +182,7 @@ function chunked<T>(items: T[], size: number): T[][] {
  * the chosen collection until it reaches its item limit.
  */
 export const addResourcesToLibrary = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { resourceIds: string[]; collectionId?: string | null }) =>
     normalizeLibraryBulkInput(input),
   )
@@ -271,7 +271,7 @@ export const addResourcesToLibrary = createServerFn({ method: "POST" })
   });
 
 export const removeResourceFromLibrary = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { resourceId: string }) => ({ resourceId: input?.resourceId ?? "" }))
   .handler(async ({ data, context }) => {
     const libraryId = await ensureLibrary(context);
@@ -301,7 +301,7 @@ export const removeResourceFromLibrary = createServerFn({ method: "POST" })
   });
 
 export const listResourceProjectAssignments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("project_resources")

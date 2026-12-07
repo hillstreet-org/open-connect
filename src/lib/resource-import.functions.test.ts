@@ -20,7 +20,7 @@ mock.module("@tanstack/react-start", () => ({
     },
   }),
 }));
-mock.module("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+mock.module("@/integrations/clerk/auth-middleware", () => ({ requireClerkAuth: {} }));
 mock.module("./public-fetch.server", () => ({
   publicText: async () => "# Harmless imported guide\n\nRead the documentation before use.",
 }));

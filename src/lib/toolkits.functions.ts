@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 function slugify(value: string): string {
   return (
@@ -12,7 +12,7 @@ function slugify(value: string): string {
 }
 
 export const listToolkits = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("toolkits")
@@ -27,7 +27,7 @@ export const listToolkits = createServerFn({ method: "GET" })
   });
 
 export const createToolkit = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       name: string;
@@ -77,7 +77,7 @@ export const createToolkit = createServerFn({ method: "POST" })
   });
 
 export const deleteToolkit = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input.id }))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("toolkits").delete().eq("id", data.id);
@@ -86,7 +86,7 @@ export const deleteToolkit = createServerFn({ method: "POST" })
   });
 
 export const listToolkitProjectAssignments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { toolkitId: string }) => ({ toolkitId: input?.toolkitId ?? "" }))
   .handler(async ({ data, context }) => {
     const { data: items, error: itemError } = await context.supabase
@@ -119,7 +119,7 @@ export const listToolkitProjectAssignments = createServerFn({ method: "GET" })
   });
 
 export const addToolkitToProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { toolkitId: string; projectId: string }) => ({
     toolkitId: input?.toolkitId ?? "",
     projectId: input?.projectId ?? "",

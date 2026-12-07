@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 type ConnectionRow = {
   id: string;
@@ -95,7 +95,7 @@ async function discoverConnectionCapabilities(
 }
 
 export const refreshConnectorCapabilities = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -124,7 +124,7 @@ export const refreshConnectorCapabilities = createServerFn({ method: "POST" })
  * users only opt out per tool via setConnectorToolPermission.
  */
 export const autoSyncConnectorCapabilities = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { limit?: number }) => ({
     limit: Math.min(Math.max(Number(input?.limit ?? 10), 1), 25),
   }))
@@ -154,7 +154,7 @@ export const autoSyncConnectorCapabilities = createServerFn({ method: "POST" })
     };
   });
 export const setConnectorToolPermission = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       id: string;
@@ -195,7 +195,7 @@ export const setConnectorToolPermission = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const connectorStudioDraft = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { createConnectorDraft } = await import("./connector-draft.server");

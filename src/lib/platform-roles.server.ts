@@ -1,6 +1,7 @@
 import { auth, clerkClient } from "@clerk/tanstack-react-start/server";
 import { getRequest } from "@tanstack/react-start/server";
-import { isPublicOpenConnectHost } from "./portal-hosts";
+import { isConsoleAdmin, primaryOwnerId } from "./console-admins";
+import { isOwnerConsoleHost } from "./portal-hosts";
 import type { AppRole } from "./rbac";
 import { getRuntimeBinding } from "./runtime-env.server";
 
@@ -26,7 +27,7 @@ function roleDatabase() {
 }
 
 function ownerId() {
-  const id = process.env["OPEN_CONNECT_CLERK_OWNER_ID"]?.trim();
+  const id = primaryOwnerId();
   if (!id) throw new Error("Platform owner is not configured");
   return id;
 }
@@ -40,6 +41,7 @@ async function signedInUserId() {
 export async function readMyPlatformRoles(): Promise<AppRole[]> {
   const userId = await signedInUserId();
   if (userId === ownerId()) return ["owner"];
+  if (isConsoleAdmin(userId)) return ["admin"];
   const db = roleDatabase();
   const row = await db
     .prepare("SELECT role FROM platform_role_assignments WHERE user_id = ?")
@@ -48,12 +50,14 @@ export async function readMyPlatformRoles(): Promise<AppRole[]> {
   return [row?.role ?? "user"];
 }
 
-async function requirePlatformOwner() {
+export async function requirePlatformOwner() {
   const { hostname } = new URL(getRequest().url);
-  if (isPublicOpenConnectHost(hostname)) {
+  if (!isOwnerConsoleHost(hostname)) {
     throw new Error("Forbidden: use the owner console");
   }
-  if ((await signedInUserId()) !== ownerId()) throw new Error("Forbidden: owner required");
+  const userId = await signedInUserId();
+  if (!isConsoleAdmin(userId)) throw new Error("Forbidden: owner/admin required");
+  return userId;
 }
 
 export async function readPlatformRoleAssignments() {

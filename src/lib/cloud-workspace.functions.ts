@@ -1,13 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { assertCloudWorkspaceToolAllowed } from "@/lib/cloud-workspace-policy";
 import { cloudConnectionInput } from "@/lib/cloud-workspace-input";
 
 const connectionInput = cloudConnectionInput;
 
 export const discoverCloudTools = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(connectionInput)
   .handler(async ({ data, context }) => {
     const { listCustomMcpTools } = await import("@/lib/custom-mcp.server");
@@ -25,7 +25,7 @@ export const discoverCloudTools = createServerFn({ method: "GET" })
   });
 
 export const runCloudTool = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     connectionInput.extend({
       toolName: z.string().min(1).max(256),

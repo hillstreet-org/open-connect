@@ -2,7 +2,7 @@ import { writeResourceReview } from "@/lib/resource-review-store";
 import { isResourceApproved } from "@/lib/resource-approval";
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { hasRole, type AppRole } from "@/lib/rbac";
 import {
@@ -28,7 +28,7 @@ async function requireResourceReviewer(supabase: SupabaseClient, userId: string)
 }
 
 export const listResourcesForReview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     await requireResourceReviewer(context.supabase, context.userId);
     const { data, error } = await supabaseAdmin
@@ -46,7 +46,7 @@ export const listResourcesForReview = createServerFn({ method: "GET" })
   });
 
 export const updateResourceReview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string; action: string }) => ({
     id: (input?.id ?? "").trim(),
     action: (input?.action ?? "").trim(),
@@ -82,7 +82,7 @@ export const updateResourceReview = createServerFn({ method: "POST" })
  * verification: unverified rows are skipped, never published.
  */
 export const bulkUpdateResourceReview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { ids: string[]; action: string }) => normalizeBulkReviewInput(input))
   .handler(async ({ data, context }) => {
     await requireResourceReviewer(context.supabase, context.userId);
@@ -135,7 +135,7 @@ export const bulkUpdateResourceReview = createServerFn({ method: "POST" })
   });
 
 export const inspectResourceBatch = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { ids: string[] }) => {
     if (!input.ids?.length || input.ids.length > 20)
       throw new Error("Inspect 1–20 resources at a time");
@@ -254,7 +254,7 @@ export const inspectResourceBatch = createServerFn({ method: "POST" })
   });
 
 export const editReviewMetadata = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       id: string;

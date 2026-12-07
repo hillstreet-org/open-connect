@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { prepareImportedDocument } from "./website-text";
 import { publicText } from "./public-fetch.server";
 import { scanResourceBytes } from "./resource-safety.server";
@@ -312,7 +312,7 @@ async function expandImportUrl(url: URL, skill?: string | null): Promise<ImportS
 }
 
 export const importResourceUrl = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { url: string }) => {
     const command = parseSkillsInstallCommand(input.url);
     if (command) return { url: command.url, skill: command.skill };

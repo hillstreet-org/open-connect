@@ -7,7 +7,7 @@ import {
   extractResponseText,
   type OpenAIResponsePayload,
 } from "@/lib/campaign-studio";
-import { createClient } from "@supabase/supabase-js";
+import { verifyToken } from "@clerk/backend";
 
 const OPENAI_API = "https://api.openai.com/v1/responses";
 const TEXT_MODEL = process.env["OPENAI_CAMPAIGN_MODEL"] || "gpt-6-astra";
@@ -29,18 +29,18 @@ function json(body: unknown, status = 200) {
 }
 
 async function authenticatedUserId(request: Request): Promise<string | null> {
-  const url = process.env["SUPABASE_URL"];
-  const publishableKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const secretKey = process.env["CLERK_SECRET_KEY"];
   const authorization = request.headers.get("authorization");
-  if (!url || !publishableKey || !authorization?.startsWith("Bearer ")) return null;
+  if (!secretKey || !authorization?.startsWith("Bearer ")) return null;
 
   const token = authorization.slice("Bearer ".length);
   if (!token || token.split(".").length !== 3) return null;
-  const supabase = createClient(url, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data, error } = await supabase.auth.getClaims(token);
-  return error ? null : (data?.claims?.sub as string | undefined) || null;
+  try {
+    const payload = await verifyToken(token, { secretKey });
+    return payload.sub ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function providerError(status: number): string {

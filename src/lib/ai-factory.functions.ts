@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { FACTORY_CATEGORIES, factoryTeamInput, type FactoryRun } from "@/lib/ai-factory";
 import { validateTeamInput } from "@/lib/agent-team";
 
 export const listFactoryTeams = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) =>
     z
       .object({
@@ -20,7 +20,7 @@ export const listFactoryTeams = createServerFn({ method: "GET" })
     return listOwnedFactoryTeams(context.supabase as SupabaseClient, context.userId, data);
   });
 export const saveFactoryTeam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) =>
     z
       .object({
@@ -36,7 +36,7 @@ export const saveFactoryTeam = createServerFn({ method: "POST" })
     return saveOwnedFactoryTeam(context.supabase as SupabaseClient, context.userId, data);
   });
 export const archiveFactoryTeam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) =>
     z
       .object({
@@ -60,7 +60,7 @@ export const archiveFactoryTeam = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const factoryReadiness = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { resolveAutoFreeRoutes, resolveUserUpstreams } = await import("@/lib/gateway.server");
     const routes = await resolveAutoFreeRoutes(await resolveUserUpstreams(context.userId, false));
@@ -70,7 +70,7 @@ export const factoryReadiness = createServerFn({ method: "GET" })
     };
   });
 export const listFactoryRuns = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => z.object({ teamId: z.uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -85,7 +85,7 @@ export const listFactoryRuns = createServerFn({ method: "GET" })
     return (rows ?? []) as FactoryRun[];
   });
 export const runFactoryTeam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) =>
     z
       .object({ teamId: z.uuid(), goal: z.string(), context: z.string().default("") })

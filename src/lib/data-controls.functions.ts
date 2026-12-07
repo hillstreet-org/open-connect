@@ -1,7 +1,7 @@
 import { captureHelperExchange, readRepeatedContext } from "./data-controls.server";
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import {
   defaultDataControls,
   redactDataExport,
@@ -36,7 +36,7 @@ async function controls(db: SupabaseClient, userId: string): Promise<DataControl
   return data ?? defaultDataControls;
 }
 export const getDataControls = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const db = context.supabase as SupabaseClient;
     const settings = await controls(db, context.userId);
@@ -67,7 +67,7 @@ export const getDataControls = createServerFn({ method: "GET" })
     };
   });
 export const saveDataControls = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(validateDataControls)
   .handler(async ({ data, context }) => {
     const { error } = await (context.supabase as SupabaseClient)
@@ -106,7 +106,7 @@ async function exportRows(
   return rows;
 }
 export const exportDataControls = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const db = context.supabase as SupabaseClient;
     const settings = await controls(db, context.userId);
@@ -156,7 +156,7 @@ export const exportDataControls = createServerFn({ method: "POST" })
     );
   });
 export const saveReuseDraft = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id?: string; title: string; content: string; resource_type: string }) => {
     if (!["skill", "prompt", "guide", "toolkit"].includes(input.resource_type))
       throw new Error("Choose a supported draft type");
@@ -203,7 +203,7 @@ export const saveReuseDraft = createServerFn({ method: "POST" })
     return row.id as string;
   });
 export const buildReuseDraft = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { data: rid, error } = await (context.supabase as SupabaseClient).rpc(
@@ -214,7 +214,7 @@ export const buildReuseDraft = createServerFn({ method: "POST" })
     return { resourceId: rid as string };
   });
 export const clearDataActivity = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { error } = await (context.supabase as SupabaseClient)
       .from("data_control_activity")
@@ -225,7 +225,7 @@ export const clearDataActivity = createServerFn({ method: "POST" })
   });
 
 export const saveRepeatedKnowledge = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { key: string }) => {
     if (!/^(prompt|response):[a-f0-9]{64}$/.test(input.key))
       throw new Error("Choose a detected pattern");

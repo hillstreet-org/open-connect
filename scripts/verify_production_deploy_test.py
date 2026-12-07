@@ -74,6 +74,17 @@ def agents_payload(count: int = 103) -> bytes:
     ).encode()
 
 
+class ApplicationRuntimeTests(unittest.TestCase):
+    def test_app_error_fails_even_when_the_static_build_info_matches(self):
+        with mock.patch.object(
+            gate, "http_get", side_effect=[(200, build_info(MAIN_SHA)), (500, b"")]
+        ):
+            self.assertTrue(gate.check_commit("https://x", MAIN_SHA).ok)
+            runtime = gate.check_application_runtime("https://x")
+        self.assertFalse(runtime.ok)
+        self.assertEqual(runtime.detail, "GET / -> HTTP 500")
+
+
 class CommitIdentityTests(unittest.TestCase):
     def test_passes_when_production_serves_main_head(self):
         with mock.patch.object(gate, "http_get", return_value=(200, build_info(MAIN_SHA))):
@@ -1089,6 +1100,7 @@ class TransportFailureLookupTests(unittest.TestCase):
 class ExitCodeTests(unittest.TestCase):
     def test_main_returns_one_when_commit_mismatches(self):
         with mock.patch.object(gate, "http_get", return_value=(200, build_info(OLD_SHA))), \
+             mock.patch.object(gate, "check_application_runtime", return_value=gate.Check("runtime").pass_("ok")), \
              mock.patch.object(gate, "check_roster", return_value=gate.Check("r").pass_("ok")), \
              mock.patch.object(gate, "check_exports", return_value=gate.Check("e").pass_("ok")), \
              mock.patch.object(gate, "check_use_in", return_value=gate.Check("u").pass_("ok")), \
@@ -1098,6 +1110,7 @@ class ExitCodeTests(unittest.TestCase):
 
     def test_main_returns_zero_when_everything_matches(self):
         with mock.patch.object(gate, "http_get", return_value=(200, build_info(MAIN_SHA))), \
+             mock.patch.object(gate, "check_application_runtime", return_value=gate.Check("runtime").pass_("ok")), \
              mock.patch.object(gate, "check_roster", return_value=gate.Check("r").pass_("ok")), \
              mock.patch.object(gate, "check_exports", return_value=gate.Check("e").pass_("ok")), \
              mock.patch.object(gate, "check_use_in", return_value=gate.Check("u").pass_("ok")), \
@@ -1108,6 +1121,7 @@ class ExitCodeTests(unittest.TestCase):
     def test_use_in_failure_turns_the_gate_red(self):
         """A deploy that ships the pages but not the per-target artifacts must fail."""
         with mock.patch.object(gate, "http_get", return_value=(200, build_info(MAIN_SHA))), \
+             mock.patch.object(gate, "check_application_runtime", return_value=gate.Check("runtime").pass_("ok")), \
              mock.patch.object(gate, "check_roster", return_value=gate.Check("r").pass_("ok")), \
              mock.patch.object(gate, "check_exports", return_value=gate.Check("e").pass_("ok")), \
              mock.patch.object(gate, "check_use_in", return_value=gate.Check("u").fail("missing")), \

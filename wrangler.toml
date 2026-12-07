@@ -14,8 +14,21 @@ compatibility_flags = [ "nodejs_compat" ]
 
 [vars]
 OPEN_CONNECT_CLERK_OWNER_ID = "user_3N7MqdBrDR4f1hqqSQaZ3DlqfLR"
+OPEN_CONNECT_CLERK_ADMIN_IDS = "user_3N7l0Az4Q78YvO6UJsEzU8uLvg4"
 OAUTH_MTLS_MODE = "optional"
 PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
+# Clerk publishable key is public by design. It must live in [vars] (plaintext)
+# because Pages only exposes plaintext vars to the build environment; the
+# secret_text copies in deployment configs are not available at build time,
+# which left VITE_CLERK_PUBLISHABLE_KEY undefined in the bundle and ClerkProvider
+# threw during SSR (500 on every page). CLERK_SECRET_KEY stays secret-only.
+CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsub3Blbi1jb25uZWN0LnNpdGUk"
+VITE_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsub3Blbi1jb25uZWN0LnNpdGUk"
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsub3Blbi1jb25uZWN0LnNpdGUk"
+VITE_CLERK_SIGN_IN_URL = "/sign-in"
+VITE_CLERK_SIGN_UP_URL = "/sign-up"
+VITE_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL = "/dashboard"
+VITE_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL = "/dashboard"
 
 # Workers KV — edge cache / OAuth one-time codes / rate limits
 [[kv_namespaces]]
@@ -33,9 +46,18 @@ database_name = "open-connect-db"
 database_id = "6505f1b0-e4f0-4eed-9c41-2d78c3285b0b"
 
 [env.preview.vars]
+OPEN_CONNECT_D1_ORGANIZATION_PREVIEW = "true"
 OPEN_CONNECT_CLERK_OWNER_ID = "user_3N7GXASDkSdluXS5XedE7k8yuho"
+OPEN_CONNECT_CLERK_ADMIN_IDS = "user_3N8IYzFE5IXfYoZw9IDrKVi59Hy"
 OAUTH_MTLS_MODE = "optional"
 PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
+CLERK_PUBLISHABLE_KEY = "pk_test_ZGVhci1jaXZldC02NDQxLmNsZXJrLmFjY291bnRzLmRldiQ"
+VITE_CLERK_PUBLISHABLE_KEY = "pk_test_ZGVhci1jaXZldC02NDQxLmNsZXJrLmFjY291bnRzLmRldiQ"
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_ZGVhci1jaXZldC02NDQxLmNsZXJrLmFjY291bnRzLmRldiQ"
+VITE_CLERK_SIGN_IN_URL = "/sign-in"
+VITE_CLERK_SIGN_UP_URL = "/sign-up"
+VITE_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL = "/dashboard"
+VITE_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL = "/dashboard"
 
 [[env.preview.kv_namespaces]]
 binding = "OC_KV"

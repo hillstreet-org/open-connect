@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import {
   notificationReadInput,
   notificationTelegramDestination,
@@ -36,7 +36,7 @@ export type AlertDelivery = {
 const idInput = z.object({ id: z.uuid() });
 
 export const listNotifications = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { notificationDatabase } = await import("./notifications.server");
     const db = await notificationDatabase();
@@ -58,7 +58,7 @@ export const listNotifications = createServerFn({ method: "GET" })
   });
 
 export const markNotificationsRead = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(notificationReadInput)
   .handler(async ({ data, context }) => {
     const { notificationDatabase } = await import("./notifications.server");
@@ -74,7 +74,7 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
   });
 
 export const listNotificationChannels = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { notificationDatabase } = await import("./notifications.server");
     const db = await notificationDatabase();
@@ -102,7 +102,7 @@ export const listNotificationChannels = createServerFn({ method: "GET" })
   });
 
 export const createNotificationChannel = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) =>
     z
       .object({
@@ -166,7 +166,7 @@ export const createNotificationChannel = createServerFn({ method: "POST" })
   });
 
 export const setNotificationChannelEnabled = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => idInput.extend({ enabled: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { notificationDatabase } = await import("./notifications.server");
@@ -180,7 +180,7 @@ export const setNotificationChannelEnabled = createServerFn({ method: "POST" })
   });
 
 export const deleteNotificationChannel = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => idInput.parse(input))
   .handler(async ({ data, context }) => {
     const { notificationDatabase } = await import("./notifications.server");
@@ -204,7 +204,7 @@ export const deleteNotificationChannel = createServerFn({ method: "POST" })
   });
 
 export const testNotificationChannel = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => idInput.parse(input))
   .handler(async ({ data, context }) => {
     const { notificationDatabase, deliverNotificationJob } = await import("./notifications.server");
@@ -242,7 +242,7 @@ export const testNotificationChannel = createServerFn({ method: "POST" })
   });
 
 export const retryNotificationDelivery = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => idInput.parse(input))
   .handler(async ({ data, context }) => {
     const { notificationDatabase, deliverNotificationJob } = await import("./notifications.server");
