@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { hasRole, ALL_ROLES, type AppRole } from "@/lib/rbac";
 
@@ -27,11 +27,11 @@ async function findUserIdByEmail(email: string): Promise<string> {
 }
 
 export const getMyRoles = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => loadRoles(context.supabase, context.userId));
 
 export const listRoleAssignments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const mine = await loadRoles(context.supabase, context.userId);
     if (!hasRole(mine, "admin")) throw new Error("Forbidden: admin required");
@@ -53,7 +53,7 @@ export const listRoleAssignments = createServerFn({ method: "GET" })
   });
 
 export const assignRole = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { email: string; role: string }) => ({
     email: (input?.email ?? "").trim().toLowerCase(),
     role: (input?.role ?? "user").trim() as AppRole,
@@ -85,7 +85,7 @@ export const assignRole = createServerFn({ method: "POST" })
   });
 
 export const revokeRole = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { user_id: string; role: string }) => ({
     user_id: (input?.user_id ?? "").trim(),
     role: (input?.role ?? "").trim() as AppRole,

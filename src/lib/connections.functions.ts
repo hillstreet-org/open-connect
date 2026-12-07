@@ -1,7 +1,7 @@
 import { connectionUsesBrowserLogin } from "./connection-login.ts";
 import { connectionOwnedSecretId } from "./connection-credential-lifecycle";
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import {
   duplicateConnectionSetup,
   normalizeConnectionSetup,
@@ -398,7 +398,7 @@ export const listConnectionCatalog = createServerFn({ method: "GET" }).handler(a
 });
 
 export const listAppConnections = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     // Composio is the connector manager: hosted sign-ins and dashboard
     // authorizations import automatically when the user's connections are
@@ -621,7 +621,7 @@ export const listAppConnections = createServerFn({ method: "GET" })
   });
 
 export const syncComposioConnections = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data: roleRows, error: roleError } = await context.supabase
       .from("user_roles")
@@ -682,7 +682,7 @@ export const syncComposioConnections = createServerFn({ method: "POST" })
   });
 
 export const connectApp = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { provider: string; connection_id?: string }) => ({
     provider: (input?.provider ?? "").trim().toLowerCase(),
     connection_id: input?.connection_id,
@@ -837,7 +837,7 @@ export const connectApp = createServerFn({ method: "POST" })
   });
 
 export const completeOAuthConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { provider: string; code: string; state: string }) => ({
     provider: (input?.provider ?? "").trim().toLowerCase(),
     code: (input?.code ?? "").trim(),
@@ -957,7 +957,7 @@ export const completeOAuthConnection = createServerFn({ method: "POST" })
   });
 
 export const disconnectApp = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input.id }))
   .handler(async ({ data, context }) => {
     const { data: connection, error: readError } = await context.supabase
@@ -994,7 +994,7 @@ export const disconnectApp = createServerFn({ method: "POST" })
   });
 
 export const renameAppConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string; display_name?: string; account_label?: string }) => input)
   .handler(async ({ data, context }) => {
     const displayName = (data.display_name ?? "").trim().slice(0, 120);
@@ -1023,7 +1023,7 @@ export const renameAppConnection = createServerFn({ method: "POST" })
   });
 
 export const testAiProviderCredential = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { provider: string; api_key: string; endpoint_url?: string }) => input)
   .handler(async ({ data }) => {
     const provider = AI_GATEWAY_PROVIDERS.find((item) => item.id === data.provider);
@@ -1043,7 +1043,7 @@ export const testAiProviderCredential = createServerFn({ method: "POST" })
   });
 
 export const configureAppConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: ConnectionSetupInput) => input)
   .handler(async ({ data, context }) => {
     if (

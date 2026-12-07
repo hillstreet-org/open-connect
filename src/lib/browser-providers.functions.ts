@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 const handle = z.object({
   provider: z.enum(["browser_use", "browserbase"]),
@@ -10,7 +10,7 @@ const handle = z.object({
   signature: z.string().regex(/^[a-f0-9]{64}$/),
 });
 export const startAdditionalBrowser = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     z.object({
       provider: z.enum(["browser_use", "browserbase"]),
@@ -25,7 +25,7 @@ export const startAdditionalBrowser = createServerFn({ method: "POST" })
     throw new Error("Cloud Browser now uses TinyFish. Open /cloud-browser.");
   });
 export const readAdditionalBrowser = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(handle)
   .handler(async ({ data, context }) =>
     (await import("./browser-providers.server")).publicProviderCall(async () =>
@@ -33,7 +33,7 @@ export const readAdditionalBrowser = createServerFn({ method: "GET" })
     ),
   );
 export const stopAdditionalBrowser = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(handle)
   .handler(async ({ data, context }) =>
     (await import("./browser-providers.server")).publicProviderCall(async () =>
@@ -43,7 +43,7 @@ export const stopAdditionalBrowser = createServerFn({ method: "POST" })
 
 /** Reuse exact owned Vault matches with a read-only check; never starts a browser. */
 export const getBrowserProviderAvailability = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { prepareBrowserVaultConnection } = await import("./browser-vault.server");
     const [browserUseVault, browserbaseVault] = await Promise.all([

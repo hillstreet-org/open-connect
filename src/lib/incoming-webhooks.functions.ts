@@ -1,9 +1,9 @@
 import type { Json } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 export const listIncomingWebhooks = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,7 +17,7 @@ export const listIncomingWebhooks = createServerFn({ method: "GET" })
     return (data ?? []) as { id: string; name: string; created_at: string }[];
   });
 export const createIncomingWebhook = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { name: string }) => ({ name: String(input.name ?? "").trim() }))
   .handler(async ({ data, context }) => {
     if (!data.name || data.name.length > 120) throw new Error("Enter a name up to 120 characters.");
@@ -41,7 +41,7 @@ export const createIncomingWebhook = createServerFn({ method: "POST" })
     return { id: row.id as string, name: row.name as string, secret };
   });
 export const deleteIncomingWebhook = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: String(input.id) }))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -55,7 +55,7 @@ export const deleteIncomingWebhook = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not delete webhook.");
   });
 export const listIncomingDeliveries = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: String(input.id) }))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

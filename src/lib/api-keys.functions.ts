@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import {
   isAccessProfile,
   scopesForProfile,
@@ -16,7 +16,7 @@ import {
 export const DEFAULT_KEY_SCOPES = scopesForProfile("developer");
 
 export const listApiKeys = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("api_keys")
@@ -35,7 +35,7 @@ export const listApiKeys = createServerFn({ method: "GET" })
   });
 
 export const createApiKey = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       modelOnly?: boolean;
@@ -134,7 +134,7 @@ export const createApiKey = createServerFn({ method: "POST" })
   });
 
 export const updateApiKeyAccess = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(validateKeyAccessChange)
   .handler(async ({ data, context }) => {
     const { data: result, error } = await context.supabase.rpc("oc_update_owned_key_access", {
@@ -147,7 +147,7 @@ export const updateApiKeyAccess = createServerFn({ method: "POST" })
   });
 
 export const renameApiKey = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string; name: string }) => {
     const name = (input?.name ?? "").trim();
     if (!name) throw new Error("Key name cannot be empty");
@@ -165,7 +165,7 @@ export const renameApiKey = createServerFn({ method: "POST" })
   });
 
 export const revokeApiKey = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input.id }))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase

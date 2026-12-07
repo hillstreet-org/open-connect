@@ -21,6 +21,13 @@ PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
 binding = "OC_KV"
 id = "f4224065e31949268604c2c2b70b9aa1"
 
+# D1 — primary datastore (Clerk is identity; Supabase data migrates here table-by-table).
+# Schema: cloudflare/d1/schema.sql
+[[d1_databases]]
+binding = "OC_DB"
+database_name = "open-connect-db"
+database_id = "6505f1b0-e4f0-4eed-9c41-2d78c3285b0b"
+
 # Workers AI — credential-free free-tier inference for the Open-Auto platform fallback
 [ai]
 binding = "OC_AI"

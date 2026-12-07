@@ -11,11 +11,11 @@ import { withoutNotes } from "@/lib/credential-notes";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ProjectResourceRow } from "@/lib/resource-categories";
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 /** Catalog items linked to a project workspace. */
 export const listProjectResources = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string }) => ({
     projectId: input?.projectId ?? "",
   }))
@@ -44,7 +44,7 @@ export const listProjectResources = createServerFn({ method: "GET" })
   });
 
 export const addResourceToProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; resourceId: string; notes?: string }) => ({
     projectId: input.projectId,
     resourceId: input.resourceId,
@@ -98,7 +98,7 @@ export const addResourceToProject = createServerFn({ method: "POST" })
 
 /** Projects that already contain a resource, used to prevent duplicate assignments. */
 export const listResourceProjectAssignments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { resourceId: string }) => ({ resourceId: input?.resourceId ?? "" }))
   .handler(async ({ data, context }) => {
     if (!data.resourceId) throw new Error("resourceId required");
@@ -122,7 +122,7 @@ export const listResourceProjectAssignments = createServerFn({ method: "GET" })
   });
 
 export const removeResourceFromProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; resourceId: string }) => ({
     projectId: input.projectId,
     resourceId: input.resourceId,
@@ -139,7 +139,7 @@ export const removeResourceFromProject = createServerFn({ method: "POST" })
 
 /** Connections explicitly shared with this project. Secret references are never returned. */
 export const listProjectConnections = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string }) => ({ projectId: input?.projectId ?? "" }))
   .handler(async ({ data, context }) => {
     if (!data.projectId) throw new Error("projectId required");
@@ -153,7 +153,7 @@ export const listProjectConnections = createServerFn({ method: "GET" })
 
 /** Own connected cloud providers, optionally including connections shared with a project. */
 export const listProjectCloudConnections = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId?: string }) => ({ projectId: input?.projectId ?? "" }))
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -249,7 +249,7 @@ export const listProjectCloudConnections = createServerFn({ method: "GET" })
   });
 
 export const addConnectionToProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; connectionId: string }) => ({
     projectId: input.projectId,
     connectionId: input.connectionId,
@@ -265,7 +265,7 @@ export const addConnectionToProject = createServerFn({ method: "POST" })
   });
 
 export const removeConnectionFromProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; connectionId: string }) => ({
     projectId: input.projectId,
     connectionId: input.connectionId,
@@ -282,7 +282,7 @@ export const removeConnectionFromProject = createServerFn({ method: "POST" })
 
 /** Personal workspace library for project assignment. Public Marketplace rows are excluded. */
 export const listCatalogForProject = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { resourceType?: string }) => ({
     resourceType: input?.resourceType ?? null,
   }))
@@ -322,7 +322,7 @@ export const listCatalogForProject = createServerFn({ method: "GET" })
   });
 
 export const listMyConnections = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("app_connections")
@@ -334,7 +334,7 @@ export const listMyConnections = createServerFn({ method: "GET" })
 
 /** Metadata-only credentials from the general Vault, available for project scoping. */
 export const listMyCredentialMetadata = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.rpc("list_credential_secrets");
     if (error) throw new Error(error.message);
@@ -342,7 +342,7 @@ export const listMyCredentialMetadata = createServerFn({ method: "GET" })
   });
 
 export const listProjectCredentials = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string }) => ({ projectId: input?.projectId ?? "" }))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase.rpc("list_project_credentials", {
@@ -375,7 +375,7 @@ export const listProjectCredentials = createServerFn({ method: "GET" })
   });
 
 export const addCredentialToProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; credentialId: string }) => ({
     projectId: input.projectId,
     credentialId: input.credentialId,
@@ -390,7 +390,7 @@ export const addCredentialToProject = createServerFn({ method: "POST" })
   });
 
 export const removeCredentialFromProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; credentialId: string }) => ({
     projectId: input.projectId,
     credentialId: input.credentialId,

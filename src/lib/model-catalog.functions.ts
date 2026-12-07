@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { fetchFreeModelCatalog } from "@/lib/model-catalog";
 
 export const listFreeModels = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { fetchMergedModelCatalog, resolveUserUpstreams } = await import("@/lib/gateway.server");
     const upstreams = await resolveUserUpstreams(context.userId);

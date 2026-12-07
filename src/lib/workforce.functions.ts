@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { workforceConfig, type WorkforceAgent, type WorkforceVersion } from "./workforce.ts";
 import { WORKFORCE_TEMPLATES } from "./workforce.templates.ts";
 import { workforceReferences, loadWorkforceChat } from "./workforce.server.ts";
@@ -9,7 +9,7 @@ import { redactDataText } from "./data-controls.ts";
 
 const scope = z.object({ projectId: z.uuid().nullable().default(null) });
 export const listWorkforce = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(scope)
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -40,7 +40,7 @@ export const listWorkforce = createServerFn({ method: "GET" })
   });
 
 export const workforceOptions = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(scope.extend({ query: z.string().max(100).default("") }))
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -110,7 +110,7 @@ const saveInput = scope.extend({
   config: workforceConfig,
 });
 export const saveWorkforce = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(saveInput)
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -146,7 +146,7 @@ export const saveWorkforce = createServerFn({ method: "POST" })
   });
 
 export const setupWorkforce = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(scope)
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -245,7 +245,7 @@ export const setupWorkforce = createServerFn({ method: "POST" })
   });
 
 export const activateWorkforce = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id: z.uuid(), versionId: z.uuid(), expectedActive: z.uuid().nullable() }))
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -274,7 +274,7 @@ export const activateWorkforce = createServerFn({ method: "POST" })
   });
 
 export const enableWorkforce = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id: z.uuid(), enabled: z.boolean(), expectedUpdatedAt: z.string() }))
   .handler(async ({ data, context }) => {
     const result = await (context.supabase as SupabaseClient)
@@ -290,7 +290,7 @@ export const enableWorkforce = createServerFn({ method: "POST" })
   });
 
 export const launchWorkforce = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id: z.uuid() }))
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -324,7 +324,7 @@ export const launchWorkforce = createServerFn({ method: "POST" })
   });
 
 export const getWorkforceChat = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ chatId: z.uuid(), agentId: z.uuid() }))
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;
@@ -342,7 +342,7 @@ export const getWorkforceChat = createServerFn({ method: "GET" })
   });
 
 export const workforceActivity = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(z.object({ id: z.uuid() }))
   .handler(async ({ data, context }) => {
     const db = context.supabase as SupabaseClient;

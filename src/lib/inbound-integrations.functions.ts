@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 export const listInboundIntegrations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("inbound_integrations")
@@ -14,7 +14,7 @@ export const listInboundIntegrations = createServerFn({ method: "GET" })
   });
 
 export const configureTelegramIntegration = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { display_name: string; token: string }) => ({
     display_name: input.display_name,
     token: input.token,
@@ -109,7 +109,7 @@ export const configureTelegramIntegration = createServerFn({ method: "POST" })
   });
 
 export const deleteInboundIntegration = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input.id }))
   .handler(async ({ data, context }) => {
     const { data: integration, error: readError } = await context.supabase

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { normalizeCredentialValue, sameCredentialIdentity } from "./credential-save-policy";
 import {
   NOTES_MAX_LENGTH,
@@ -75,7 +75,7 @@ export function credentialMetadata(value: unknown): CredentialMetadata {
 export type CredentialListItem = Omit<CredentialMetadata, "notes"> & { has_notes: boolean };
 
 export const listSecrets = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }): Promise<CredentialListItem[]> => {
     const { data, error } = await context.supabase.rpc("list_credential_secrets");
     if (error) throw new Error(error.message);
@@ -84,7 +84,7 @@ export const listSecrets = createServerFn({ method: "GET" })
 
 /** Returns the notes of exactly one owned credential, on explicit user request. */
 export const revealCredentialNotes = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: (input?.id ?? "").trim() }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("id required");
@@ -95,7 +95,7 @@ export const revealCredentialNotes = createServerFn({ method: "POST" })
   });
 
 export const createSecret = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       name: string;
@@ -198,7 +198,7 @@ export type CredentialImportResult = {
 
 /** Saves one batch of password-manager items; results never echo secret values. */
 export const importCredentials = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       items: Array<{
@@ -305,7 +305,7 @@ export const importCredentials = createServerFn({ method: "POST" })
   });
 
 export const updateSecretOrganization = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       id: string;
@@ -358,7 +358,7 @@ export const updateSecretOrganization = createServerFn({ method: "POST" })
   });
 
 export const updateSecretValue = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string; value: string }) => ({
     id: (input?.id ?? "").trim(),
     value: input?.value ?? "",
@@ -375,7 +375,7 @@ export const updateSecretValue = createServerFn({ method: "POST" })
   });
 
 export const listCredentialFolders = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.rpc("list_credential_folders");
     if (error) throw new Error(error.message);
@@ -383,7 +383,7 @@ export const listCredentialFolders = createServerFn({ method: "GET" })
   });
 
 export const createCredentialFolder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { name: string }) => ({
     name: (input?.name ?? "").trim().slice(0, 80),
   }))
@@ -397,7 +397,7 @@ export const createCredentialFolder = createServerFn({ method: "POST" })
   });
 
 export const updateCredentialFolder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: { id: string; name: string; credential_ids?: string[]; project_ids?: string[] }) => ({
       id: (input?.id ?? "").trim(),
@@ -424,7 +424,7 @@ export const updateCredentialFolder = createServerFn({ method: "POST" })
   });
 
 export const deleteCredentialFolder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: (input?.id ?? "").trim() }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("Folder id required");
@@ -436,7 +436,7 @@ export const deleteCredentialFolder = createServerFn({ method: "POST" })
   });
 
 export const revealSecret = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: (input?.id ?? "").trim() }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("id required");
@@ -448,7 +448,7 @@ export const revealSecret = createServerFn({ method: "POST" })
   });
 
 export const deleteSecret = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: (input?.id ?? "").trim() }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("id required");
@@ -460,7 +460,7 @@ export const deleteSecret = createServerFn({ method: "POST" })
   });
 
 export const getTotpCode = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: (input?.id ?? "").trim() }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("id required");

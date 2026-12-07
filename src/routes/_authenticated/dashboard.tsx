@@ -9,6 +9,7 @@ import {
   CalendarClock,
   Workflow,
 } from "lucide-react";
+import { useUser } from "@clerk/tanstack-react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfileAvatarBadge } from "@/components/user-menu";
 import { useRoles } from "@/hooks/use-roles";
@@ -71,11 +72,12 @@ const hubBlocks = [
 
 function Dashboard() {
   const { primary, loading: rolesLoading, can } = useRoles();
+  const { user: clerkUser } = useUser();
   const { data: profile, isLoading } = useQuery({
-    queryKey: ["profile-dashboard"],
+    queryKey: ["profile-dashboard", clerkUser?.id],
+    enabled: Boolean(clerkUser),
     queryFn: async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData.user?.id;
+      const userId = clerkUser?.id;
       if (!userId) return null;
       const [
         { data: profileRow },
@@ -95,7 +97,7 @@ function Dashboard() {
           .eq("published", true),
       ]);
       return {
-        email: userData.user?.email ?? "",
+        email: clerkUser?.primaryEmailAddress?.emailAddress ?? "",
         displayName: profileRow?.display_name ?? "",
         avatarUrl: profileRow?.avatar_url ?? null,
         connections: connCount ?? 0,

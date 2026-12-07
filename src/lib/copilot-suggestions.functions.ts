@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 
 const CURATED_SUGGESTIONS = [
   "What can you do in this workspace?",
@@ -56,7 +56,7 @@ const DEFAULT_NEXT_STEPS = [
 ];
 
 export const suggestCopilotPrompts = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => ({
     input: (input ?? {}) as Record<string, unknown>,
   }))
@@ -105,7 +105,7 @@ export const suggestCopilotPrompts = createServerFn({ method: "POST" })
   });
 
 export const suggestCopilotNextSteps = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: unknown) => {
     const record = (input ?? {}) as Record<string, unknown>;
     return {

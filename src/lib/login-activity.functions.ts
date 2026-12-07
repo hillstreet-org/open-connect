@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import {
   describeLocation,
   isPrivateIp,
@@ -92,7 +92,7 @@ async function attachLocations(rows: SessionRow[]): Promise<SessionActivity[]> {
 }
 
 export const listLoginActivity = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }): Promise<SessionActivity[]> => {
     const { data, error } = await (context.supabase as SupabaseClient).rpc("oc_login_activity");
     if (error) throw new Error(error.message);
@@ -100,7 +100,7 @@ export const listLoginActivity = createServerFn({ method: "GET" })
   });
 
 export const revokeLoginSession = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { sessionId: string }) => ({
     sessionId: String(input?.sessionId ?? "").trim(),
   }))
@@ -116,7 +116,7 @@ export const revokeLoginSession = createServerFn({ method: "POST" })
   });
 
 export const revokeOtherLoginSessions = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await (context.supabase as SupabaseClient).rpc(
       "oc_revoke_other_login_sessions",

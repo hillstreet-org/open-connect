@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { KeyRound, Loader2, Save, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { useUser } from "@clerk/tanstack-react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfileAvatarBadge } from "@/components/user-menu";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 function SettingsPage() {
   const queryClient = useQueryClient();
   const { user } = Route.useRouteContext();
+  const { user: clerkUser } = useUser();
   const location = useLocation();
   const navigate = Route.useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -58,25 +60,26 @@ function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const { data, isLoading } = useQuery({
-    queryKey: ["settings-profile"],
+    queryKey: ["settings-profile", clerkUser?.id],
+    enabled: Boolean(clerkUser),
     queryFn: async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const user = userData.user;
-      if (!user) return null;
+      if (!clerkUser) return null;
       const { data: profile } = await supabase
         .from("profiles")
         .select("display_name, avatar_url")
-        .eq("id", user.id)
+        .eq("id", clerkUser.id)
         .maybeSingle();
       return {
-        userId: user.id,
-        email: user.email ?? "",
+        userId: clerkUser.id,
+        email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
         displayName:
           profile?.display_name ||
-          (user.user_metadata?.["display_name"] as string | undefined) ||
+          (clerkUser.unsafeMetadata?.["display_name"] as string | undefined) ||
           "",
         avatarUrl:
-          profile?.avatar_url || (user.user_metadata?.["avatar_url"] as string | undefined) || "",
+          profile?.avatar_url ||
+          (clerkUser.unsafeMetadata?.["avatar_url"] as string | undefined) ||
+          "",
       };
     },
   });
@@ -139,8 +142,9 @@ function SettingsPage() {
       };
       const { error } = await supabase.from("profiles").upsert(payload, { onConflict: "id" });
       if (error) throw error;
-      await supabase.auth.updateUser({
-        data: {
+      if (!clerkUser) throw new Error("Not signed in");
+      await clerkUser.update({
+        unsafeMetadata: {
           display_name: displayName.trim() || undefined,
           avatar_url: avatarUrl.trim() || null,
         },
@@ -157,19 +161,12 @@ function SettingsPage() {
 
   const passwordMutation = useMutation({
     mutationFn: async () => {
-      if (!data?.email) throw new Error("No email on account");
-      if (newPassword.length < 8) throw new Error("New password must be at least 8 characters");
+      if (!clerkUser) throw new Error("Not signed in");
+      if (newPassword.length < 12) throw new Error("New password must be at least 12 characters");
       if (newPassword !== confirmPassword) throw new Error("New passwords do not match");
       if (!currentPassword) throw new Error("Enter your current password");
 
-      const { error: verifyError } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: currentPassword,
-      });
-      if (verifyError) throw new Error("Current password is incorrect");
-
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
-      if (error) throw error;
+      await clerkUser.updatePassword({ currentPassword, newPassword });
     },
     onSuccess: () => {
       toast.success("Password updated");

@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Building2, ChevronDown, FileCode, KeyRound, LogOut, Settings } from "lucide-react";
 import { toast } from "sonner";
+import { useClerk } from "@clerk/tanstack-react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-roles";
@@ -54,9 +55,13 @@ function useProfile() {
   return { user, loading, displayName, email, avatarUrl };
 }
 
-async function performSignOut(navigate: ReturnType<typeof useNavigate>) {
-  const { error } = await supabase.auth.signOut();
-  if (error) {
+async function performSignOut(
+  navigate: ReturnType<typeof useNavigate>,
+  signOut: () => Promise<void>,
+) {
+  try {
+    await signOut();
+  } catch {
     toast.error("Could not sign out. Please try again.");
     return;
   }
@@ -123,6 +128,7 @@ export function BrandLogo() {
 export function UserMenu({ sidebar = false }: { sidebar?: boolean }) {
   const { user, loading, displayName, email, avatarUrl } = useProfile();
   const { primary } = useRoles();
+  const { signOut } = useClerk();
   const navigate = useNavigate();
 
   if (loading) return null;
@@ -195,7 +201,7 @@ export function UserMenu({ sidebar = false }: { sidebar?: boolean }) {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <AccountMenuItems onSignOut={() => void performSignOut(navigate)} />
+        <AccountMenuItems onSignOut={() => void performSignOut(navigate, () => signOut())} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

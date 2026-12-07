@@ -1,32 +1,41 @@
-import { useEffect, useState } from "react";
-import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@clerk/tanstack-react-start";
+
+/**
+ * Clerk-backed auth hook.
+ *
+ * Clerk is the authoritative identity provider. This shim keeps the legacy
+ * `{ user, loading }` surface that existing components consume
+ * (`user.id`, `user.email`, `user.user_metadata`), normalized from the
+ * Clerk user object. Supabase Auth is no longer involved.
+ */
+export interface AuthUser {
+  id: string;
+  email: string;
+  is_anonymous: boolean;
+  user_metadata: {
+    display_name: string | undefined;
+    avatar_url: string | undefined;
+    [key: string]: unknown;
+  };
+}
 
 export function useAuth() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user: clerkUser, isLoaded } = useUser();
 
-  useEffect(() => {
-    let active = true;
+  const user: AuthUser | null = clerkUser
+    ? {
+        id: clerkUser.id,
+        email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
+        is_anonymous: false,
+        user_metadata: {
+          display_name:
+            (clerkUser.unsafeMetadata?.["display_name"] as string | undefined) ??
+            clerkUser.fullName ??
+            undefined,
+          avatar_url: clerkUser.imageUrl || undefined,
+        },
+      }
+    : null;
 
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!active) return;
-      setSession(nextSession);
-      setLoading(false);
-    });
-
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setSession(data.session);
-      setLoading(false);
-    });
-
-    return () => {
-      active = false;
-      subscription.subscription.unsubscribe();
-    };
-  }, []);
-
-  const user: User | null = session?.user ?? null;
-  return { session, user, loading };
+  return { user, loading: !isLoaded };
 }

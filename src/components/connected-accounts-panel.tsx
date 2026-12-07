@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { Check, GitBranch, Globe, Link2, Loader2, RefreshCw, Unlink } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@clerk/tanstack-react-start";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,12 +29,30 @@ const PROVIDER_ICONS: Record<ConnectableProvider, React.ComponentType<{ classNam
 const CALLBACK_PARAM = "linked";
 const CALLBACK_PARAMS = ["error", "error_code", "error_description", CALLBACK_PARAM];
 
-/** The identity shape the auth client accepts for unlinking, derived to avoid a cast. */
-type IdentitiesResult = Awaited<ReturnType<typeof supabase.auth.getUserIdentities>>;
-type UserIdentity = Extract<
-  IdentitiesResult,
-  { data: { identities: unknown[] } }
->["data"]["identities"][number];
+/** Normalized identity shape consumed by `@/lib/connected-accounts`. */
+interface UserIdentity {
+  identity_id: string;
+  provider: string;
+  identity_data: { email: string | undefined; user_name: string | undefined } | null;
+}
+
+interface ClerkExternalAccount {
+  id: string;
+  provider: string;
+  emailAddress?: string | null;
+  username?: string | null;
+}
+
+function normalizeIdentities(accounts: readonly ClerkExternalAccount[] | undefined): UserIdentity[] {
+  return (accounts ?? []).map((account) => ({
+    identity_id: account.id,
+    provider: account.provider.replace(/^oauth_/, ""),
+    identity_data: {
+      email: account.emailAddress ?? undefined,
+      user_name: account.username ?? undefined,
+    },
+  }));
+}
 
 function ProviderIcon({ provider }: { provider: ConnectableProvider }) {
   const Icon = PROVIDER_ICONS[provider];
@@ -58,9 +76,10 @@ export function AccountLinkCallbackNotice() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useRouteContext({ from: "/_authenticated" });
+  const { user: clerkUser } = useUser();
   useEffect(() => {
     void (async () => {
-      await supabase.auth.getSession();
+      await clerkUser?.reload();
       const url = new URL(window.location.href);
       const error = parseAuthCallbackError(url.toString());
       const linked = url.searchParams.get(CALLBACK_PARAM);
@@ -76,11 +95,11 @@ export function AccountLinkCallbackNotice() {
         toast.error(describeLinkError(error));
         return;
       }
-      const { data, error: identitiesError } = await supabase.auth.getUserIdentities();
+      const identities = normalizeIdentities(clerkUser?.externalAccounts);
       void queryClient.invalidateQueries({ queryKey: ["connected-accounts", user.id] });
-      if (identitiesError) {
+      if (!clerkUser) {
         toast.error("Could not verify the connection. Refresh and check connected accounts.");
-      } else if (linked && isProviderLinked(data?.identities, linked)) {
+      } else if (linked && isProviderLinked(identities, linked)) {
         toast.success(`${providerLabel(linked)} connected`);
       } else {
         toast.error("The connection did not complete. Please try again.");
@@ -97,28 +116,24 @@ export function ConnectedAccountsPanel() {
 
 function AccountIdentities({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
+  const { user: clerkUser } = useUser();
 
   const query = useQuery({
-    queryKey: ["connected-accounts", userId],
-    queryFn: async () => {
-      const { data, error } = await supabase.auth.getUserIdentities();
-      if (error) throw error;
-      return data?.identities ?? [];
-    },
+    queryKey: ["connected-accounts", userId, clerkUser?.externalAccounts.length],
+    queryFn: async () => normalizeIdentities(clerkUser?.externalAccounts),
   });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["connected-accounts", userId] });
 
   const connect = useMutation({
     mutationFn: async (provider: ConnectableProvider) => {
+      if (!clerkUser) throw new Error("Not signed in");
+      const strategy = provider === "google" ? "oauth_google" : provider === "github" ? "oauth_github" : null;
+      if (!strategy) throw new Error("That provider is not available");
       const url = new URL(window.location.href);
       url.searchParams.set(CALLBACK_PARAM, provider);
       url.hash = "";
-      const { error } = await supabase.auth.linkIdentity({
-        provider,
-        options: { redirectTo: url.toString() },
-      });
-      if (error) throw error;
+      await clerkUser.createExternalAccount({ strategy, redirectUrl: url.toString() });
     },
     onError: (error) =>
       toast.error(describeAccountError(error, "Could not start the provider connection")),
@@ -126,13 +141,12 @@ function AccountIdentities({ userId }: { userId: string }) {
 
   const disconnect = useMutation({
     mutationFn: async (provider: ConnectableProvider) => {
-      const identity = (query.data ?? []).find(
-        (candidate: UserIdentity) => candidate.provider === provider,
+      const account = (clerkUser?.externalAccounts ?? []).find(
+        (candidate) => candidate.provider.replace(/^oauth_/, "") === provider,
       );
-      if (!identity) throw new Error("That connection is no longer available");
-      const { error } = await supabase.auth.unlinkIdentity(identity);
-      if (error) throw error;
-      return identity.identity_id;
+      if (!account) throw new Error("That connection is no longer available");
+      await account.destroy();
+      return account.id;
     },
     onSuccess: async (identityId, provider) => {
       queryClient.setQueryData<UserIdentity[]>(["connected-accounts", userId], (identities) =>

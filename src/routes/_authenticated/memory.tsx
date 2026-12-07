@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useUser } from "@clerk/tanstack-react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { listProjects } from "@/lib/orgs.functions";
 import {
@@ -279,6 +280,7 @@ export function MemoryKnowledgePage({
   defaultSection: "memory" | "knowledge";
   studioMode?: boolean;
 }) {
+  const { user: clerkUser } = useUser();
   const qc = useQueryClient();
   const listProj = useServerFn(listProjects);
   const getMemories = useServerFn(listMemories);
@@ -311,9 +313,8 @@ export function MemoryKnowledgePage({
 
   async function uploadFile(file: File, kind: "memory" | "knowledge"): Promise<UploadedFile> {
     if (file.size > MAX_FILE_BYTES) throw new Error("Files must be 10 MB or smaller");
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw new Error("Sign in before uploading files");
-    const path = `${data.user.id}/${projectId || "personal"}/${kind}/${crypto.randomUUID()}-${safeFileName(file.name) || "file"}`;
+    if (!clerkUser) throw new Error("Sign in before uploading files");
+    const path = `${clerkUser.id}/${projectId || "personal"}/${kind}/${crypto.randomUUID()}-${safeFileName(file.name) || "file"}`;
     const { error } = await supabase.storage.from(FILE_BUCKET).upload(path, file, {
       contentType: file.type || "application/octet-stream",
       upsert: false,

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { ORG_ROLES, type OrgRole } from "@/lib/identity";
 
@@ -20,7 +20,7 @@ const DEFAULT_ENVIRONMENTS = [
 ] as const;
 
 export const listOrganizations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("organizations")
@@ -32,7 +32,7 @@ export const listOrganizations = createServerFn({ method: "GET" })
 
 /** The product intentionally operates inside one canonical organization. */
 export const getCanonicalOrganization = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("organizations")
@@ -45,7 +45,7 @@ export const getCanonicalOrganization = createServerFn({ method: "GET" })
 
 /** Return the signed-in user's role in one organization for matching UI access gates. */
 export const getOrganizationAccess = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { organizationId: string }) => ({
     organizationId: input.organizationId,
   }))
@@ -63,7 +63,7 @@ export const getOrganizationAccess = createServerFn({ method: "GET" })
   });
 
 export const createOrganization = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { name: string }) => ({
     name: (input?.name ?? "").trim(),
   }))
@@ -104,7 +104,7 @@ async function requireOrganizationManager(
 }
 
 export const listOrganizationPeople = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { organizationId: string }) => ({ organizationId: input.organizationId }))
   .handler(async ({ data, context }) => {
     if (!data.organizationId) throw new Error("organizationId required");
@@ -168,7 +168,7 @@ export const listOrganizationPeople = createServerFn({ method: "GET" })
   });
 
 export const createOrganizationGroup = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: { organizationId: string; name: string; description?: string | undefined }) => ({
       organizationId: input.organizationId,
@@ -194,7 +194,7 @@ export const createOrganizationGroup = createServerFn({ method: "POST" })
   });
 
 export const inviteOrganizationMember = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       organizationId: string;
@@ -285,7 +285,7 @@ export const inviteOrganizationMember = createServerFn({ method: "POST" })
   });
 
 export const listProjects = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { organizationId?: string | undefined }) => ({
     organizationId: input?.organizationId ?? null,
   }))
@@ -303,7 +303,7 @@ export const listProjects = createServerFn({ method: "GET" })
   });
 
 export const listWorkspaces = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input?: { organizationId?: string | undefined }) => ({
     organizationId: input?.organizationId ?? null,
   }))
@@ -320,7 +320,7 @@ export const listWorkspaces = createServerFn({ method: "GET" })
   });
 
 export const createWorkspace = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: { organizationId: string; name: string; description?: string | undefined }) => ({
       organizationId: input.organizationId,
@@ -336,7 +336,7 @@ export const createWorkspace = createServerFn({ method: "POST" })
 
 /** Projects the current user can access via project_members. */
 export const listMyProjectMemberships = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("project_members")
@@ -351,7 +351,7 @@ export const listMyProjectMemberships = createServerFn({ method: "GET" })
 
 /** List Claude-style environments for a project. */
 export const listProjectEnvironments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string }) => ({
     projectId: input.projectId,
   }))
@@ -368,7 +368,7 @@ export const listProjectEnvironments = createServerFn({ method: "GET" })
 
 /** Idempotent seed of Development / Staging / Production if missing. */
 export const ensureProjectEnvironments = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string }) => ({
     projectId: input.projectId,
   }))
@@ -402,7 +402,7 @@ export const ensureProjectEnvironments = createServerFn({ method: "POST" })
   });
 
 export const createProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: { organizationId: string; name: string; description?: string | undefined }) => ({
       organizationId: input.organizationId,
@@ -455,7 +455,7 @@ export const createProject = createServerFn({ method: "POST" })
   });
 
 export const deleteProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string }) => ({ projectId: input?.projectId ?? "" }))
   .handler(async ({ data, context }) => {
     if (!data.projectId) throw new Error("Project required");
@@ -531,7 +531,7 @@ async function requireProjectScopeAdmin(
 }
 
 export const renameProject = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { projectId: string; name: string }) => ({
     projectId: input?.projectId ?? "",
     name: (input?.name ?? "").trim().slice(0, 120),
@@ -568,7 +568,7 @@ export const renameProject = createServerFn({ method: "POST" })
   });
 
 export const updateOrganizationMemberRole = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { organizationId: string; userId: string; role: string }) => ({
     organizationId: input.organizationId,
     userId: input.userId,
@@ -612,7 +612,7 @@ export const updateOrganizationMemberRole = createServerFn({ method: "POST" })
   });
 
 export const removeOrganizationMember = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { organizationId: string; userId: string }) => ({
     organizationId: input.organizationId,
     userId: input.userId,
@@ -674,7 +674,7 @@ export const removeOrganizationMember = createServerFn({ method: "POST" })
   });
 
 export const cancelOrganizationInvitation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { organizationId: string; invitationId: string }) => ({
     organizationId: input.organizationId,
     invitationId: input.invitationId,
@@ -705,7 +705,7 @@ export const cancelOrganizationInvitation = createServerFn({ method: "POST" })
   });
 
 export const setOrganizationMemberGroups = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { organizationId: string; userId: string; groupIds: string[] }) => ({
     organizationId: input.organizationId,
     userId: input.userId,
@@ -764,7 +764,7 @@ export const setOrganizationMemberGroups = createServerFn({ method: "POST" })
   });
 
 export const renameOrganizationGroup = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { organizationId: string; groupId: string; name: string }) => ({
     organizationId: input.organizationId,
     groupId: input.groupId,
@@ -783,7 +783,7 @@ export const renameOrganizationGroup = createServerFn({ method: "POST" })
   });
 
 export const deleteOrganizationGroup = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { organizationId: string; groupId: string }) => ({
     organizationId: input.organizationId,
     groupId: input.groupId,

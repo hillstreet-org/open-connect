@@ -1,7 +1,7 @@
 import { canDownloadResource } from "@/lib/resource-approval";
 import AUTO_SKILL_MARKDOWN from "../../skills/auto/SKILL.md?raw";
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { normalizeResourceLicense } from "@/lib/resource-license";
 
 const BUCKET = "resource-packages";
@@ -58,7 +58,7 @@ ${config ? `## Installation config\n\n\`\`\`json\n${config}\n\`\`\`\n` : ""}
 }
 
 export const listMyResources = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("resources")
@@ -72,7 +72,7 @@ export const listMyResources = createServerFn({ method: "GET" })
   });
 
 export const registerResourcePackage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator(
     (input: {
       name: string;
@@ -229,7 +229,7 @@ export const registerResourcePackage = createServerFn({ method: "POST" })
 
 /** Storage package URL when present; otherwise skill/catalog markdown for logged-in clients. */
 export const getResourceDownloadUrl = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input?.id ?? "" }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("id required");
@@ -289,7 +289,7 @@ export const getResourceDownloadUrl = createServerFn({ method: "POST" })
 
 /** View package metadata / manifest (login required). */
 export const getResourceView = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input?.id ?? "" }))
   .handler(async ({ data, context }) => {
     if (!data.id) throw new Error("id required");
@@ -312,7 +312,7 @@ export const getResourceView = createServerFn({ method: "POST" })
   });
 
 export const deleteMyResource = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { id: string }) => ({ id: input?.id ?? "" }))
   .handler(async ({ data, context }) => {
     const { data: resource, error } = await context.supabase

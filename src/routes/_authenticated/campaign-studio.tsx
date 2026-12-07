@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 
 export const Route = createFileRoute("/_authenticated/campaign-studio")({
   head: () => ({
@@ -35,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/campaign-studio")({
 const CHANNELS = ["Instagram", "TikTok", "LinkedIn", "Email", "Web", "YouTube"];
 
 function CampaignStudioPage() {
+  const { getToken } = useClerkAuth();
   const [selected, setSelected] = useState(["Instagram", "Email", "Web"]);
   const [result, setResult] = useState<CampaignResult | null>(null);
   const [error, setError] = useState("");
@@ -46,8 +47,7 @@ function CampaignStudioPage() {
     setLoading(true);
     const data = new FormData(event.currentTarget);
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
+      const token = await getToken();
       if (!token) throw new Error("Your session expired. Sign in again.");
       const response = await fetch("/api/campaign-studio", {
         method: "POST",

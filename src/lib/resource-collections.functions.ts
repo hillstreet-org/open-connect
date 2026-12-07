@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -77,7 +77,7 @@ async function ownedCollection(context: CollectionContext, id: string) {
 }
 
 export const listAssignableProjects = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const [
       { data: projects, error: projectError },
@@ -108,7 +108,7 @@ export const listAssignableProjects = createServerFn({ method: "GET" })
   });
 
 export const listResourceCollections = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("toolkits")
@@ -123,7 +123,7 @@ export const listResourceCollections = createServerFn({ method: "GET" })
   });
 
 export const createResourceCollection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { name: string; resourceIds?: string[] }) => ({
     name: (input?.name ?? "").trim().slice(0, 80),
     resourceIds: resourceIds(input?.resourceIds),
@@ -161,7 +161,7 @@ export const createResourceCollection = createServerFn({ method: "POST" })
   });
 
 export const addResourcesToCollection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { collectionId: string; resourceIds: string[] }) => ({
     collectionId: input?.collectionId ?? "",
     resourceIds: resourceIds(input?.resourceIds),
@@ -202,7 +202,7 @@ export const addResourcesToCollection = createServerFn({ method: "POST" })
   });
 
 export const removeResourceFromCollection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { collectionId: string; resourceId: string }) => ({
     collectionId: input?.collectionId ?? "",
     resourceId: input?.resourceId ?? "",
@@ -222,7 +222,7 @@ export const removeResourceFromCollection = createServerFn({ method: "POST" })
   });
 
 export const deleteResourceCollection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { collectionId: string }) => ({
     collectionId: input?.collectionId ?? "",
   }))
@@ -238,7 +238,7 @@ export const deleteResourceCollection = createServerFn({ method: "POST" })
   });
 
 export const assignResourcesToProjects = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .validator((input: { resourceIds: string[]; projectIds: string[] }) => ({
     resourceIds: resourceIds(input?.resourceIds),
     projectIds: projectIds(input?.projectIds),
