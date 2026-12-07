@@ -1,6 +1,7 @@
 import { createFileRoute, redirect, useLocation } from "@tanstack/react-router";
 import { Shield } from "lucide-react";
 import { canOpenOwnerConsole } from "@/lib/clerk-session.functions";
+import { isPublicOpenConnectHost } from "@/lib/portal-hosts";
 import { adminTab } from "@/lib/settings-navigation";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,7 +10,16 @@ import { AccessReferencePanel } from "@/components/access-reference-panel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
-    if (!(await canOpenOwnerConsole())) throw redirect({ to: "/dashboard" });
+    const host = typeof window === "undefined" ? "" : window.location.hostname;
+    if (isPublicOpenConnectHost(host)) {
+      throw redirect({ href: "https://admin.open-connect.site/admin" });
+    }
+    if (!(await canOpenOwnerConsole())) {
+      if (host === "admin.open-connect.site") {
+        throw redirect({ href: "https://open-connect.site/dashboard" });
+      }
+      throw redirect({ to: "/dashboard" });
+    }
   },
   head: () => ({
     meta: [
