@@ -4,6 +4,8 @@ from http.client import HTTPSConnection
 from urllib.parse import parse_qs, urlsplit
 
 PORTAL = "accounts.open-connect.site"
+ADMIN_HOST = "admin.open-connect.site"
+ACCESS_HOST = "hillstreet-identity.cloudflareaccess.com"
 CHECKS = (
     ("open-connect.site", "/auth", "/sign-in", "https://open-connect.site/dashboard"),
     ("open-connect.site", "/sign-in", "/sign-in", "https://open-connect.site/dashboard"),
@@ -21,6 +23,15 @@ def main():
             response = connection.getresponse()
             destination = urlsplit(response.getheader("Location") or "")
             redirect_urls = parse_qs(destination.query).get("redirect_url")
+            if (
+                host == ADMIN_HOST
+                and response.status == 302
+                and destination.scheme == "https"
+                and destination.netloc == ACCESS_HOST
+                and destination.path == f"/cdn-cgi/access/login/{ADMIN_HOST}"
+            ):
+                print(f"{host}{route}: Cloudflare Access challenge verified")
+                continue
             if (
                 response.status != 302
                 or destination.scheme != "https"
