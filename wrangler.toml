@@ -13,6 +13,7 @@ compatibility_date = "2026-08-01"
 compatibility_flags = [ "nodejs_compat" ]
 
 [vars]
+OPEN_CONNECT_CLERK_OWNER_ID = "user_3N7MqdBrDR4f1hqqSQaZ3DlqfLR"
 OAUTH_MTLS_MODE = "optional"
 PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
 
@@ -21,13 +22,30 @@ PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
 binding = "OC_KV"
 id = "f4224065e31949268604c2c2b70b9aa1"
 
-# D1 — primary datastore (Clerk is identity; Supabase data migrates here table-by-table).
-# Schema: cloudflare/d1/schema.sql
-[[d1_databases]]
-binding = "OC_DB"
-database_name = "open-connect-db"
-database_id = "6505f1b0-e4f0-4eed-9c41-2d78c3285b0b"
-
 # Workers AI — credential-free free-tier inference for the Open-Auto platform fallback
 [ai]
 binding = "OC_AI"
+
+# Clerk platform roles use separate databases in production and preview.
+[[d1_databases]]
+binding = "OPEN_CONNECT_CONTROL_DB"
+database_name = "open-connect-db"
+database_id = "6505f1b0-e4f0-4eed-9c41-2d78c3285b0b"
+
+[env.preview.vars]
+OPEN_CONNECT_D1_ORGANIZATION_PREVIEW = "true"
+OPEN_CONNECT_CLERK_OWNER_ID = "user_3N7GXASDkSdluXS5XedE7k8yuho"
+OAUTH_MTLS_MODE = "optional"
+PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
+
+[[env.preview.kv_namespaces]]
+binding = "OC_KV"
+id = "f4224065e31949268604c2c2b70b9aa1"
+
+[env.preview.ai]
+binding = "OC_AI"
+
+[[env.preview.d1_databases]]
+binding = "OPEN_CONNECT_CONTROL_DB"
+database_name = "open-connect-db-staging"
+database_id = "84f6127c-4d6c-41b9-9217-a29555c2df24"

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Bot, Plug, Sparkles } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -87,7 +87,7 @@ const steps = [
 ];
 
 function Home() {
-  const { user } = useAuth();
+  const { userId: user } = useClerkAuth();
   return (
     <div className="mx-auto w-full min-w-0 max-w-6xl px-4 pb-16 sm:px-6">
       <section className="py-16 sm:py-24">
@@ -108,7 +108,7 @@ function Home() {
                   Open workspace <ArrowRight className="size-4" />
                 </Link>
               ) : (
-                <Link to="/auth" search={{ mode: "signup" }}>
+                <Link reloadDocument to="/auth" search={{ mode: "signup" }}>
                   Create account <ArrowRight className="size-4" />
                 </Link>
               )}
@@ -258,7 +258,7 @@ function Home() {
                 Open workspace <ArrowRight className="size-4" />
               </Link>
             ) : (
-              <Link to="/auth" search={{ mode: "signup" }}>
+              <Link reloadDocument to="/auth" search={{ mode: "signup" }}>
                 Create account <ArrowRight className="size-4" />
               </Link>
             )}

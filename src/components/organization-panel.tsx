@@ -14,9 +14,6 @@ import {
   setOrganizationMemberGroups,
   updateOrganizationMemberRole,
 } from "@/lib/orgs.functions";
-import { assignRole, listRoleAssignments } from "@/lib/roles.functions";
-import { ALL_ROLES, roleLabel, canonicalAppRole, type AppRole } from "@/lib/rbac";
-import { useRoles } from "@/hooks/use-roles";
 import { ORG_ROLES, ORG_ROLE_LABEL, type OrgRole } from "@/lib/identity";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,7 +37,6 @@ type Invitation = { id: string; email: string; role: string };
 
 export function OrganizationPanel() {
   const qc = useQueryClient();
-  const { isAdmin: isPlatformAdmin } = useRoles();
   const getOrganization = useServerFn(getCanonicalOrganization);
   const listPeople = useServerFn(listOrganizationPeople);
   const createGroup = useServerFn(createOrganizationGroup);
@@ -49,15 +45,12 @@ export function OrganizationPanel() {
   const removeMember = useServerFn(removeOrganizationMember);
   const setGroups = useServerFn(setOrganizationMemberGroups);
   const getOrgAccess = useServerFn(getOrganizationAccess);
-  const listAssignments = useServerFn(listRoleAssignments);
-  const assignPlatformRole = useServerFn(assignRole);
   const cancelInvitation = useServerFn(cancelOrganizationInvitation);
 
   const [groupName, setGroupName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<OrgRole>("member");
   const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
-  const [platformDrafts, setPlatformDrafts] = useState<Record<string, string>>({});
   const [groupDrafts, setGroupDrafts] = useState<Record<string, string>>({});
   const [inviteGroupId, setInviteGroupId] = useState("");
   const [pendingCancel, setPendingCancel] = useState<Invitation | null>(null);
@@ -78,18 +71,6 @@ export function OrganizationPanel() {
     queryFn: () => listPeople({ data: { organizationId: activeOrgId } }),
     enabled: Boolean(activeOrgId && isOrgAdmin),
   });
-  const assignments = useQuery({
-    queryKey: ["role-assignments"],
-    queryFn: () => listAssignments({}),
-    enabled: isPlatformAdmin,
-  });
-  const platformByUser = new Map<string, AppRole>(
-    (assignments.data ?? []).map((row: { user_id: string; role: AppRole }) => [
-      row.user_id,
-      canonicalAppRole(row.role),
-    ]),
-  );
-
   const refreshPeople = () =>
     qc.invalidateQueries({ queryKey: ["organization-people", activeOrgId] });
 
@@ -111,15 +92,6 @@ export function OrganizationPanel() {
       void refreshPeople();
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not update role"),
-  });
-
-  const platformMutation = useMutation({
-    mutationFn: (input: { email: string; role: AppRole }) => assignPlatformRole({ data: input }),
-    onSuccess: () => {
-      toast.success("Platform role updated");
-      void qc.invalidateQueries({ queryKey: ["role-assignments"] });
-    },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not update platform role"),
   });
 
   const groupMemberMutation = useMutation({
@@ -170,25 +142,14 @@ export function OrganizationPanel() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not cancel invitation"),
   });
 
-  const saving =
-    roleMutation.isPending || platformMutation.isPending || groupMemberMutation.isPending;
+  const saving = roleMutation.isPending || groupMemberMutation.isPending;
 
-  function saveMember(member: {
-    user_id: string;
-    email: string;
-    role: string;
-    groupIds: string[];
-  }) {
+  function saveMember(member: { user_id: string; role: string; groupIds: string[] }) {
     const orgRole = roleDrafts[member.user_id] ?? member.role;
-    const currentPlatform = (platformByUser.get(member.user_id) ?? "user") as AppRole;
-    const platformRole = (platformDrafts[member.user_id] ?? currentPlatform) as AppRole;
     const currentGroup = member.groupIds.length === 1 ? member.groupIds[0] : "";
     const groupId = groupDrafts[member.user_id] ?? currentGroup;
 
     if (orgRole !== member.role) roleMutation.mutate({ userId: member.user_id, role: orgRole });
-    if (isPlatformAdmin && platformRole !== currentPlatform && member.email) {
-      platformMutation.mutate({ email: member.email, role: platformRole });
-    }
     if (groupId !== currentGroup) {
       groupMemberMutation.mutate({ userId: member.user_id, groupIds: groupId ? [groupId] : [] });
     }
@@ -349,7 +310,7 @@ export function OrganizationPanel() {
               <UsersRound className="size-4" /> Members
             </CardTitle>
             <CardDescription className="text-xs">
-              Set each person's organization role, platform role, and group in one place.
+              Set each person's organization role and group.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -358,16 +319,10 @@ export function OrganizationPanel() {
             ) : people.data && people.data.members.length ? (
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {people.data.members.map((member) => {
-                  const currentPlatform = (platformByUser.get(member.user_id) ?? "user") as AppRole;
-                  const platformRole = (platformDrafts[member.user_id] ??
-                    currentPlatform) as AppRole;
                   const orgRole = roleDrafts[member.user_id] ?? member.role;
                   const currentGroup = member.groupIds.length === 1 ? member.groupIds[0] : "";
                   const groupId = groupDrafts[member.user_id] ?? currentGroup;
-                  const dirty =
-                    orgRole !== member.role ||
-                    (isPlatformAdmin && platformRole !== currentPlatform) ||
-                    groupId !== currentGroup;
+                  const dirty = orgRole !== member.role || groupId !== currentGroup;
                   return (
                     <div key={member.id} className="space-y-2.5 rounded-lg border p-3">
                       <div className="flex items-start justify-between gap-2">
@@ -409,33 +364,6 @@ export function OrganizationPanel() {
                             ))}
                           </select>
                         </div>
-                        {isPlatformAdmin ? (
-                          <div className="space-y-1">
-                            <Label
-                              htmlFor={"member-platform-" + member.user_id}
-                              className="text-[11px] text-muted-foreground"
-                            >
-                              Platform role
-                            </Label>
-                            <select
-                              id={"member-platform-" + member.user_id}
-                              className={selectClass}
-                              value={platformRole}
-                              onChange={(event) =>
-                                setPlatformDrafts((current) => ({
-                                  ...current,
-                                  [member.user_id]: event.target.value,
-                                }))
-                              }
-                            >
-                              {ALL_ROLES.map((r) => (
-                                <option key={r} value={r}>
-                                  {roleLabel(r)}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        ) : null}
                         <div className="col-span-2 space-y-1">
                           <Label
                             htmlFor={"member-group-" + member.user_id}

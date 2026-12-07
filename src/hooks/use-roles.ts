@@ -1,39 +1,39 @@
-import { useUser } from "@clerk/tanstack-react-start";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useAuth } from "@/hooks/use-auth";
+import { getMyRoles } from "@/lib/roles.functions";
 import { can, hasRole, highestRole, type AppRole, type Capability } from "@/lib/rbac";
 
-const VALID_ROLES: AppRole[] = ["user", "developer", "publisher", "admin", "owner"];
-
 /**
- * Platform roles come from Clerk, the authoritative identity provider:
- * `public_metadata.role` on the user, plus organization membership
- * (`org:admin` grants the platform `admin` role). Supabase `user_roles`
- * is no longer consulted.
+ * Platform roles for the signed-in Clerk user, read from the Cloudflare D1
+ * control-plane database through `getMyRoles`. The configured platform owner
+ * is always reported as `owner`.
  */
 export function useRoles() {
-  const { user, isLoaded } = useUser();
+  const { user, loading: authLoading } = useAuth();
+  const fetchRoles = useServerFn(getMyRoles);
 
-  const roles: AppRole[] = [];
-  if (user) {
-    const metaRole = user.publicMetadata?.["role"];
-    if (typeof metaRole === "string" && (VALID_ROLES as string[]).includes(metaRole)) {
-      roles.push(metaRole as AppRole);
-    }
-    const orgRoles = user.organizationMemberships ?? [];
-    if (orgRoles.some((m) => m.role === "org:admin")) roles.push("admin");
-    if (!roles.length) roles.push("user");
-  }
+  const query = useQuery({
+    queryKey: ["platform-roles", user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => (await fetchRoles()) as AppRole[],
+    staleTime: 60_000,
+    retry: false,
+  });
 
+  const roles: AppRole[] = query.data ?? (user ? ["user"] : []);
   const primary = highestRole(roles);
 
   return {
     roles,
     primary,
-    loading: !isLoaded,
+    loading: authLoading || (Boolean(user) && query.isLoading),
     isAdmin: hasRole(roles, "admin"),
     isOwner: hasRole(roles, "owner"),
     isPublisher: hasRole(roles, "publisher"),
     isDeveloper: hasRole(roles, "developer"),
     can: (capability: Capability) => can(roles, capability),
     hasRole: (required: AppRole) => hasRole(roles, required),
+    refetch: query.refetch,
   };
 }
