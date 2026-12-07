@@ -15,9 +15,7 @@ import { join } from "node:path";
 
 // Production Pages builds emit .output/server; preview builds emit
 // dist/_worker.js. Patch whichever exists; never fail the build over it.
-const roots = [".output/server", "dist/_worker.js", "dist/server"].filter((dir) =>
-  existsSync(dir),
-);
+const roots = [".output/server", "dist/_worker.js", "dist/server"].filter((dir) => existsSync(dir));
 if (!roots.length) {
   console.log("fix-nitro-exportall: no server output directory found, skipping");
   process.exit(0);
