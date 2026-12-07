@@ -246,3 +246,18 @@ test("does not answer preflight requests on unrelated paths", async () => {
   );
   assert.equal(response.status, 404);
 });
+
+test("rejects a Clerk access token expired by one second", async () => {
+  const response = await worker.fetch(
+    new Request(RESOURCE, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token({ exp: Math.floor(Date.now() / 1000) - 1 })}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+    }),
+    env(),
+  );
+  assert.equal(response.status, 401);
+});
