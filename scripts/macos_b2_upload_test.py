@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -34,7 +35,7 @@ class UploadPilotTest(unittest.TestCase):
         target = self.root.parent / "outside.txt"
         target.write_text("outside the approved root")
         (self.root / "link.txt").symlink_to(target)
-        (self.root / "hardlink.txt").hardlink_to(target)
+        os.link(target, self.root / "hardlink.txt")
         self.assertEqual(backup.inventory(self.root, "desktop"), (["project notes.pdf"], 6))
 
     def test_linked_root_is_rejected(self):
@@ -62,13 +63,10 @@ class UploadPilotTest(unittest.TestCase):
             "--upload", "--max-bytes", "1", "--destination", "b2:demo-bucket",
             "--region", "us-west-004", "--rclone-config", str(self.root.parent / "rclone.conf"),
         ]
-        with (
-            patch.object(backup.subprocess, "run") as run,
-            contextlib.redirect_stdout(io.StringIO()),
-            contextlib.redirect_stderr(io.StringIO()),
-        ):
-            self.assertEqual(backup.main(arguments), 1)
-        run.assert_not_called()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            with patch.object(backup.subprocess, "run") as run:
+                self.assertEqual(backup.main(arguments), 1)
+            run.assert_not_called()
 
     def test_config_file_must_be_owner_only(self):
         config = self.root.parent / "rclone.conf"
