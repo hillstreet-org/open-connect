@@ -1,11 +1,10 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useAuth as useClerkAuth, useClerk, useUser } from "@clerk/tanstack-react-start";
+import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Building2, ChevronDown, FileCode, KeyRound, LogOut, Settings } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
-import { useRoles } from "@/hooks/use-roles";
-import { roleLabel } from "@/lib/rbac";
+import { getMyRoles } from "@/lib/roles.functions";
+import { hasRole, highestRole, roleLabel } from "@/lib/rbac";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,55 +23,17 @@ function initials(name: string, email: string) {
   return base.slice(0, 2).toUpperCase();
 }
 
-function useProfile() {
-  const { user, loading } = useAuth();
-  const profileQuery = useQuery({
-    queryKey: ["header-profile", user?.id],
-    enabled: Boolean(user?.id),
-    queryFn: async () => {
-      if (!user?.id) return null;
-      const { data } = await supabase
-        .from("profiles")
-        .select("display_name, avatar_url")
-        .eq("id", user.id)
-        .maybeSingle();
-      return data;
-    },
-  });
-
-  const displayName =
-    profileQuery.data?.display_name ||
-    (user?.user_metadata?.["display_name"] as string | undefined) ||
-    user?.email?.split("@")[0] ||
-    "Account";
-  const email = user?.email ?? "";
-  const avatarUrl =
-    profileQuery.data?.avatar_url ??
-    (user?.user_metadata?.["avatar_url"] as string | undefined) ??
-    "";
-
-  return { user, loading, displayName, email, avatarUrl };
-}
-
-async function performSignOut(navigate: ReturnType<typeof useNavigate>) {
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    toast.error("Could not sign out. Please try again.");
-    return;
-  }
-  toast.success("Signed out");
-  await navigate({ to: "/auth" });
-}
-
-function AccountMenuItems({ onSignOut }: { onSignOut: () => void }) {
+function AccountMenuItems({ showAdmin, onSignOut }: { showAdmin: boolean; onSignOut: () => void }) {
   return (
     <>
-      <DropdownMenuItem asChild>
-        <Link to="/admin" className="cursor-pointer">
-          <Building2 className="mr-2 size-4" />
-          hillstreet-ph
-        </Link>
-      </DropdownMenuItem>
+      {showAdmin ? (
+        <DropdownMenuItem asChild>
+          <a href="https://admin.open-connect.site/admin" className="cursor-pointer">
+            <Building2 className="mr-2 size-4" />
+            Owner console
+          </a>
+        </DropdownMenuItem>
+      ) : null}
       <DropdownMenuItem asChild>
         <Link to="/integrations" search={{ section: "api-key" }} className="cursor-pointer">
           <KeyRound className="mr-2 size-4" />
@@ -121,20 +82,32 @@ export function BrandLogo() {
 }
 
 export function UserMenu({ sidebar = false }: { sidebar?: boolean }) {
-  const { user, loading, displayName, email, avatarUrl } = useProfile();
-  const { primary } = useRoles();
-  const navigate = useNavigate();
+  const { user, isLoaded } = useUser();
+  const { sessionId } = useClerkAuth();
+  const { signOut } = useClerk();
+  const roles = useQuery({
+    queryKey: ["clerk-menu-roles", user?.id, sessionId],
+    enabled: Boolean(user && sessionId),
+    queryFn: () => getMyRoles(),
+    retry: false,
+  });
+  const primary = highestRole(roles.data ?? []);
+  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const displayName = user?.fullName || user?.username || email.split("@")[0] || "Account";
+  const avatarUrl = user?.imageUrl;
 
-  if (loading) return null;
+  if (!isLoaded) return null;
 
   if (!user) {
     return (
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="sm">
-          <Link to="/auth">Sign in</Link>
+          <Link reloadDocument to="/auth">
+            Sign in
+          </Link>
         </Button>
         <Button asChild size="sm">
-          <Link to="/auth" search={{ mode: "signup" }}>
+          <Link reloadDocument to="/auth" search={{ mode: "signup" }}>
             Get started
           </Link>
         </Button>
@@ -195,7 +168,14 @@ export function UserMenu({ sidebar = false }: { sidebar?: boolean }) {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <AccountMenuItems onSignOut={() => void performSignOut(navigate)} />
+        <AccountMenuItems
+          showAdmin={hasRole(roles.data ?? [], "owner")}
+          onSignOut={() => {
+            void signOut({ redirectUrl: "/sign-in" }).catch(() =>
+              toast.error("Could not sign out. Please try again."),
+            );
+          }}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );

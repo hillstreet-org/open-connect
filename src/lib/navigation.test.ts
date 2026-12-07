@@ -574,8 +574,11 @@ test("System administration keeps one entry point with organization and access t
   const orgs = readFileSync(path.join(sourceRoot, "routes/_authenticated/orgs.tsx"), "utf8");
   const roles = readFileSync(path.join(sourceRoot, "routes/_authenticated/roles.tsx"), "utf8");
 
-  assert.ok(userMenu.includes('to="/admin"'), "hillstreet-ph opens System administration");
-  assert.ok(userMenu.includes("hillstreet-ph"));
+  assert.ok(
+    userMenu.includes('href="https://admin.open-connect.site/admin"'),
+    "Owner console opens on the separate administration host",
+  );
+  assert.ok(userMenu.includes('showAdmin={hasRole(roles.data ?? [], "owner")}'));
   assert.ok(!userMenu.includes('to="/orgs"'));
 
   assert.ok(admin.includes('value="organization"'));
