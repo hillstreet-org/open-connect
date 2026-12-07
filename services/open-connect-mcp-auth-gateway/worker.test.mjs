@@ -214,10 +214,7 @@ test("allows MCP protocol-version headers during CORS preflight", async () => {
   );
 
   assert.equal(response.status, 204);
-  assert.match(
-    response.headers.get("access-control-allow-headers") || "",
-    /Mcp-Protocol-Version/i,
-  );
+  assert.match(response.headers.get("access-control-allow-headers") || "", /Mcp-Protocol-Version/i);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
 });
 

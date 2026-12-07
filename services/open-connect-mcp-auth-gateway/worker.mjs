@@ -165,8 +165,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    const isMetadataPath =
-      url.pathname === METADATA_PATH || url.pathname === LEGACY_METADATA_PATH;
+    const isMetadataPath = url.pathname === METADATA_PATH || url.pathname === LEGACY_METADATA_PATH;
     const isMcpPath = url.pathname === "/mcp";
 
     if (request.method === "OPTIONS") {
