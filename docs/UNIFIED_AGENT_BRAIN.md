@@ -92,7 +92,7 @@ Examples of classification: `public`, `internal`, `confidential`, `restricted`. 
 
 ## Security and isolation
 
-- Separate HillStreet internal, HoopStreet and KobePlay workspaces.
+- Keep restricted client systems outside shared agent context, synchronization and backup scopes.
 - Preserve private staff/payroll and client boundaries.
 - No general sync of .env, provider auth, session DBs, SSH keys, browser profiles, keychains, cookies, tokens or private keys.
 - Store only opaque secret references and status metadata in knowledge.
