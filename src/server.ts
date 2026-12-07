@@ -15,6 +15,7 @@ import {
 import { handleAiFactoryMcp } from "./lib/ai-factory-mcp";
 import { handleAiFactoryTeamRun } from "./lib/ai-factory-team-run-http.server";
 import { withSecurityHeaders } from "./lib/security-headers";
+import { isPublicOpenConnectHost } from "./lib/portal-hosts";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -258,7 +259,7 @@ async function structuredFailureResponse(
 
 function hostedAuthRedirect(request: Request, url: URL): Response | null {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
-  if (url.hostname !== "open-connect.site" && url.hostname !== "admin.open-connect.site") {
+  if (!isPublicOpenConnectHost(url.hostname) && url.hostname !== "admin.open-connect.site") {
     return null;
   }
 
