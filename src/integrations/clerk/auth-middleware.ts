@@ -16,8 +16,9 @@ import {
  * (verified against Clerk JWKS via `@clerk/backend`).
  *
  * Context keeps the legacy shape handlers consume: `{ supabase, userId,
- * claims }`. The Supabase client carries no user JWT (Clerk has none);
- * it is the anon data client until the data layer moves to Cloudflare D1.
+ * claims }`. The Supabase client is server-side (service-role key when
+ * configured, else publishable anon) until the data layer moves to
+ * Cloudflare D1; every handler scopes queries by the Clerk `userId`.
  */
 export const requireClerkAuth = createMiddleware({ type: "function" }).server(async ({ next }) => {
   let userId: string | null = null;
@@ -48,7 +49,12 @@ export const requireClerkAuth = createMiddleware({ type: "function" }).server(as
     throw new Error("Unauthorized: Sign in required");
   }
 
-  const supabase = createClient<Database>(PLATFORM_SUPABASE_URL, PLATFORM_SUPABASE_PUBLIC_KEY, {
+  // Server-side only: prefer the service-role key so handlers keep working
+  // access to RLS-protected tables during the transition (handlers still
+  // scope every query by the Clerk `userId` in context). Falls back to the
+  // publishable anon client when the secret is not configured.
+  const dataKey = process.env["SUPABASE_SERVICE_ROLE_KEY"] || PLATFORM_SUPABASE_PUBLIC_KEY;
+  const supabase = createClient<Database>(PLATFORM_SUPABASE_URL, dataKey, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
   });
 

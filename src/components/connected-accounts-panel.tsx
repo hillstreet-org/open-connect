@@ -136,7 +136,14 @@ function AccountIdentities({ userId }: { userId: string }) {
       const url = new URL(window.location.href);
       url.searchParams.set(CALLBACK_PARAM, provider);
       url.hash = "";
-      await clerkUser.createExternalAccount({ strategy, redirectUrl: url.toString() });
+      const account = await clerkUser.createExternalAccount({
+        strategy,
+        redirectUrl: url.toString(),
+      });
+      const verificationUrl = account.verification?.externalVerificationRedirectURL;
+      if (verificationUrl) {
+        window.location.assign(verificationUrl.toString());
+      }
     },
     onError: (error) =>
       toast.error(describeAccountError(error, "Could not start the provider connection")),
