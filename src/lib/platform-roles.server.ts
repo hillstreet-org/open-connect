@@ -48,7 +48,7 @@ export async function readMyPlatformRoles(): Promise<AppRole[]> {
   return [row?.role ?? "user"];
 }
 
-async function requirePlatformOwner() {
+export async function requirePlatformOwner() {
   const { hostname } = new URL(getRequest().url);
   if (isPublicOpenConnectHost(hostname)) {
     throw new Error("Forbidden: use the owner console");

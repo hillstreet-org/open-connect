@@ -33,6 +33,7 @@ database_name = "open-connect-db"
 database_id = "6505f1b0-e4f0-4eed-9c41-2d78c3285b0b"
 
 [env.preview.vars]
+OPEN_CONNECT_D1_ORGANIZATION_PREVIEW = "true"
 OPEN_CONNECT_CLERK_OWNER_ID = "user_3N7GXASDkSdluXS5XedE7k8yuho"
 OAUTH_MTLS_MODE = "optional"
 PLAYWRIGHT_WORKER_URL = "https://open-connect-playwright.zeabur.app"
