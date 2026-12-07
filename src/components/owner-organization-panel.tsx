@@ -1,19 +1,37 @@
 import { useAuth } from "@clerk/tanstack-react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { OrganizationPanel } from "@/components/organization-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getOwnerOrganizationPreview } from "@/lib/owner-organization.functions";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  createOwnerOrganizationPreviewGroup,
+  getOwnerOrganizationPreview,
+} from "@/lib/owner-organization.functions";
 
 export function OwnerOrganizationPanel() {
   const { sessionId } = useAuth();
   const load = useServerFn(getOwnerOrganizationPreview);
+  const createGroup = useServerFn(createOwnerOrganizationPreviewGroup);
+  const [groupName, setGroupName] = useState("");
+  const queryClient = useQueryClient();
+  const queryKey = ["owner-organization-preview", sessionId];
   const preview = useQuery({
-    queryKey: ["owner-organization-preview", sessionId],
+    queryKey,
     queryFn: () => load(),
     enabled: Boolean(sessionId),
     retry: false,
+  });
+
+  const creation = useMutation({
+    mutationFn: () => createGroup({ data: { name: groupName } }),
+    onSuccess: async () => {
+      setGroupName("");
+      await queryClient.invalidateQueries({ queryKey });
+    },
   });
 
   if (preview.isPending) {
@@ -37,7 +55,7 @@ export function OwnerOrganizationPanel() {
       <CardHeader>
         <CardTitle>{data.organization?.name ?? "Organization"}</CardTitle>
         <CardDescription>
-          Read-only Cloudflare staging data. Counts reflect the records imported so far.
+          Cloudflare staging data. Counts include records imported so far and changes made here.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -57,6 +75,31 @@ export function OwnerOrganizationPanel() {
                 <dd className="font-semibold">{data.summary.pending_invitation_count}</dd>
               </div>
             </dl>
+            <form
+              className="flex flex-wrap items-end gap-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (groupName.trim() && !creation.isPending) creation.mutate();
+              }}
+            >
+              <div className="min-w-48 flex-1 space-y-2">
+                <Label htmlFor="preview-group-name">Group name</Label>
+                <Input
+                  id="preview-group-name"
+                  value={groupName}
+                  onChange={(event) => setGroupName(event.target.value)}
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={!groupName.trim() || creation.isPending}>
+                {creation.isPending ? "Creating…" : "Create group"}
+              </Button>
+            </form>
+            {creation.isError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {creation.error.message}
+              </p>
+            ) : null}
             {data.groups.length > 0 && (
               <ul className="divide-y rounded-md border">
                 {data.groups.map((group) => (
