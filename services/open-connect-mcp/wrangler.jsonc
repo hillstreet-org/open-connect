@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "open-connect-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "CLERK_ISSUER": "https://clerk.open-connect.site",
+    "MCP_RESOURCE_URL": "https://mcp.open-connect.site/mcp",
+    "AUTH0_DOMAIN": "",
+    "AUTH0_AUDIENCE": "https://api.open-connect.site"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "f4224065e31949268604c2c2b70b9aa1"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "open-connect-db",
+      "database_id": "6505f1b0-e4f0-4eed-9c41-2d78c3285b0b"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AGENT",
+        "class_name": "OpenConnectAgent"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["OpenConnectAgent"]
+    }
+  ]
+}
