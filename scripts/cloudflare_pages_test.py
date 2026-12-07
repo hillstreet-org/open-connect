@@ -557,6 +557,7 @@ class MainWiringTests(unittest.TestCase):
     def _run_main(self, env: dict, argv: list[str]) -> int:
         with mock.patch.dict(os.environ, env, clear=False), \
              mock.patch.object(gate, "http_get", return_value=(200, build_info(MAIN_SHA))), \
+             mock.patch.object(gate, "check_application_runtime", return_value=gate.Check("runtime").pass_("ok")), \
              mock.patch.object(gate, "check_roster", return_value=gate.Check("r").pass_("ok")), \
              mock.patch.object(gate, "check_exports", return_value=gate.Check("e").pass_("ok")), \
              mock.patch.object(gate, "check_use_in", return_value=gate.Check("u").pass_("ok")), \
