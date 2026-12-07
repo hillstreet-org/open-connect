@@ -46,6 +46,15 @@ export const STARTER_TEMPLATES: WorkTemplate[] = [
     priority: "medium",
   },
   {
+    id: "agent-fixture",
+    kind: "automation",
+    name: "Agent evaluation fixture",
+    title: "Evaluate a support triage agent",
+    description:
+      'Use this synthetic support case only: case A-42 says the customer cannot sign in after resetting a password. Classify it as access, billing, or other. Return JSON with case_id, category, next_action, and evidence. Cite one detail from the supplied case. Describe a suggested next step without calling any tools, sending a reply, or changing a record.',
+    priority: "medium",
+  },
+  {
     id: "starter-plan",
     kind: "automation",
     name: "Daily planning",
