@@ -10,8 +10,35 @@ CHECKS = (
     ("open-connect.site", "/auth", "/sign-in", "https://open-connect.site/dashboard"),
     ("open-connect.site", "/sign-in", "/sign-in", "https://open-connect.site/dashboard"),
     ("open-connect.site", "/sign-up", "/sign-up", "https://open-connect.site/dashboard"),
-    ("admin.open-connect.site", "/sign-in", "/sign-in", "https://admin.open-connect.site/admin"),
 )
+
+
+def is_admin_access_redirect(status, location):
+    destination = urlsplit(location)
+    return (
+        status == 302
+        and destination.scheme == "https"
+        and destination.netloc == ACCESS_HOST
+        and destination.path == f"/cdn-cgi/access/login/{ADMIN_HOST}"
+    )
+
+
+def verify_admin_access():
+    failures = []
+    for route in ("/", "/sign-in", "/sign-up", "/admin"):
+        connection = HTTPSConnection(ADMIN_HOST, timeout=15)
+        try:
+            connection.request("GET", route, headers={"User-Agent": "Open-Connect deploy verification"})
+            response = connection.getresponse()
+            if is_admin_access_redirect(response.status, response.getheader("Location") or ""):
+                print(f"{ADMIN_HOST}{route}: Cloudflare Access challenge verified")
+            else:
+                failures.append(f"{ADMIN_HOST}{route}: expected Cloudflare Access (HTTP {response.status})")
+        except (OSError, ValueError) as error:
+            failures.append(f"{ADMIN_HOST}{route}: {type(error).__name__}")
+        finally:
+            connection.close()
+    return failures
 
 
 def main():
@@ -23,15 +50,6 @@ def main():
             response = connection.getresponse()
             destination = urlsplit(response.getheader("Location") or "")
             redirect_urls = parse_qs(destination.query).get("redirect_url")
-            if (
-                host == ADMIN_HOST
-                and response.status == 302
-                and destination.scheme == "https"
-                and destination.netloc == ACCESS_HOST
-                and destination.path == f"/cdn-cgi/access/login/{ADMIN_HOST}"
-            ):
-                print(f"{host}{route}: Cloudflare Access challenge verified")
-                continue
             if (
                 response.status != 302
                 or destination.scheme != "https"
@@ -53,6 +71,7 @@ def main():
         finally:
             connection.close()
 
+    failures.extend(verify_admin_access())
     if failures:
         raise SystemExit("\n".join(failures))
 
