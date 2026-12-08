@@ -1,4 +1,4 @@
-import { oauthCallback } from "@/lib/mcp-oauth-contract";
+import { CLERK_MCP_ENDPOINT, oauthCallback } from "@/lib/mcp-oauth-contract";
 import { scopeCapability, scopesForProfile } from "@/lib/access-profiles";
 import { useRoles } from "@/hooks/use-roles";
 import { createFileRoute } from "@tanstack/react-router";
@@ -54,6 +54,7 @@ function AuthorizePage() {
   } catch (e) {
     invalid = e instanceof Error ? e.message : "Invalid request";
   }
+  const chatGptCallback = request && new URL(request.redirect_uri).origin === "https://chatgpt.com";
   const grantedScopes =
     access === "requested" ? (request?.scope.split(" ") ?? []) : scopesForProfile(access);
   const needsAdmin = grantedScopes.includes("control:write") && !isAdmin;
@@ -139,6 +140,13 @@ function AuthorizePage() {
       {invalid || error ? (
         <p role="alert" className="mt-4 text-destructive">
           {invalid || error}
+        </p>
+      ) : null}
+      {chatGptCallback ? (
+        <p className="mt-4 text-sm">
+          For the Clerk-backed Open Connect gateway, return to ChatGPT and add{" "}
+          <code className="break-all">{CLERK_MCP_ENDPOINT}</code> as an MCP server with OAuth. Start
+          a new connection so ChatGPT can register with Clerk.
         </p>
       ) : null}
       {request ? (
