@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import {
   Boxes,
   ListTodo,
@@ -9,8 +8,7 @@ import {
   CalendarClock,
   Workflow,
 } from "lucide-react";
-import { useUser } from "@clerk/tanstack-react-start";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 import { ProfileAvatarBadge } from "@/components/user-menu";
 import { useRoles } from "@/hooks/use-roles";
 import { roleLabel } from "@/lib/rbac";
@@ -70,67 +68,40 @@ const hubBlocks = [
   },
 ];
 
+const overviewLinks = [
+  {
+    icon: Layers,
+    label: "Toolkits",
+    body: "Manage collections of resources.",
+    to: "/toolkits" as const,
+  },
+  {
+    icon: Plug,
+    label: "Connectors",
+    body: "Manage connected apps and accounts.",
+    to: "/connections" as const,
+  },
+  {
+    icon: Boxes,
+    label: "Marketplace",
+    body: "Browse published resources.",
+    to: "/resources" as const,
+  },
+];
+
 function Dashboard() {
   const { primary, loading: rolesLoading, can } = useRoles();
-  const { user: clerkUser } = useUser();
-  const { data: profile, isLoading } = useQuery({
-    queryKey: ["profile-dashboard", clerkUser?.id],
-    enabled: Boolean(clerkUser),
-    queryFn: async () => {
-      const userId = clerkUser?.id;
-      if (!userId) return null;
-      const [
-        { data: profileRow },
-        { count: connCount },
-        { count: toolkitCount },
-        { count: resourceCount },
-      ] = await Promise.all([
-        supabase.from("profiles").select("display_name, avatar_url").eq("id", userId).maybeSingle(),
-        supabase
-          .from("app_connections")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "connected"),
-        supabase.from("toolkits").select("id", { count: "exact", head: true }),
-        supabase
-          .from("resources")
-          .select("id", { count: "exact", head: true })
-          .eq("published", true),
-      ]);
-      return {
-        email: clerkUser?.primaryEmailAddress?.emailAddress ?? "",
-        displayName: profileRow?.display_name ?? "",
-        avatarUrl: profileRow?.avatar_url ?? null,
-        connections: connCount ?? 0,
-        toolkits: toolkitCount ?? 0,
-        resources: resourceCount ?? 0,
-      };
-    },
-  });
-
-  const stats = [
-    { icon: Layers, label: "Toolkits", value: profile?.toolkits ?? 0, to: "/toolkits" as const },
-    {
-      icon: Plug,
-      label: "Connectors",
-      value: profile?.connections ?? 0,
-      to: "/connections" as const,
-    },
-    {
-      icon: Boxes,
-      label: "Marketplace",
-      value: profile?.resources ?? 0,
-      to: "/resources" as const,
-    },
-  ];
+  const { user, loading: profileLoading } = useAuth();
+  const name = user?.user_metadata.display_name;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
       <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-        {!isLoading && profile ? (
+        {!profileLoading && user ? (
           <ProfileAvatarBadge
-            name={profile.displayName}
-            email={profile.email}
-            avatarUrl={profile.avatarUrl}
+            name={name}
+            email={user.email}
+            avatarUrl={user.user_metadata.avatar_url}
           />
         ) : (
           <Skeleton className="size-10 shrink-0 rounded-full" />
@@ -138,9 +109,7 @@ function Dashboard() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold sm:text-3xl">
-              {isLoading
-                ? "Workspace"
-                : `Welcome${profile?.displayName ? `, ${profile.displayName}` : ""}`}
+              {profileLoading ? "Workspace" : `Welcome${name ? `, ${name}` : ""}`}
             </h1>
             {!rolesLoading ? (
               <Badge variant="secondary" className="text-[10px] uppercase">
@@ -148,10 +117,10 @@ function Dashboard() {
               </Badge>
             ) : null}
           </div>
-          {isLoading ? (
+          {profileLoading ? (
             <Skeleton className="mt-2 h-4 w-40" />
           ) : (
-            <p className="mt-1 truncate text-sm text-muted-foreground">{profile?.email}</p>
+            <p className="mt-1 truncate text-sm text-muted-foreground">{user?.email}</p>
           )}
         </div>
       </div>
@@ -185,19 +154,17 @@ function Dashboard() {
         Overview
       </h2>
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {stats
-          .filter((stat) => stat.to !== "/toolkits" || can("manage_toolkits"))
-          .map((stat) => (
-            <Link key={stat.label} to={stat.to} className="block">
+        {overviewLinks
+          .filter((link) => link.to !== "/toolkits" || can("manage_toolkits"))
+          .map((link) => (
+            <Link key={link.label} to={link.to} className="block">
               <Card className="h-full shadow-panel transition-colors hover:border-primary/40">
                 <CardHeader className="p-4 pb-3">
                   <span className="flex size-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                    <stat.icon className="size-3.5" />
+                    <link.icon className="size-3.5" />
                   </span>
-                  <CardDescription className="mt-2 text-xs">{stat.label}</CardDescription>
-                  <CardTitle className="text-2xl tabular-nums sm:text-3xl">
-                    {isLoading ? "—" : stat.value}
-                  </CardTitle>
+                  <CardTitle className="mt-2 text-base">{link.label}</CardTitle>
+                  <CardDescription className="mt-1 text-xs">{link.body}</CardDescription>
                 </CardHeader>
               </Card>
             </Link>
