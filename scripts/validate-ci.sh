@@ -68,6 +68,9 @@ python3 scripts/validate_ai_factory_exports.py
 printf '\n%s\n' 'Deploy verification gate contract tests'
 python3 -m unittest discover -s scripts -p 'verify_production_deploy_test.py' -v
 
+printf '\n%s\n' 'Backblaze upload pilot tests'
+python3 -m unittest discover -s scripts -p 'macos_b2_upload_test.py' -v
+
 printf '\n%s\n' 'Cloudflare build-detail contract tests'
 python3 -m unittest discover -s scripts -p 'cloudflare_pages_test.py' -v
 

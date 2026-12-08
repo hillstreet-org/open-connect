@@ -1,6 +1,6 @@
 # HillStreet Unified AI Brain
 
-**Status:** PARTIALLY PREPARED — architecture and knowledge index scaffold created on branch `docs/unified-agent-brain`. Provider adapters, database write paths, real-time delivery, B2 backup and production deployment are not yet verified.
+**Status:** PARTIALLY PREPARED. The architecture and knowledge index are in place. Provider write paths, B2 operation, real-time delivery and project isolation still require end-to-end verification.
 
 ## Objective
 
@@ -16,7 +16,7 @@ Provide one governed, project-aware knowledge and collaboration plane for ChatGP
 | Databricks `hillstreet` knowledge index | Governed retrieval, vector/search analytics and derived knowledge mirror | Read/analytics mirror; not a second write authority |
 | Open Box | File bytes, artifacts, object metadata, content hashes and manifests | Artifact plane |
 | GitHub | Source, issue/PR/release history, repository instructions and code review | Source-code authority |
-| Backblaze B2 | Encrypted recovery copy of approved snapshots | Backup only; blocked until bucket security gates pass |
+| Backblaze B2 | Private recovery copies and approved knowledge artifact bytes | Object storage. Open Connect governs project access and Open Box supplies authorized reads. |
 
 Existing Open Connect provider registry and agent-collaboration documents remain canonical. This document clarifies how the clients fit together; it does not introduce a competing gateway or memory database.
 
@@ -90,6 +90,8 @@ Recommended object key shape in Open Box and later B2 snapshots:
 
 Examples of classification: `public`, `internal`, `confidential`, `restricted`. Never put secret values in paths or manifests.
 
+The [B2 upload and knowledge runbook](./B2_UPLOAD_AND_AGENT_KNOWLEDGE.md) defines the one-way Mac pilot, private archive and curated knowledge paths, and the cloud reader. Agents retrieve approved material on demand through project-scoped tools.
+
 ## Security and isolation
 
 - Keep restricted client systems outside shared agent context, synchronization and backup scopes.
@@ -118,7 +120,7 @@ The shared brain is not production-ready until:
 - Existing Open Connect collaboration registry already lists ChatGPT, Claude and Hermes providers.
 - Existing Open Connect docs already define a collaboration workflow and task/approval/audit contract.
 - Local `.agent-sync` exists but is not healthy and is not loaded as an active LaunchAgent in the audit.
-- Current Backblaze buckets are still reported Public and replacement keys are not ready; no B2 upload or schedule is permitted.
+- B2 requires active account access, verified private destinations, scoped replacement credentials, confirmed cost limits and a successful pilot restore before scheduling.
 - Provider API/MCP scopes, shared context round-trips, cross-project RLS and production runtime health remain to be verified.
 
 ## Definition of done
