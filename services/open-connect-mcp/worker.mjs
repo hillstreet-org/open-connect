@@ -10,6 +10,7 @@ const TOOLS = [
   {
     name: "open_connect_status",
     description: "Return the current Open Connect service status.",
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
