@@ -1,5 +1,6 @@
 const DEFAULT_ISSUER = "https://clerk.open-connect.site";
 const DEFAULT_RESOURCE = "https://mcp.open-connect.site/mcp";
+const MCP_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const METADATA_PATH = "/.well-known/oauth-protected-resource/mcp";
 const LEGACY_METADATA_PATH = "/.well-known/oauth-protected-resource";
 const JWKS_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -9,6 +10,7 @@ const TOOLS = [
   {
     name: "open_connect_status",
     description: "Return the current Open Connect service status.",
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
@@ -251,11 +253,15 @@ async function handleMcp(request, env) {
   const id = body.id === undefined ? null : body.id;
   if (body.method === "notifications/initialized") return new Response(null, { status: 202 });
   if (body.method === "initialize") {
+    const requestedVersion = body.params?.protocolVersion;
+    const protocolVersion = MCP_PROTOCOL_VERSIONS.includes(requestedVersion)
+      ? requestedVersion
+      : MCP_PROTOCOL_VERSIONS[0];
     return json({
       jsonrpc: "2.0",
       id,
       result: {
-        protocolVersion: "2024-11-05",
+        protocolVersion,
         capabilities: { tools: {} },
         serverInfo: { name: "open-connect-mcp", version: "1.1.0" },
       },
@@ -332,7 +338,15 @@ export default {
 
     if (url.pathname === "/health" && request.method === "GET") {
       return json(
-        { ok: true, environment: env.ENVIRONMENT || "unknown", auth: "clerk", issuer, resource },
+        {
+          ok: true,
+          env: env.ENVIRONMENT,
+          auth0: false,
+          environment: env.ENVIRONMENT || "unknown",
+          auth: "clerk",
+          issuer,
+          resource,
+        },
         200,
         corsHeaders(),
       );
