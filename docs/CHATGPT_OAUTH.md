@@ -1,14 +1,21 @@
-# ChatGPT connection
+# Connect Open Connect to ChatGPT
 
-Name: Open-Connect. MCP URL: https://open-connect.site/mcp. Authentication: OAuth. Client ID and secret: leave blank for dynamic registration. Logo: https://open-connect.site/open-connect-mark.png.
+Create a custom ChatGPT app named **Open Connect Clerk** with the MCP server URL
+`https://mcp.open-connect.site/mcp`. Choose **OAuth** and leave the client ID and
+secret blank so ChatGPT can register with Clerk. Sign in, approve the connection,
+and select the new app by name in a new conversation. Ask ChatGPT to run
+`open_connect_status` and confirm it returns `operational`.
 
-Sign in to Open-Connect and approve the requested permissions. No API key is needed. The client receives a dedicated revocable token, visible as OAuth: <client name> under Integrations > API keys. Tokens expire after 30 days; reconnect after expiration. Refresh tokens are not advertised or issued.
+The live discovery document for this endpoint advertises
+`https://clerk.open-connect.site` as the authorization server. A consent page
+served by `open-connect.site/oauth/authorize` with an `oc_cli_…` client ID
+belongs to the legacy connection. Return to ChatGPT settings and check which
+app was selected. Review an older duplicate and its grants before disconnecting it.
 
-Existing connections created before this change must be recreated to register their exact callback URI. Authorization codes are opaque, hashed at rest, valid for five minutes, bound to the registered callback and client, and redeemed only once with PKCE S256. API keys remain available separately for bearer-token clients.
+## Legacy OAuth and developer API keys
 
-Open-Connect uses the open-platform Supabase project for both browser login and server session validation. Gateway token verification and public catalog discovery no longer depend on service-role credentials. Other privileged operations still require correctly configured server credentials.
-
-Database checks passed: invalid PKCE rejection, issuance, exact scopes, gateway verification, expiration and replay rejection. Test writes were rolled back. Full ChatGPT installation, provider execution and live account-menu verification are separate acceptance checks.
+The remaining sections document the legacy issuer at `open-connect.site`.
+Its OAuth grants and developer API keys are scoped to `https://open-connect.site/mcp`.
 
 ## Administrator access
 
@@ -40,7 +47,7 @@ Code, per RFC 8252 §7.3. Loopback callbacks match by host and path, so the clie
 local port it chooses at runtime; the port is intentionally ignored. Public clients register
 with `token_endpoint_auth_method` `none` (or omit it); no client secret is issued.
 
-ChatGPT, Manus, Claude, Grok, Mistral, and Hermes each control their own MCP installation,
+Manus, Claude, Grok, Mistral, and Hermes each control their own MCP installation,
 OAuth support, tool refresh, and action approvals. Use the host's supported MCP settings or
 an authorized MCP bridge; an endpoint URL does not enable MCP in a host that lacks support.
 After authorization, call `open_connect_status`, then `get_admin_access` and the relevant

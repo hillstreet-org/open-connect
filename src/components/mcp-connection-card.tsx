@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { testMcpConnection } from "@/lib/mcp-connection-test";
+import { CLERK_MCP_ENDPOINT } from "@/lib/mcp-oauth-contract";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,23 +33,17 @@ export function McpConnectionCard({ freshKey }: { freshKey: string | null }) {
     <Card className="shadow-panel">
       <CardHeader>
         <CardTitle className="text-base">Connect ChatGPT & MCP clients</CardTitle>
-        <CardDescription>Developer API keys connect ChatGPT and MCP clients.</CardDescription>
+        <CardDescription>Connect ChatGPT with Clerk OAuth or test a developer key.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
-        <p>MCP server URL</p>
-        <code className="block break-all rounded-md bg-muted p-3">
-          https://open-connect.site/mcp
-        </code>
-        <p>Use a Developer API key as the bearer token when the client asks for authentication.</p>
+        <p>ChatGPT MCP server URL</p>
+        <code className="block break-all rounded-md bg-muted p-3">{CLERK_MCP_ENDPOINT}</code>
         <ol className="list-decimal space-y-1 pl-5">
           <li>
             In ChatGPT Settings, open Security and login and enable Developer mode if available.
           </li>
-          <li>Open Plugins, select the plus button, and add the MCP server URL above.</li>
-          <li>
-            Paste the API key, review the discovered tools, and add the connection to a new
-            conversation.
-          </li>
+          <li>Create a custom app with the MCP server URL above and choose OAuth.</li>
+          <li>Sign in with Clerk, approve access, and select the new app in a conversation.</li>
         </ol>
         <a
           href="https://developers.openai.com/plugins/deploy/connect-chatgpt"
@@ -58,6 +53,7 @@ export function McpConnectionCard({ freshKey }: { freshKey: string | null }) {
         >
           ChatGPT connection instructions
         </a>
+        <p className="font-medium">Developer API key test</p>
         {freshKey ? (
           <p>The test uses your newly created key.</p>
         ) : (
@@ -81,8 +77,8 @@ export function McpConnectionCard({ freshKey }: { freshKey: string | null }) {
           {busy ? "Testing connection…" : "Test MCP connection"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Tests initialization and tool discovery only. The key is sent to this site's MCP endpoint
-          and is not saved by this test.
+          Tests initialization and tool discovery only. The key is sent to open-connect.site/mcp and
+          is not saved by this test.
         </p>
         <p role="status" aria-live="polite">
           {result}
