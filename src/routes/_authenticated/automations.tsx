@@ -15,7 +15,7 @@ import {
 } from "@/lib/ops.functions";
 import { Link } from "@tanstack/react-router";
 import { WorkTemplatePicker } from "@/components/work-template-picker";
-import { statusClass, statusLabel } from "@/lib/operations";
+import { STARTER_TEMPLATES, statusClass, statusLabel, type WorkTemplate } from "@/lib/operations";
 import { useAuth } from "@/hooks/use-auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/automations")({
+  validateSearch: (search): { template?: "agent-fixture" } =>
+    search["template"] === "agent-fixture" ? { template: "agent-fixture" } : {},
   head: () => ({
     meta: [
       { title: "Automations — Open-Connect" },
@@ -35,10 +37,16 @@ export const Route = createFileRoute("/_authenticated/automations")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: AutomationsPage,
+  component: AutomationRoute,
 });
 
-function AutomationsPage() {
+function AutomationRoute() {
+  const { template } = Route.useSearch();
+  const draft = template ? STARTER_TEMPLATES.find(({ id }) => id === template) : undefined;
+  return <AutomationsPage key={template ?? "default"} draft={draft} />;
+}
+
+function AutomationsPage({ draft }: { draft: WorkTemplate | undefined }) {
   const qc = useQueryClient();
   const { user } = useAuth();
   const list = useServerFn(listAutomations);
@@ -47,10 +55,10 @@ function AutomationsPage() {
   const toggle = useServerFn(toggleAutomation);
   const run = useServerFn(runAutomation);
 
-  const [name, setName] = useState("");
+  const [name, setName] = useState(draft?.title ?? "");
   const [triggerType, setTriggerType] = useState<TriggerType>("manual");
   const [actionType, setActionType] = useState<ActionType>("model");
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(draft?.description ?? "");
   const [model, setModel] = useState("open-connect/auto");
 
   const rows = useQuery({

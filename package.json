@@ -19,7 +19,7 @@
     "test:campaign": "node --experimental-strip-types --test src/lib/campaign-studio.test.ts",
     "test:registry": "node --experimental-strip-types --test src/lib/registry-normalize.test.ts src/lib/databricks.server.test.ts src/lib/chatgpt-action.server.test.ts src/lib/agent-helper-policy.test.ts src/lib/agent-helper-runner.test.ts src/lib/agent-helper-context.server.test.ts src/lib/model-catalog.test.ts src/lib/vendored-skills.test.ts scripts/sync-claude-library.test.mjs scripts/sync-claude-marketplaces.test.mjs && node --experimental-strip-types --test src/lib/resource-document.server.test.ts && node --experimental-strip-types --test src/lib/agent-chat.test.ts && node --test scripts/agent-platform-discovery.test.mjs && bun test src/lib/resource-import.functions.test.ts",
     "test:otp": "node --test supabase/functions/hillstreet-otp-worker/verify-admin.test.mjs",
-    "test": "node --experimental-strip-types --test src/lib/gateway-keys.test.ts src/lib/oauth-policy.test.mjs src/lib/oauth-redirect.test.ts src/lib/oauth-client-auth.test.ts src/lib/oauth-app-presets.test.ts src/lib/developer-access.test.ts src/lib/security-headers.test.ts src/lib/mcp-oauth-contract.test.ts src/lib/date-time.test.ts src/lib/provider-api-presets.test.ts src/lib/openapi-connector.server.test.ts && npm run test:control && npm run test:navigation && npm run test:credentials && npm run test:campaign && npm run test:registry && npm run test:otp && bun test src/lib/console-admins.test.ts src/lib/mcp-execution.test.ts src/lib/cloud-live-view.test.ts src/lib/browser-control.test.ts src/lib/tinyfish.test.ts src/lib/browser-providers.test.ts src/lib/browser-vault.test.ts && npm run test:playwright && npm run test:open-connect-mcp",
+    "test": "node --experimental-strip-types --test src/lib/gateway-keys.test.ts src/lib/oauth-policy.test.mjs src/lib/oauth-redirect.test.ts src/lib/oauth-client-auth.test.ts src/lib/oauth-app-presets.test.ts src/lib/developer-access.test.ts src/lib/security-headers.test.ts src/lib/mcp-oauth-contract.test.ts src/lib/date-time.test.ts src/lib/provider-api-presets.test.ts src/lib/openapi-connector.server.test.ts && npm run test:control && npm run test:navigation && npm run test:credentials && npm run test:campaign && npm run test:registry && npm run test:otp && bun test src/lib/console-admins.test.ts src/lib/mcp-execution.test.ts src/lib/cloud-live-view.test.ts src/lib/browser-control.test.ts src/lib/tinyfish.test.ts src/lib/browser-providers.test.ts src/lib/browser-vault.test.ts && npm run test:playwright && npm run test:open-connect-mcp && npm run test:agent-harness",
     "marketplace:collect": "node --experimental-strip-types scripts/collect-marketplace-resources.mjs",
     "marketplace:validate": "node --experimental-strip-types scripts/validate-marketplace-catalog.mjs",
     "skills:generate": "node --experimental-strip-types scripts/generate-vendored-skills.mjs",
@@ -54,7 +54,8 @@
     "ai-factory:exports:check": "node scripts/generate-ai-factory-exports.mjs --check",
     "openclaw:exports": "python3 scripts/generate_openclaw_exports.py",
     "openclaw:exports:verify": "python3 scripts/generate_openclaw_exports.py --verify-build",
-    "test:open-connect-mcp": "node --test services/open-connect-mcp/worker.test.mjs"
+    "test:open-connect-mcp": "node --test services/open-connect-mcp/worker.test.mjs services/open-connect-mcp-auth-gateway/worker.test.mjs",
+    "test:agent-harness": "node --test .agents/plugins/agentic-automations/skills/agentic-agent-harness/harness.test.mjs"
   },
   "dependencies": {
     "@browserbasehq/sdk": "2.24.0",
@@ -76,7 +77,7 @@
     "@radix-ui/react-dialog": "^1.3.1",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "@radix-ui/react-hover-card": "1.2.1",
-    "@radix-ui/react-label": "^2.1.8",
+    "@radix-ui/react-label": "^2.1.17",
     "@radix-ui/react-menubar": "^1.2.1",
     "@radix-ui/react-navigation-menu": "1.4.1",
     "@radix-ui/react-popover": "^1.3.1",
@@ -127,7 +128,7 @@
     "@eslint/js": "10.0.1",
     "@lovable.dev/vite-tanstack-config": "2.28.0",
     "@types/bun": "^1.4.2",
-    "@types/node": "22.20.5",
+    "@types/node": "22.20.7",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.1.2",
@@ -135,12 +136,12 @@
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
+    "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
     "nitro": "3.0.260603-beta",
     "prettier": "3.10.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.72.0",
+    "typescript-eslint": "^8.74.0",
     "vite": "8.3.5"
   },
   "overrides": {

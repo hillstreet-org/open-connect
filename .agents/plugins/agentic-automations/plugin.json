@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agentic-automations",
+  "version": "1.0.0",
+  "description": "Plan bounded agent runs, exercise a zero-dependency harness, and verify authorized recurring workflows.",
+  "author": {
+    "name": "HillStreet Information Technology Services"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Agentic Automations",
+        "shortDescription": "Bounded automation plans and a fixture harness.",
+        "longDescription": "Plan and run bounded agent workflows, build a test harness, and verify scheduled automations with free-tier controls.",
+        "developerName": "HillStreet Information Technology Services",
+        "category": "Productivity",
+        "capabilities": [],
+        "defaultPrompt": "Turn my goal into a bounded free-tier automation and test the harness before running it with connected tools."
+      }
+    }
+  }
+}

@@ -62,6 +62,15 @@ export const appCategories: NavCategory[] = [
     ],
   },
   {
+    id: "agent-guides",
+    label: "Agent guides",
+    items: [
+      { to: "/cookbook", label: "Cookbook" },
+      { to: "/runbook", label: "Runbook" },
+      { to: "/playbook", label: "Playbook" },
+    ],
+  },
+  {
     id: "cloud",
     label: "Cloud",
     items: [

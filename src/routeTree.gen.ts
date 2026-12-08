@@ -32,6 +32,7 @@ import { Route as AuthenticatedCloudPhoneRouteImport } from './routes/_authentic
 import { Route as AuthenticatedCloudSandboxRouteImport } from './routes/_authenticated/cloud-sandbox'
 import { Route as AuthenticatedCloudTerminalRouteImport } from './routes/_authenticated/cloud-terminal'
 import { Route as AuthenticatedConnectionsRouteImport } from './routes/_authenticated/connections'
+import { Route as AuthenticatedCookbookRouteImport } from './routes/_authenticated/cookbook'
 import { Route as AuthenticatedCopilotRouteImport } from './routes/_authenticated/copilot'
 import { Route as AuthenticatedCustomOauthCallbackRouteImport } from './routes/_authenticated/custom-oauth-callback'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -44,10 +45,12 @@ import { Route as AuthenticatedMemoryRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedModelsRouteImport } from './routes/_authenticated/models'
 import { Route as AuthenticatedOrgsRouteImport } from './routes/_authenticated/orgs'
 import { Route as AuthenticatedOthersRouteImport } from './routes/_authenticated/others'
+import { Route as AuthenticatedPlaybookRouteImport } from './routes/_authenticated/playbook'
 import { Route as AuthenticatedPluginsRouteImport } from './routes/_authenticated/plugins'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedPromptsRouteImport } from './routes/_authenticated/prompts'
 import { Route as AuthenticatedRolesRouteImport } from './routes/_authenticated/roles'
+import { Route as AuthenticatedRunbookRouteImport } from './routes/_authenticated/runbook'
 import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticated/schedule'
 import { Route as AuthenticatedSecretsRouteImport } from './routes/_authenticated/secrets'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -198,6 +201,11 @@ const AuthenticatedConnectionsRoute =
     path: '/connections',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCookbookRoute = AuthenticatedCookbookRouteImport.update({
+  id: '/cookbook',
+  path: '/cookbook',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCopilotRoute = AuthenticatedCopilotRouteImport.update({
   id: '/copilot',
   path: '/copilot',
@@ -260,6 +268,11 @@ const AuthenticatedOthersRoute = AuthenticatedOthersRouteImport.update({
   path: '/others',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPlaybookRoute = AuthenticatedPlaybookRouteImport.update({
+  id: '/playbook',
+  path: '/playbook',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPluginsRoute = AuthenticatedPluginsRouteImport.update({
   id: '/plugins',
   path: '/plugins',
@@ -278,6 +291,11 @@ const AuthenticatedPromptsRoute = AuthenticatedPromptsRouteImport.update({
 const AuthenticatedRolesRoute = AuthenticatedRolesRouteImport.update({
   id: '/roles',
   path: '/roles',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRunbookRoute = AuthenticatedRunbookRouteImport.update({
+  id: '/runbook',
+  path: '/runbook',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedScheduleRoute = AuthenticatedScheduleRouteImport.update({
@@ -448,6 +466,7 @@ export interface FileRoutesByFullPath {
   '/cloud-sandbox': typeof AuthenticatedCloudSandboxRoute
   '/cloud-terminal': typeof AuthenticatedCloudTerminalRoute
   '/connections': typeof AuthenticatedConnectionsRouteWithChildren
+  '/cookbook': typeof AuthenticatedCookbookRoute
   '/copilot': typeof AuthenticatedCopilotRoute
   '/custom-oauth-callback': typeof AuthenticatedCustomOauthCallbackRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -460,10 +479,12 @@ export interface FileRoutesByFullPath {
   '/models': typeof AuthenticatedModelsRoute
   '/orgs': typeof AuthenticatedOrgsRoute
   '/others': typeof AuthenticatedOthersRoute
+  '/playbook': typeof AuthenticatedPlaybookRoute
   '/plugins': typeof AuthenticatedPluginsRoute
   '/projects': typeof AuthenticatedProjectsRouteWithChildren
   '/prompts': typeof AuthenticatedPromptsRoute
   '/roles': typeof AuthenticatedRolesRoute
+  '/runbook': typeof AuthenticatedRunbookRoute
   '/schedule': typeof AuthenticatedScheduleRoute
   '/secrets': typeof AuthenticatedSecretsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -516,6 +537,7 @@ export interface FileRoutesByTo {
   '/cloud-sandbox': typeof AuthenticatedCloudSandboxRoute
   '/cloud-terminal': typeof AuthenticatedCloudTerminalRoute
   '/connections': typeof AuthenticatedConnectionsRouteWithChildren
+  '/cookbook': typeof AuthenticatedCookbookRoute
   '/copilot': typeof AuthenticatedCopilotRoute
   '/custom-oauth-callback': typeof AuthenticatedCustomOauthCallbackRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -528,10 +550,12 @@ export interface FileRoutesByTo {
   '/models': typeof AuthenticatedModelsRoute
   '/orgs': typeof AuthenticatedOrgsRoute
   '/others': typeof AuthenticatedOthersRoute
+  '/playbook': typeof AuthenticatedPlaybookRoute
   '/plugins': typeof AuthenticatedPluginsRoute
   '/projects': typeof AuthenticatedProjectsRouteWithChildren
   '/prompts': typeof AuthenticatedPromptsRoute
   '/roles': typeof AuthenticatedRolesRoute
+  '/runbook': typeof AuthenticatedRunbookRoute
   '/schedule': typeof AuthenticatedScheduleRoute
   '/secrets': typeof AuthenticatedSecretsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -586,6 +610,7 @@ export interface FileRoutesById {
   '/_authenticated/cloud-sandbox': typeof AuthenticatedCloudSandboxRoute
   '/_authenticated/cloud-terminal': typeof AuthenticatedCloudTerminalRoute
   '/_authenticated/connections': typeof AuthenticatedConnectionsRouteWithChildren
+  '/_authenticated/cookbook': typeof AuthenticatedCookbookRoute
   '/_authenticated/copilot': typeof AuthenticatedCopilotRoute
   '/_authenticated/custom-oauth-callback': typeof AuthenticatedCustomOauthCallbackRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -598,10 +623,12 @@ export interface FileRoutesById {
   '/_authenticated/models': typeof AuthenticatedModelsRoute
   '/_authenticated/orgs': typeof AuthenticatedOrgsRoute
   '/_authenticated/others': typeof AuthenticatedOthersRoute
+  '/_authenticated/playbook': typeof AuthenticatedPlaybookRoute
   '/_authenticated/plugins': typeof AuthenticatedPluginsRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRouteWithChildren
   '/_authenticated/prompts': typeof AuthenticatedPromptsRoute
   '/_authenticated/roles': typeof AuthenticatedRolesRoute
+  '/_authenticated/runbook': typeof AuthenticatedRunbookRoute
   '/_authenticated/schedule': typeof AuthenticatedScheduleRoute
   '/_authenticated/secrets': typeof AuthenticatedSecretsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -656,6 +683,7 @@ export interface FileRouteTypes {
     | '/cloud-sandbox'
     | '/cloud-terminal'
     | '/connections'
+    | '/cookbook'
     | '/copilot'
     | '/custom-oauth-callback'
     | '/dashboard'
@@ -668,10 +696,12 @@ export interface FileRouteTypes {
     | '/models'
     | '/orgs'
     | '/others'
+    | '/playbook'
     | '/plugins'
     | '/projects'
     | '/prompts'
     | '/roles'
+    | '/runbook'
     | '/schedule'
     | '/secrets'
     | '/settings'
@@ -724,6 +754,7 @@ export interface FileRouteTypes {
     | '/cloud-sandbox'
     | '/cloud-terminal'
     | '/connections'
+    | '/cookbook'
     | '/copilot'
     | '/custom-oauth-callback'
     | '/dashboard'
@@ -736,10 +767,12 @@ export interface FileRouteTypes {
     | '/models'
     | '/orgs'
     | '/others'
+    | '/playbook'
     | '/plugins'
     | '/projects'
     | '/prompts'
     | '/roles'
+    | '/runbook'
     | '/schedule'
     | '/secrets'
     | '/settings'
@@ -793,6 +826,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cloud-sandbox'
     | '/_authenticated/cloud-terminal'
     | '/_authenticated/connections'
+    | '/_authenticated/cookbook'
     | '/_authenticated/copilot'
     | '/_authenticated/custom-oauth-callback'
     | '/_authenticated/dashboard'
@@ -805,10 +839,12 @@ export interface FileRouteTypes {
     | '/_authenticated/models'
     | '/_authenticated/orgs'
     | '/_authenticated/others'
+    | '/_authenticated/playbook'
     | '/_authenticated/plugins'
     | '/_authenticated/projects'
     | '/_authenticated/prompts'
     | '/_authenticated/roles'
+    | '/_authenticated/runbook'
     | '/_authenticated/schedule'
     | '/_authenticated/secrets'
     | '/_authenticated/settings'
@@ -1030,6 +1066,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConnectionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/cookbook': {
+      id: '/_authenticated/cookbook'
+      path: '/cookbook'
+      fullPath: '/cookbook'
+      preLoaderRoute: typeof AuthenticatedCookbookRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/copilot': {
       id: '/_authenticated/copilot'
       path: '/copilot'
@@ -1114,6 +1157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOthersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/playbook': {
+      id: '/_authenticated/playbook'
+      path: '/playbook'
+      fullPath: '/playbook'
+      preLoaderRoute: typeof AuthenticatedPlaybookRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/plugins': {
       id: '/_authenticated/plugins'
       path: '/plugins'
@@ -1140,6 +1190,13 @@ declare module '@tanstack/react-router' {
       path: '/roles'
       fullPath: '/roles'
       preLoaderRoute: typeof AuthenticatedRolesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/runbook': {
+      id: '/_authenticated/runbook'
+      path: '/runbook'
+      fullPath: '/runbook'
+      preLoaderRoute: typeof AuthenticatedRunbookRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/schedule': {
@@ -1384,6 +1441,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCloudSandboxRoute: typeof AuthenticatedCloudSandboxRoute
   AuthenticatedCloudTerminalRoute: typeof AuthenticatedCloudTerminalRoute
   AuthenticatedConnectionsRoute: typeof AuthenticatedConnectionsRouteWithChildren
+  AuthenticatedCookbookRoute: typeof AuthenticatedCookbookRoute
   AuthenticatedCopilotRoute: typeof AuthenticatedCopilotRoute
   AuthenticatedCustomOauthCallbackRoute: typeof AuthenticatedCustomOauthCallbackRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -1396,10 +1454,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedModelsRoute: typeof AuthenticatedModelsRoute
   AuthenticatedOrgsRoute: typeof AuthenticatedOrgsRoute
   AuthenticatedOthersRoute: typeof AuthenticatedOthersRoute
+  AuthenticatedPlaybookRoute: typeof AuthenticatedPlaybookRoute
   AuthenticatedPluginsRoute: typeof AuthenticatedPluginsRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRouteWithChildren
   AuthenticatedPromptsRoute: typeof AuthenticatedPromptsRoute
   AuthenticatedRolesRoute: typeof AuthenticatedRolesRoute
+  AuthenticatedRunbookRoute: typeof AuthenticatedRunbookRoute
   AuthenticatedScheduleRoute: typeof AuthenticatedScheduleRoute
   AuthenticatedSecretsRoute: typeof AuthenticatedSecretsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -1427,6 +1487,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCloudSandboxRoute: AuthenticatedCloudSandboxRoute,
   AuthenticatedCloudTerminalRoute: AuthenticatedCloudTerminalRoute,
   AuthenticatedConnectionsRoute: AuthenticatedConnectionsRouteWithChildren,
+  AuthenticatedCookbookRoute: AuthenticatedCookbookRoute,
   AuthenticatedCopilotRoute: AuthenticatedCopilotRoute,
   AuthenticatedCustomOauthCallbackRoute: AuthenticatedCustomOauthCallbackRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
@@ -1439,10 +1500,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedModelsRoute: AuthenticatedModelsRoute,
   AuthenticatedOrgsRoute: AuthenticatedOrgsRoute,
   AuthenticatedOthersRoute: AuthenticatedOthersRoute,
+  AuthenticatedPlaybookRoute: AuthenticatedPlaybookRoute,
   AuthenticatedPluginsRoute: AuthenticatedPluginsRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRouteWithChildren,
   AuthenticatedPromptsRoute: AuthenticatedPromptsRoute,
   AuthenticatedRolesRoute: AuthenticatedRolesRoute,
+  AuthenticatedRunbookRoute: AuthenticatedRunbookRoute,
   AuthenticatedScheduleRoute: AuthenticatedScheduleRoute,
   AuthenticatedSecretsRoute: AuthenticatedSecretsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,

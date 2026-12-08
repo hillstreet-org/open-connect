@@ -1,6 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  BookOpen,
+  ClipboardList,
   Globe,
+  ListChecks,
   Monitor,
   Terminal,
   Smartphone,
@@ -44,7 +47,7 @@ type Item = {
 
 /**
  * Primary IA (locked):
- * Workspace switcher → Dashboard → Projects → Work → Marketplace/Resources → Cloud → Connections.
+ * Workspace switcher → Dashboard → Projects → Work → Marketplace/Resources → Agent guides → Cloud → Connections.
  * Resource types and Memory/Knowledge are organized inside Resources; Integrations are in Settings.
  *
  * Organization settings live in the user menu; workspaces manage projects and environments.
@@ -76,6 +79,12 @@ const CLOUD: Item[] = [
 const DISCOVER: Item[] = [
   { to: "/resources", label: "Marketplace", icon: Boxes },
   { to: "/library", label: "Resources", icon: Boxes },
+];
+
+const AGENT_GUIDES: Item[] = [
+  { to: "/cookbook", label: "Cookbook", icon: BookOpen },
+  { to: "/runbook", label: "Runbook", icon: ClipboardList },
+  { to: "/playbook", label: "Playbook", icon: ListChecks },
 ];
 
 const CONNECTIONS: Item[] = [
@@ -137,6 +146,7 @@ export function AppSidebar() {
           items={DISCOVER.filter((item) => !item.capability || can(item.capability))}
           pathname={pathname}
         />
+        <NavGroup label="Agent guides" items={AGENT_GUIDES} pathname={pathname} />
         <NavGroup label="Cloud" items={CLOUD} pathname={pathname} />
         <NavGroup label="Connections" items={CONNECTIONS} pathname={pathname} />
       </SidebarContent>
