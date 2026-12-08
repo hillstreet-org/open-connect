@@ -71,9 +71,42 @@ jobs:
             test "$code" = "$expected"
           }
 
-          for path in / /auth /models /resources /connections /explore; do
+          for path in / /models /resources /connections /explore; do
             check_status "public-page" "https://open-connect.site$path" 200
           done
+
+          # /auth intentionally redirects to Clerk's Account Portal. GitHub-hosted
+          # runners can receive a bot-protection 403 from the external portal even
+          # when the browser sign-in page is reachable. Verify the redirect target
+          # here; validate the portal itself with a browser-based smoke test.
+          auth_result=$(curl -L --max-redirs 5 --retry 2 --retry-delay 3 --max-time 20 \
+            -sS -o /tmp/oc-auth-body -w "%{http_code} %{url_effective}" \
+            "https://open-connect.site/auth" || true)
+          auth_code="${auth_result%% *}"
+          auth_url="${auth_result#* }"
+          case "$auth_url" in
+            https://accounts.open-connect.site/sign-in*)
+              printf 'clerk-auth-redirect effective=%s actual=%s\\n' \
+                "$auth_url" "$auth_code" | tee -a "$report"
+              ;;
+            *)
+              echo "::error title=Clerk redirect mismatch::/auth did not resolve to the configured Account Portal."
+              exit 1
+              ;;
+          esac
+          case "$auth_code" in
+            200)
+              echo "clerk-account-portal=reachable-from-runner" | tee -a "$report"
+              ;;
+            403)
+              echo "::warning title=Clerk portal runner restriction::Account Portal redirect is correct; GitHub-hosted runner received 403. Browser smoke test is the authoritative portal reachability check."
+              echo "clerk-account-portal=runner-blocked-403-browser-check-required" | tee -a "$report"
+              ;;
+            *)
+              echo "::error title=Clerk portal unexpected response::Account Portal returned HTTP ${auth_code}."
+              exit 1
+              ;;
+          esac
 
           check_status "health" "https://open-connect.site/api/v1/health" 200
           curl --retry 2 --max-time 20 -fsS https://open-connect.site/api/v1/health \
