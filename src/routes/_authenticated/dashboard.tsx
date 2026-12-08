@@ -92,7 +92,7 @@ const overviewLinks = [
 function Dashboard() {
   const { primary, loading: rolesLoading, can } = useRoles();
   const { user, loading: profileLoading } = useAuth();
-  const name = user?.user_metadata.display_name;
+  const name = user?.user_metadata.display_name ?? "";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
@@ -101,7 +101,7 @@ function Dashboard() {
           <ProfileAvatarBadge
             name={name}
             email={user.email}
-            avatarUrl={user.user_metadata.avatar_url}
+            avatarUrl={user.user_metadata.avatar_url ?? null}
           />
         ) : (
           <Skeleton className="size-10 shrink-0 rounded-full" />
