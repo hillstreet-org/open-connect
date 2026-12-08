@@ -308,7 +308,10 @@ test("completes authenticated MCP initialization, discovery, and a read-only cal
   assert.equal(acknowledged.status, 202);
   const list = await rpc({ id: 2, method: "tools/list" });
   assert.equal(list.status, 200);
-  assert.ok((await list.json()).result.tools.some(({ name }) => name === "open_connect_status"));
+  const statusTool = (await list.json()).result.tools.find(
+    ({ name }) => name === "open_connect_status",
+  );
+  assert.equal(statusTool?.annotations?.readOnlyHint, true);
   const call = await rpc({
     id: 3,
     method: "tools/call",
