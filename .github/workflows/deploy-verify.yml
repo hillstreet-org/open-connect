@@ -89,6 +89,10 @@ jobs:
         if: steps.gate.outputs.status == '0'
         run: python3 scripts/verify_clerk_sign_in.py
 
+      - name: Verify production Clerk MCP gateway
+        if: steps.gate.outputs.status == '0'
+        run: python3 scripts/verify_clerk_mcp_gateway.py
+
       - name: Write the job summary
         if: always()
         run: |

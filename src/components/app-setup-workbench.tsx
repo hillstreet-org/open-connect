@@ -1,3 +1,4 @@
+import { CLERK_MCP_ENDPOINT } from "@/lib/mcp-oauth-contract";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -225,8 +226,9 @@ function AppSetupForm({ userId }: { userId: string | undefined }) {
               in another client by downloading this file.
             </p>
             <p className="text-sm">
-              ChatGPT: add <code className="break-all">https://open-connect.site/mcp</code> as a
-              custom connector and choose OAuth.
+              For the Clerk-backed gateway in ChatGPT, add{" "}
+              <code className="break-all">{CLERK_MCP_ENDPOINT}</code> as a custom connector and
+              choose OAuth.
             </p>
             <div className="space-y-1 rounded-lg border p-3 text-sm">
               <p className="font-medium">Login flows for apps you build</p>
