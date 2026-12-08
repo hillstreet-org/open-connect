@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createSign, generateKeyPairSync } from "node:crypto";
 import worker from "./worker.mjs";
+import backend from "../open-connect-mcp/worker.mjs";
 
 const ISSUER = "https://clerk.open-connect.site";
 const RESOURCE = "https://mcp.open-connect.site/mcp";
@@ -260,4 +261,59 @@ test("rejects a Clerk access token expired by one second", async () => {
     env(),
   );
   assert.equal(response.status, 401);
+});
+
+test("completes authenticated MCP initialization, discovery, and a read-only call across both workers", async () => {
+  const gatewayEnv = env();
+  const backendEnv = {
+    ENVIRONMENT: "test",
+    CLERK_ISSUER: ISSUER,
+    MCP_RESOURCE_URL: RESOURCE,
+    fetch: gatewayEnv.JWKS_FETCH,
+  };
+  gatewayEnv.MCP_BACKEND.fetch = (request) => backend.fetch(request, backendEnv);
+  const authorization = `Bearer ${token()}`;
+  const protocolVersion = "2025-11-25";
+
+  function rpc(body) {
+    return worker.fetch(
+      new Request(RESOURCE, {
+        method: "POST",
+        headers: {
+          authorization,
+          accept: "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": protocolVersion,
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", ...body }),
+      }),
+      gatewayEnv,
+    );
+  }
+
+  for (const version of [protocolVersion, "2024-11-05"]) {
+    const initialized = await rpc({
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: version,
+        capabilities: {},
+        clientInfo: { name: "test", version: "1" },
+      },
+    });
+    assert.equal(initialized.status, 200);
+    assert.equal((await initialized.json()).result.protocolVersion, version);
+  }
+  const acknowledged = await rpc({ method: "notifications/initialized" });
+  assert.equal(acknowledged.status, 202);
+  const list = await rpc({ id: 2, method: "tools/list" });
+  assert.equal(list.status, 200);
+  assert.ok((await list.json()).result.tools.some(({ name }) => name === "open_connect_status"));
+  const call = await rpc({
+    id: 3,
+    method: "tools/call",
+    params: { name: "open_connect_status", arguments: {} },
+  });
+  assert.equal(call.status, 200);
+  assert.equal(JSON.parse((await call.json()).result.content[0].text).status, "operational");
 });
