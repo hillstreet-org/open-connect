@@ -135,6 +135,54 @@
         "authentication": "ON_INSTALL"
       },
       "category": "AI & Machine Learning"
+    },
+    {
+      "name": "cookbook",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/cookbook"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "runbook",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/runbook"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "playbook",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/playbook"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "agentic-automations",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/agentic-automations"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
     }
   ]
 }

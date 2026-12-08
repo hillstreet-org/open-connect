@@ -1,0 +1,18 @@
+{
+  "name": "playbook",
+  "version": "1.0.0",
+  "description": "Decision guides for agent rollout, document intake, and scheduling.",
+  "author": {
+    "name": "HillStreet Information Technology Services"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Playbook",
+    "shortDescription": "Decision guides for agent rollout and scheduling.",
+    "longDescription": "Decision guides for choosing agent roles, automation scope, and rollout criteria.",
+    "developerName": "HillStreet Information Technology Services",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Help me choose an agent workflow and define a pilot with clear promotion and pause criteria."
+  }
+}

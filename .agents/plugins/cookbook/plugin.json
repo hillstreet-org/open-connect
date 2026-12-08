@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cookbook",
+  "version": "1.0.0",
+  "description": "Cross-provider recipes for tool-using agents, multi-agent workflows, and evaluation.",
+  "author": {
+    "name": "HillStreet Information Technology Services"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Cookbook",
+        "shortDescription": "Recipes for building and evaluating agents.",
+        "longDescription": "Reusable examples for building agents, tool calls, and handoffs.",
+        "developerName": "HillStreet Information Technology Services",
+        "category": "Productivity",
+        "capabilities": [],
+        "defaultPrompt": "Find a suitable agent recipe, adapt it to my task and tools, and test it with a fixed fixture."
+      }
+    }
+  }
+}

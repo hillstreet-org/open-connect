@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "runbook",
+  "version": "1.0.0",
+  "description": "Operational procedures for failed automations, support cases, and recovery verification.",
+  "author": {
+    "name": "HillStreet Information Technology Services"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Runbook",
+        "shortDescription": "Triage, recovery, and support procedures.",
+        "longDescription": "Step-by-step procedures for triage, recovery, and verification.",
+        "developerName": "HillStreet Information Technology Services",
+        "category": "Productivity",
+        "capabilities": [],
+        "defaultPrompt": "Use my run ID or case record to triage the issue, check recovery, and report the evidence."
+      }
+    }
+  }
+}
