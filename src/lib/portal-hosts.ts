@@ -14,16 +14,17 @@ function safeDestination(hostname: string, redirectUrl?: string | null): string 
   if (!redirectUrl) return null;
   const baseHost = hostname === ADMIN_HOST ? ADMIN_HOST : "open-connect.site";
   let path: string;
+  let parsed: URL;
   if (redirectUrl.startsWith("/") && !redirectUrl.startsWith("//")) {
     try {
-      const parsed = new URL(redirectUrl, "https://placeholder.invalid");
+      parsed = new URL(redirectUrl, "https://placeholder.invalid");
       path = parsed.pathname + parsed.search + parsed.hash;
     } catch {
       return null;
     }
   } else {
     try {
-      const parsed = new URL(redirectUrl);
+      parsed = new URL(redirectUrl);
       if (
         parsed.hostname !== "open-connect.site" &&
         parsed.hostname !== "www.open-connect.site" &&
@@ -44,7 +45,15 @@ function safeDestination(hostname: string, redirectUrl?: string | null): string 
   ) {
     return null;
   }
-  return new URL(path, `https://${baseHost}`).toString();
+  // Assign components instead of reparsing the path as a URL reference:
+  // a normalized path like "//evil.example/phish" must stay a path on this
+  // host, never become a protocol-relative external authority.
+  const target = new URL(`https://${baseHost}`);
+  target.pathname = path.split(/[?#]/)[0] ?? "/";
+  target.search = parsed.search;
+  target.hash = parsed.hash;
+  if (target.origin !== `https://${baseHost}`) return null;
+  return target.toString();
 }
 
 export function clerkPortalUrl(
