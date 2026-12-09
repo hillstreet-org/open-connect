@@ -2,18 +2,67 @@ export function isPublicOpenConnectHost(hostname: string): boolean {
   return hostname === "open-connect.site" || hostname === "www.open-connect.site";
 }
 
-export function clerkPortalUrl(hostname: string, signup = false): string | null {
-  const admin = hostname === "admin.open-connect.site";
+const ADMIN_HOST = "admin.open-connect.site";
+
+/**
+ * Resolve a post-login destination to this site's own host. Accepts a
+ * same-site relative path or an absolute URL on a known Open Connect host;
+ * anything external, protocol-relative, or pointing back at an auth page
+ * (loop risk) is rejected so callers fall back to the host default.
+ */
+function safeDestination(hostname: string, redirectUrl?: string | null): string | null {
+  if (!redirectUrl) return null;
+  const baseHost = hostname === ADMIN_HOST ? ADMIN_HOST : "open-connect.site";
+  let path: string;
+  if (redirectUrl.startsWith("/") && !redirectUrl.startsWith("//")) {
+    try {
+      const parsed = new URL(redirectUrl, "https://placeholder.invalid");
+      path = parsed.pathname + parsed.search + parsed.hash;
+    } catch {
+      return null;
+    }
+  } else {
+    try {
+      const parsed = new URL(redirectUrl);
+      if (
+        parsed.hostname !== "open-connect.site" &&
+        parsed.hostname !== "www.open-connect.site" &&
+        parsed.hostname !== ADMIN_HOST
+      ) {
+        return null;
+      }
+      path = parsed.pathname + parsed.search + parsed.hash;
+    } catch {
+      return null;
+    }
+  }
+  if (
+    path.startsWith("/sign-in") ||
+    path.startsWith("/sign-up") ||
+    path === "/auth" ||
+    path.startsWith("/auth?")
+  ) {
+    return null;
+  }
+  return new URL(path, `https://${baseHost}`).toString();
+}
+
+export function clerkPortalUrl(
+  hostname: string,
+  signup = false,
+  redirectUrl?: string | null,
+): string | null {
+  const admin = hostname === ADMIN_HOST;
   if (!admin && !isPublicOpenConnectHost(hostname)) return null;
 
   const destination = new URL(
     signup && !admin ? "/sign-up" : "/sign-in",
     "https://accounts.open-connect.site",
   );
-  destination.searchParams.set(
-    "redirect_url",
-    admin ? "https://admin.open-connect.site/admin" : "https://open-connect.site/dashboard",
-  );
+  const fallback = admin
+    ? "https://admin.open-connect.site/admin"
+    : "https://open-connect.site/dashboard";
+  destination.searchParams.set("redirect_url", safeDestination(hostname, redirectUrl) ?? fallback);
   return destination.toString();
 }
 

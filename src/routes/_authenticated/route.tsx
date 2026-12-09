@@ -4,9 +4,13 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const user = await readWorkspaceSession();
-    if (!user) throw redirect({ to: "/sign-in/$" });
+    if (!user)
+      throw redirect({
+        to: "/sign-in/$",
+        search: { redirect_url: location.href },
+      });
     return { user };
   },
   component: () => (

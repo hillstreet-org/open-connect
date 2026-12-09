@@ -795,6 +795,38 @@ test("production Clerk sign-up returns clients to the dashboard and admins to si
   assert.equal(clerkPortalUrl("dev.open-connect.site", true), null);
 });
 
+test("sign-in preserves a validated same-site destination and rejects external or loop destinations", () => {
+  const redirectOf = (url: string | null) => {
+    assert.ok(url);
+    return new URL(url).searchParams.get("redirect_url");
+  };
+  assert.equal(
+    redirectOf(clerkPortalUrl("open-connect.site", false, "/resources?tab=mcp")),
+    "https://open-connect.site/resources?tab=mcp",
+  );
+  assert.equal(
+    redirectOf(clerkPortalUrl("open-connect.site", false, "https://www.open-connect.site/resources")),
+    "https://open-connect.site/resources",
+  );
+  assert.equal(
+    redirectOf(clerkPortalUrl("admin.open-connect.site", false, "/admin/settings")),
+    "https://admin.open-connect.site/admin/settings",
+  );
+  for (const evil of [
+    "https://evil.example/phish",
+    "//evil.example/phish",
+    "/sign-in",
+    "/sign-up?mode=signup",
+    "/auth",
+  ]) {
+    assert.equal(
+      redirectOf(clerkPortalUrl("open-connect.site", false, evil)),
+      "https://open-connect.site/dashboard",
+      evil,
+    );
+  }
+});
+
 test("owner console accepts only the dedicated admin and development hosts", () => {
   for (const hostname of ["admin.open-connect.site", "dev.open-connect.site", "localhost"]) {
     assert.equal(isOwnerConsoleHost(hostname), true);
