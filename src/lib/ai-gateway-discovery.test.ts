@@ -30,7 +30,9 @@ test("llms.txt quick start references every discovery surface", () => {
   const text = llmsTxt(ISSUER);
   assert.ok(text.includes("# Open-Connect AI Gateway"));
   assert.ok(text.includes("https://open-connect.site/v1/chat/completions"));
-  assert.ok(text.includes("https://mcp.open-connect.site/mcp"));
+  const mcpToolsLine = text.split("\n").find((line) => line.startsWith("- MCP tools:"));
+  assert.ok(mcpToolsLine);
+  assert.equal(mcpToolsLine.split(" ")[3], "https://mcp.open-connect.site/mcp");
   assert.ok(text.includes("open-connect/auto"));
   for (const alias of AI_GATEWAY_ALIASES) assert.ok(text.includes(alias));
   assert.ok(text.includes("openrouter:web_search"));
