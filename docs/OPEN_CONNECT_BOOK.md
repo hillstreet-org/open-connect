@@ -6,7 +6,7 @@ Open Connect brings workspaces, integrations, and AI tools together. The public 
 
 ## Connect and integrate
 
-Use the existing MCP entry point at `https://open-connect.site/mcp` where configured. The dedicated `https://mcp.open-connect.site/mcp` URL is planned. Its rollout requires public OAuth discovery, exact resource audience validation, and compatibility checks for existing clients.
+Use the existing MCP entry point at `https://mcp.open-connect.site/mcp` where configured. The dedicated `https://mcp.open-connect.site/mcp` URL is live behind the Clerk OAuth gateway, with public OAuth discovery and exact resource audience validation; existing clients using the issuer-hosted resource audience remain compatible.
 
 ## Planned public services
 

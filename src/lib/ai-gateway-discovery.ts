@@ -1,6 +1,7 @@
 import { AI_GATEWAY_PROVIDERS } from "./ai-gateway-providers.ts";
 import { AI_GATEWAY_ALIASES, aliasTarget } from "./model-aliases.ts";
 import { GATEWAY_TOOLS, GATEWAY_TOOLS_USAGE } from "./gateway-tools.ts";
+import { CLERK_MCP_ENDPOINT } from "./mcp-oauth-contract.ts";
 
 export { AI_GATEWAY_ALIASES };
 
@@ -22,12 +23,12 @@ export function aiGatewayMetadata(issuer: string) {
       api_key_prefix: "sk-oc-",
       api_key_url: `${base}/models`,
       oauth_authorization_server: `${base}/.well-known/oauth-authorization-server`,
-      mcp_protected_resource: `${base}/.well-known/oauth-protected-resource`,
+      mcp_protected_resource: "https://mcp.open-connect.site/.well-known/oauth-protected-resource/mcp",
     },
     endpoints: {
       models: `${base}/v1/models`,
       chat_completions: `${base}/v1/chat/completions`,
-      mcp: `${base}/mcp`,
+      mcp: CLERK_MCP_ENDPOINT,
       health: `${base}/api/v1/health`,
       resources: `${base}/api/v1/resources`,
     },

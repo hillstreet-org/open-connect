@@ -1,6 +1,6 @@
 # Open Connect on other agent clients
 
-Use the existing hosted HTTP MCP endpoint: `https://open-connect.site/mcp`.
+Use the existing hosted HTTP MCP endpoint: `https://mcp.open-connect.site/mcp`.
 
 1. In the client's supported remote MCP settings, add that endpoint only if there is no existing Open Connect connection.
 2. Complete the provider's OAuth account selection and consent. Never copy another host's tokens into this configuration.

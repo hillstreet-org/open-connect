@@ -459,7 +459,7 @@ function SpecialistProfile({
             onClick={() => {
               void navigator.clipboard
                 .writeText(
-                  `Open-Connect specialist: ${c.name}\nRole: ${c.role}\nConfiguration version: ${active?.number ?? latest?.number} (${active ? "active" : "draft"})\n${c.instructions}\nUse https://open-connect.site/mcp through your existing OAuth connection. Provider grants and approvals remain enforced. This handoff is not a persistent background worker.`,
+                  `Open-Connect specialist: ${c.name}\nRole: ${c.role}\nConfiguration version: ${active?.number ?? latest?.number} (${active ? "active" : "draft"})\n${c.instructions}\nUse https://mcp.open-connect.site/mcp through your existing OAuth connection. Provider grants and approvals remain enforced. This handoff is not a persistent background worker.`,
                 )
                 .then(() => toast.success("Private specialist handoff copied"), report);
             }}

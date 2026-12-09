@@ -43,7 +43,7 @@ ${resource.description ?? "Open-Connect marketplace package."}
 ## Platform
 
 - Domain: https://open-connect.site
-- MCP: https://open-connect.site/mcp
+- MCP: https://mcp.open-connect.site/mcp
 - Models: https://open-connect.site/v1
 - Stack: GitHub + Cloudflare + Supabase only (no Vercel)
 

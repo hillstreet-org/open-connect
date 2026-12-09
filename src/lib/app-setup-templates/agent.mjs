@@ -22,7 +22,7 @@ function payload(result) {
 }
 try {
   await client.connect(
-    new StreamableHTTPClientTransport(new URL("https://open-connect.site/mcp"), {
+    new StreamableHTTPClientTransport(new URL("https://mcp.open-connect.site/mcp"), {
       requestInit: { headers: { Authorization: `Bearer ${key}` } },
     }),
   );

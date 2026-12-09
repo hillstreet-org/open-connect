@@ -20,7 +20,7 @@ Capabilities are keyed by kind, canonical URL, and canonical name. Official sour
 
 ## ChatGPT app registration
 
-Open-Connect exposes its production MCP endpoint at `https://open-connect.site/mcp`. ChatGPT registration is an account-level authorization step: enable Developer Mode, create an app for that HTTPS MCP endpoint, complete OAuth, then refresh the app after tool metadata changes. Repository configuration cannot silently install an app into a ChatGPT account.
+Open-Connect exposes its production MCP endpoint at `https://mcp.open-connect.site/mcp`. ChatGPT registration is an account-level authorization step: enable Developer Mode, create an app for that HTTPS MCP endpoint, complete OAuth, then refresh the app after tool metadata changes. Repository configuration cannot silently install an app into a ChatGPT account.
 
 ## Credential rules
 

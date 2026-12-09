@@ -1,4 +1,6 @@
-export const MCP_ENDPOINT = "https://open-connect.site/mcp";
+import { CLERK_MCP_ENDPOINT } from "./mcp-oauth-contract.ts";
+
+export const MCP_ENDPOINT = CLERK_MCP_ENDPOINT;
 export const GATEWAY_ENDPOINT = "https://open-connect.site/v1";
 export const SDK_GUIDES = [
   ["TypeScript", "https://github.com/modelcontextprotocol/typescript-sdk"],

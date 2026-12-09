@@ -2,7 +2,7 @@
 
 Open-Connect exposes two complementary ChatGPT integrations:
 
-- Preferred plugin/MCP endpoint: `https://open-connect.site/mcp`
+- Preferred plugin/MCP endpoint: `https://mcp.open-connect.site/mcp`
 - GPT Action schema: `https://open-connect.site/openapi.json`
 
 ## Action setup

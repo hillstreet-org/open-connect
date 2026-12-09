@@ -32,7 +32,7 @@ Check each group separately; do not claim universal control from one successful 
 
 ## Client setup
 
-The remote MCP endpoint is `https://open-connect.site/mcp`. Use the host's supported HTTP MCP connector and complete its OAuth flow. Keep the existing App identity and account; do not embed access tokens into plugin files. ChatGPT, Codex, Hermes and other clients have different connection and skill-loading mechanisms. Verify each host's current support rather than claiming that installing in one installs in all.
+The remote MCP endpoint is `https://mcp.open-connect.site/mcp`. Use the host's supported HTTP MCP connector and complete its OAuth flow. Keep the existing App identity and account; do not embed access tokens into plugin files. ChatGPT, Codex, Hermes and other clients have different connection and skill-loading mechanisms. Verify each host's current support rather than claiming that installing in one installs in all.
 
 On phones, prefer the hosted HTTP connection and provider OAuth in the same browser profile. A local CLI, stdio server or desktop executor needs its own supported runtime. Desktop setup does not prove Android or iOS execution. If a host has a stale tool schema, refresh the existing connection through supported host settings and rediscover tools; do not create duplicates to bypass a missing refresh control.
 
