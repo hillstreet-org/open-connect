@@ -130,7 +130,7 @@ function CloudBrowserPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             Agent, browser, search, fetch, research, monitors and datasets powered by TinyFish, with
             your own account. The same tools are available to Claude and ChatGPT through
-            open-connect.site/mcp.
+            mcp.open-connect.site/mcp.
           </p>
         </div>
         {wallet.data?.connected ? (

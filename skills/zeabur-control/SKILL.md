@@ -16,7 +16,7 @@ Use the configured `zeabur` MCP connection for project, service, deployment, dom
 
 Canonical Open-Connect gateway:
 
-- MCP: `https://open-connect.site/mcp`
+- MCP: `https://mcp.open-connect.site/mcp`
 - API: `https://open-connect.site/api/v1`
 - OAuth issuer: `https://open-connect.site`
 

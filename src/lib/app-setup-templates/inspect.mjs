@@ -7,7 +7,7 @@ if (!process.env.OPEN_CONNECT_MCP_KEY?.startsWith("oc_live_"))
 const client = new Client({ name: "open-connect-setup", version: "1.0.0" });
 try {
   await client.connect(
-    new StreamableHTTPClientTransport(new URL("https://open-connect.site/mcp"), {
+    new StreamableHTTPClientTransport(new URL("https://mcp.open-connect.site/mcp"), {
       requestInit: { headers: { Authorization: `Bearer ${process.env.OPEN_CONNECT_MCP_KEY}` } },
     }),
   );

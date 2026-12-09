@@ -73,7 +73,7 @@ Direct `openai/gpt-4o-mini` also works.
 ```bash
 curl -s https://open-connect.site/api/v1/health
 curl -s https://open-connect.site/.well-known/oauth-authorization-server
-curl -s -H "Authorization: Bearer oc_live_…" https://open-connect.site/mcp
+curl -s -H "Authorization: Bearer oc_live_…" https://mcp.open-connect.site/mcp
 curl -s -H "Authorization: Bearer oc_live_…" https://open-connect.site/v1/models
 curl -s -X POST https://open-connect.site/v1/chat/completions \
   -H "Authorization: Bearer oc_live_…" -H "Content-Type: application/json" \

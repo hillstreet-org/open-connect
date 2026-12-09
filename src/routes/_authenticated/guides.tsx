@@ -38,7 +38,7 @@ const userGuideSections = [
     body: "Point Claude, Cursor, Hermes, or any MCP client at the Open-Connect gateway with a scoped key.",
     steps: [
       "Open Developer > Personal tokens and create a scoped token that includes mcp:connect.",
-      "Set MCP URL to https://open-connect.site/mcp",
+      "Set MCP URL to https://mcp.open-connect.site/mcp",
       "Add header Authorization: Bearer oc_live_…",
       "Call tools/list to see marketplace and platform tools.",
     ],
@@ -428,7 +428,7 @@ function GuidesPage() {
             </Link>
           </Button>
           <Button asChild size="sm" variant="outline">
-            <a href="https://open-connect.site/mcp" target="_blank" rel="noreferrer">
+            <a href="https://mcp.open-connect.site/mcp" target="_blank" rel="noreferrer">
               MCP endpoint <ExternalLink className="ml-1 size-3" />
             </a>
           </Button>

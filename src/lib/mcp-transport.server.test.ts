@@ -21,7 +21,7 @@ test("returns a Streamable HTTP JSON response for an MCP request", async () => {
     },
   };
   const response = await streamableMcpResponse(
-    new Request("https://open-connect.site/mcp", {
+    new Request("https://mcp.open-connect.site/mcp", {
       method: "POST",
       headers,
       body: JSON.stringify(body),
@@ -51,7 +51,7 @@ test("returns a Streamable HTTP JSON response for an MCP request", async () => {
 test("acknowledges MCP notifications without an invalid JSON-RPC response", async () => {
   const body = { jsonrpc: "2.0" as const, method: "notifications/initialized" };
   const response = await streamableMcpResponse(
-    new Request("https://open-connect.site/mcp", {
+    new Request("https://mcp.open-connect.site/mcp", {
       method: "POST",
       headers,
       body: JSON.stringify(body),
@@ -108,7 +108,7 @@ test("connects with the official MCP client and lists tools", async () => {
   };
 
   const client = new Client({ name: "open-connect-test", version: "1.0.0" });
-  const transport = new StreamableHTTPClientTransport(new URL("https://open-connect.site/mcp"), {
+  const transport = new StreamableHTTPClientTransport(new URL("https://mcp.open-connect.site/mcp"), {
     fetch: fetchImpl,
   });
   await client.connect(transport as Parameters<Client["connect"]>[0]);
