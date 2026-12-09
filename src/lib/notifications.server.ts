@@ -47,7 +47,11 @@ type ChannelRow = {
  */
 export function notificationDatabase() {
   const db = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB") as
-    { prepare(query: string): Statement } | undefined;
+    | {
+        prepare(query: string): Statement;
+        batch(statements: Statement[]): Promise<unknown>;
+      }
+    | undefined;
   if (!db) throw new Error("Notification database is unavailable");
   return db;
 }
@@ -190,33 +194,35 @@ export async function dispatchWebhookNotifications(webhookId: string, deliveryId
       .maybeSingle();
     const notificationId = crypto.randomUUID();
     const now = new Date().toISOString();
-    await db
-      .prepare(
-        `INSERT INTO notifications (id, user_id, source_delivery_id, event_type, title, body, created_at)
-         VALUES (?, ?, ?, 'webhook.received', 'Webhook received', ?, ?)`,
-      )
-      .bind(
-        notificationId,
-        userId,
-        delivery.id as string,
-        `${String(hook?.name ?? "").slice(0, 120)} · Delivery ${deliveryId.slice(0, 200)}`,
-        now,
-      )
-      .run();
     const { results: channels } = await db
       .prepare(`SELECT id FROM notification_channels WHERE user_id = ? AND enabled = 1`)
       .bind(userId)
       .all<{ id: string }>();
-    for (const channel of channels) {
-      await db
+    // Atomic fan-out: notification + one delivery per enabled destination
+    // land together or not at all, so a webhook replay can safely retry.
+    await db.batch([
+      db
         .prepare(
-          `INSERT INTO notification_deliveries (id, user_id, notification_id, channel_id, created_at)
-           VALUES (?, ?, ?, ?, ?)
-           ON CONFLICT (notification_id, channel_id) DO NOTHING`,
+          `INSERT INTO notifications (id, user_id, source_delivery_id, event_type, title, body, created_at)
+           VALUES (?, ?, ?, 'webhook.received', 'Webhook received', ?, ?)`,
         )
-        .bind(crypto.randomUUID(), userId, notificationId, channel.id, now)
-        .run();
-    }
+        .bind(
+          notificationId,
+          userId,
+          delivery.id as string,
+          `${String(hook?.name ?? "").slice(0, 120)} · Delivery ${deliveryId.slice(0, 200)}`,
+          now,
+        ),
+      ...channels.map((channel) =>
+        db
+          .prepare(
+            `INSERT INTO notification_deliveries (id, user_id, notification_id, channel_id, created_at)
+             VALUES (?, ?, ?, ?, ?)
+             ON CONFLICT (notification_id, channel_id) DO NOTHING`,
+          )
+          .bind(crypto.randomUUID(), userId, notificationId, channel.id, now),
+      ),
+    ]);
   }
 
   const notification = await db
