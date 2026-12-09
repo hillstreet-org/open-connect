@@ -815,7 +815,10 @@ test("sign-in preserves a validated same-site destination and rejects external o
     "https://admin.open-connect.site/admin/settings",
   );
   // Path-normalization tricks must stay on our host, never become external.
-  for (const trick of ["/a/..//evil.example/phish", "https://open-connect.site//evil.example/phish"]) {
+  for (const trick of [
+    "/a/..//evil.example/phish",
+    "https://open-connect.site//evil.example/phish",
+  ]) {
     const resolved = redirectOf(clerkPortalUrl("open-connect.site", false, trick));
     assert.ok(resolved);
     assert.equal(new URL(resolved).hostname, "open-connect.site", trick);
