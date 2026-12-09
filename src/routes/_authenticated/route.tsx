@@ -1,16 +1,20 @@
-import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  redirect,
+  useLocation,
+  useNavigate,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth as useClerkAuth } from "@clerk/tanstack-react-start";
 import { readWorkspaceSession } from "@/lib/clerk-session.functions";
 import { WorkspaceShell } from "@/components/workspace-shell";
 
 function hasCookie(namePrefix: string): boolean {
-  return document.cookie
-    .split(";")
-    .some((part) => {
-      const name = part.trim().split("=")[0];
-      return name === namePrefix || name.startsWith(`${namePrefix}_`);
-    });
+  return document.cookie.split(";").some((part) => {
+    const name = part.trim().split("=")[0];
+    return name === namePrefix || name.startsWith(`${namePrefix}_`);
+  });
 }
 
 /**
