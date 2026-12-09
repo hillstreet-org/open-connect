@@ -35,26 +35,32 @@ export type AlertDelivery = {
 };
 const idInput = z.object({ id: z.uuid() });
 
+type ChannelRow = {
+  id: string;
+  kind: "telegram" | "webhook";
+  name: string;
+  destination: string;
+  topic_id: number | null;
+  enabled: number;
+};
+
 export const listNotifications = createServerFn({ method: "GET" })
   .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { notificationDatabase } = await import("./notifications.server");
-    const db = await notificationDatabase();
-    const [items, unread] = await Promise.all([
-      db
-        .from("notifications")
-        .select("id,title,body,event_type,read_at,created_at")
-        .eq("user_id", context.userId)
-        .order("created_at", { ascending: false })
-        .limit(50),
-      db
-        .from("notifications")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", context.userId)
-        .is("read_at", null),
-    ]);
-    if (items.error || unread.error) throw new Error("Could not load notifications.");
-    return { items: (items.data ?? []) as InboxItem[], unread: unread.count ?? 0 };
+    const db = notificationDatabase();
+    const { results: items } = await db
+      .prepare(
+        `SELECT id, title, body, event_type, read_at, created_at FROM notifications
+         WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`,
+      )
+      .bind(context.userId)
+      .all<InboxItem>();
+    const unread = await db
+      .prepare(`SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND read_at IS NULL`)
+      .bind(context.userId)
+      .first<{ c: number }>();
+    return { items, unread: unread?.c ?? 0 };
   });
 
 export const markNotificationsRead = createServerFn({ method: "POST" })
@@ -62,42 +68,64 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
   .validator(notificationReadInput)
   .handler(async ({ data, context }) => {
     const { notificationDatabase } = await import("./notifications.server");
-    const db = await notificationDatabase();
-    let query = db
-      .from("notifications")
-      .update({ read_at: new Date().toISOString() })
-      .eq("user_id", context.userId)
-      .is("read_at", null);
-    query = data.id ? query.eq("id", data.id) : query.lte("created_at", data.through);
-    const { error } = await query;
-    if (error) throw new Error("Could not mark notifications read.");
+    const db = notificationDatabase();
+    const now = new Date().toISOString();
+    if (data.id) {
+      await db
+        .prepare(
+          `UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND id = ?`,
+        )
+        .bind(now, context.userId, data.id)
+        .run();
+    } else {
+      await db
+        .prepare(
+          `UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND created_at <= ?`,
+        )
+        .bind(now, context.userId, data.through)
+        .run();
+    }
   });
 
 export const listNotificationChannels = createServerFn({ method: "GET" })
   .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { notificationDatabase } = await import("./notifications.server");
-    const db = await notificationDatabase();
-    const [channels, deliveries] = await Promise.all([
-      db
-        .from("notification_channels")
-        .select("id,kind,name,destination,topic_id,enabled")
-        .eq("user_id", context.userId)
-        .order("created_at", { ascending: false }),
-      db
-        .from("notification_deliveries")
-        .select(
-          "id,status,attempts,attempted_at,created_at,status_code,error_message,notification_channels(name,kind)",
-        )
-        .eq("user_id", context.userId)
-        .order("created_at", { ascending: false })
-        .limit(50),
-    ]);
-    if (channels.error || deliveries.error)
-      throw new Error("Could not load notification destinations.");
+    const db = notificationDatabase();
+    const { results: channelRows } = await db
+      .prepare(
+        `SELECT id, kind, name, destination, topic_id, enabled FROM notification_channels
+         WHERE user_id = ? ORDER BY created_at DESC`,
+      )
+      .bind(context.userId)
+      .all<ChannelRow>();
+    const { results: deliveryRows } = await db
+      .prepare(
+        `SELECT d.id, d.status, d.attempts, d.attempted_at, d.created_at, d.status_code,
+                d.error_message, c.name AS channel_name, c.kind AS channel_kind
+         FROM notification_deliveries d
+         JOIN notification_channels c ON c.id = d.channel_id AND c.user_id = d.user_id
+         WHERE d.user_id = ? ORDER BY d.created_at DESC LIMIT 50`,
+      )
+      .bind(context.userId)
+      .all<
+        Omit<AlertDelivery, "notification_channels"> & {
+          channel_name: string;
+          channel_kind: string;
+        }
+      >();
     return {
-      channels: (channels.data ?? []) as AlertChannel[],
-      deliveries: (deliveries.data ?? []) as AlertDelivery[],
+      channels: channelRows.map((row) => ({
+        ...row,
+        enabled: Boolean(row.enabled),
+      })) as AlertChannel[],
+      deliveries: deliveryRows.map(
+        ({ channel_name, channel_kind, ...row }) =>
+          ({
+            ...row,
+            notification_channels: { name: channel_name, kind: channel_kind },
+          }) as AlertDelivery,
+      ),
     };
   });
 
@@ -116,7 +144,7 @@ export const createNotificationChannel = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { notificationDatabase } = await import("./notifications.server");
-    const db = await notificationDatabase();
+    const db = notificationDatabase();
     let credentialReference: string | null = null;
     let secret: string | null = null;
     let secretId: string | null = null;
@@ -126,7 +154,8 @@ export const createNotificationChannel = createServerFn({ method: "POST" })
       const parsed = notificationTelegramDestination(data.destination, data.topic);
       destination = parsed.destination;
       topicId = parsed.topic_id;
-      const { data: bot, error } = await db
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: bot, error } = await supabaseAdmin
         .from("inbound_integrations")
         .select("id")
         .eq("id", data.integration_id ?? "00000000-0000-0000-0000-000000000000")
@@ -149,16 +178,26 @@ export const createNotificationChannel = createServerFn({ method: "POST" })
       if (error || !secretId) throw new Error("Could not save the signing secret securely.");
       credentialReference = "credential://notification/" + secretId;
     }
-    const { error } = await db.from("notification_channels").insert({
-      user_id: context.userId,
-      kind: data.kind,
-      name: data.name,
-      destination,
-      topic_id: topicId,
-      integration_id: data.kind === "telegram" ? data.integration_id : null,
-      credential_reference: credentialReference,
-    });
-    if (error) {
+    try {
+      await db
+        .prepare(
+          `INSERT INTO notification_channels
+             (id, user_id, kind, name, destination, topic_id, integration_id, credential_reference, enabled, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+        )
+        .bind(
+          crypto.randomUUID(),
+          context.userId,
+          data.kind,
+          data.name,
+          destination,
+          topicId,
+          data.kind === "telegram" ? (data.integration_id ?? null) : null,
+          credentialReference,
+          new Date().toISOString(),
+        )
+        .run();
+    } catch {
       if (secretId) await context.supabase.rpc("delete_credential_secret", { p_id: secretId });
       throw new Error("Could not save destination. Maximum 10 destinations per account.");
     }
@@ -170,13 +209,13 @@ export const setNotificationChannelEnabled = createServerFn({ method: "POST" })
   .validator((input: unknown) => idInput.extend({ enabled: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { notificationDatabase } = await import("./notifications.server");
-    const db = await notificationDatabase();
-    const { error } = await db
-      .from("notification_channels")
-      .update({ enabled: data.enabled })
-      .eq("id", data.id)
-      .eq("user_id", context.userId);
-    if (error) throw new Error("Could not update destination.");
+    const db = notificationDatabase();
+    await db
+      .prepare(
+        `UPDATE notification_channels SET enabled = ? WHERE id = ? AND user_id = ?`,
+      )
+      .bind(data.enabled ? 1 : 0, data.id, context.userId)
+      .run();
   });
 
 export const deleteNotificationChannel = createServerFn({ method: "POST" })
@@ -184,15 +223,14 @@ export const deleteNotificationChannel = createServerFn({ method: "POST" })
   .validator((input: unknown) => idInput.parse(input))
   .handler(async ({ data, context }) => {
     const { notificationDatabase } = await import("./notifications.server");
-    const db = await notificationDatabase();
-    const { data: removed, error } = await db
-      .from("notification_channels")
-      .delete()
-      .eq("id", data.id)
-      .eq("user_id", context.userId)
-      .select("credential_reference")
-      .maybeSingle();
-    if (error) throw new Error("Could not remove destination.");
+    const db = notificationDatabase();
+    const removed = await db
+      .prepare(
+        `DELETE FROM notification_channels WHERE id = ? AND user_id = ?
+         RETURNING credential_reference`,
+      )
+      .bind(data.id, context.userId)
+      .first<{ credential_reference: string | null }>();
     const secretId = removed?.credential_reference?.match(
       /^credential:\/\/notification\/([0-9a-f-]{36})$/i,
     )?.[1];
@@ -208,36 +246,42 @@ export const testNotificationChannel = createServerFn({ method: "POST" })
   .validator((input: unknown) => idInput.parse(input))
   .handler(async ({ data, context }) => {
     const { notificationDatabase, deliverNotificationJob } = await import("./notifications.server");
-    const db = await notificationDatabase();
-    const { data: channel, error: channelError } = await db
-      .from("notification_channels")
-      .select("id")
-      .eq("id", data.id)
-      .eq("user_id", context.userId)
-      .eq("enabled", true)
-      .maybeSingle();
-    if (channelError || !channel) throw new Error("Enable a destination you own before testing.");
-    const { data: event, error } = await db
-      .from("notifications")
-      .insert({
-        user_id: context.userId,
-        event_type: "notification.test",
-        title: "Test alert",
-        body: "Your Open-Connect notification destination is being tested.",
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error("Could not create test notification.");
-    const { data: job, error: jobError } = await db
-      .from("notification_deliveries")
-      .insert({ user_id: context.userId, notification_id: event.id, channel_id: channel.id })
-      .select("id")
-      .single();
-    if (jobError) {
-      await db.from("notifications").delete().eq("id", event.id).eq("user_id", context.userId);
+    const db = notificationDatabase();
+    const channel = await db
+      .prepare(
+        `SELECT id FROM notification_channels
+         WHERE id = ? AND user_id = ? AND enabled = 1`,
+      )
+      .bind(data.id, context.userId)
+      .first<{ id: string }>();
+    if (!channel) throw new Error("Enable a destination you own before testing.");
+    const notificationId = crypto.randomUUID();
+    const jobId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    await db
+      .prepare(
+        `INSERT INTO notifications (id, user_id, event_type, title, body, created_at)
+         VALUES (?, ?, 'notification.test', 'Test alert',
+                 'Your Open-Connect notification destination is being tested.', ?)`,
+      )
+      .bind(notificationId, context.userId, now)
+      .run();
+    try {
+      await db
+        .prepare(
+          `INSERT INTO notification_deliveries (id, user_id, notification_id, channel_id, created_at)
+           VALUES (?, ?, ?, ?, ?)`,
+        )
+        .bind(jobId, context.userId, notificationId, channel.id, now)
+        .run();
+    } catch {
+      await db
+        .prepare(`DELETE FROM notifications WHERE id = ? AND user_id = ?`)
+        .bind(notificationId, context.userId)
+        .run();
       throw new Error("Could not queue test notification.");
     }
-    await deliverNotificationJob(job.id, context.userId);
+    await deliverNotificationJob(jobId, context.userId);
     return { queued: true };
   });
 
@@ -246,16 +290,18 @@ export const retryNotificationDelivery = createServerFn({ method: "POST" })
   .validator((input: unknown) => idInput.parse(input))
   .handler(async ({ data, context }) => {
     const { notificationDatabase, deliverNotificationJob } = await import("./notifications.server");
-    const db = await notificationDatabase();
+    const db = notificationDatabase();
     const cutoff = new Date(Date.now() - 120_000).toISOString();
-    const { data: job, error } = await db
-      .from("notification_deliveries")
-      .update({ status: "pending" })
-      .eq("id", data.id)
-      .eq("user_id", context.userId)
-      .or(`status.eq.failed,status.eq.pending,and(status.eq.sending,attempted_at.lt.${cutoff})`)
-      .select("id")
-      .maybeSingle();
-    if (error || !job) throw new Error("Delivery is already sent or still in progress.");
+    const job = await db
+      .prepare(
+        `UPDATE notification_deliveries SET status = 'pending'
+         WHERE id = ? AND user_id = ?
+           AND (status = 'failed' OR status = 'pending'
+                OR (status = 'sending' AND attempted_at < ?))
+         RETURNING id`,
+      )
+      .bind(data.id, context.userId, cutoff)
+      .first<{ id: string }>();
+    if (!job) throw new Error("Delivery is already sent or still in progress.");
     await deliverNotificationJob(job.id, context.userId);
   });

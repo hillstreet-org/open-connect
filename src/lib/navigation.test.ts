@@ -579,7 +579,12 @@ test("System administration keeps one entry point with organization and access t
     userMenu.includes('href="https://admin.open-connect.site/admin"'),
     "Owner console opens on the separate administration host",
   );
-  assert.ok(userMenu.includes('showAdmin={hasRole(roles.data ?? [], "owner")}'));
+  assert.ok(
+    userMenu.includes(
+      'showAdmin={hasRole(roles.data ?? [], "owner") || hasRole(roles.data ?? [], "admin")}',
+    ),
+    "Owner console link shows for platform owner and admin roles",
+  );
   assert.ok(!userMenu.includes('to="/orgs"'));
 
   assert.ok(admin.includes('value="organization"'));
