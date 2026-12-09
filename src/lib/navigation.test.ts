@@ -805,7 +805,9 @@ test("sign-in preserves a validated same-site destination and rejects external o
     "https://open-connect.site/resources?tab=mcp",
   );
   assert.equal(
-    redirectOf(clerkPortalUrl("open-connect.site", false, "https://www.open-connect.site/resources")),
+    redirectOf(
+      clerkPortalUrl("open-connect.site", false, "https://www.open-connect.site/resources"),
+    ),
     "https://open-connect.site/resources",
   );
   assert.equal(
