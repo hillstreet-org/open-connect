@@ -12,7 +12,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 
 function hasCookie(namePrefix: string): boolean {
   return document.cookie.split(";").some((part) => {
-    const name = part.trim().split("=")[0];
+    const name = part.trim().split("=")[0] ?? "";
     return name === namePrefix || name.startsWith(`${namePrefix}_`);
   });
 }
