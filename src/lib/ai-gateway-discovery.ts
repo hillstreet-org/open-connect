@@ -22,7 +22,7 @@ export function aiGatewayMetadata(issuer: string) {
       type: "bearer",
       api_key_prefix: "sk-oc-",
       api_key_url: `${base}/models`,
-      oauth_authorization_server: `${base}/.well-known/oauth-authorization-server`,
+      oauth_authorization_server: "https://clerk.open-connect.site",
       mcp_protected_resource:
         "https://mcp.open-connect.site/.well-known/oauth-protected-resource/mcp",
     },

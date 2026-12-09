@@ -24,7 +24,7 @@ test("OAuth resource is exact, defaults canonically, and rejects malformed/multi
 });
 test("MCP transport uses the dedicated subdomain while preserving the existing OAuth resource audience", () => {
   assert.equal(CLERK_MCP_ENDPOINT, "https://mcp.open-connect.site/mcp");
-  assert.equal(MCP_RESOURCE, "https://mcp.open-connect.site/mcp");
+  assert.equal(MCP_RESOURCE, "https://open-connect.site/mcp");
 });
 
 test("resource-bound tokens cannot cross to models, APIs or other hosts", () => {
