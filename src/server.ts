@@ -281,6 +281,7 @@ function hostedAuthRedirect(request: Request, url: URL): Response | null {
   const destination = clerkPortalUrl(
     url.hostname,
     path === "/sign-up" || url.searchParams.get("mode") === "signup",
+    url.searchParams.get("redirect_url"),
   );
   if (!destination) return null;
   return new Response(null, {
