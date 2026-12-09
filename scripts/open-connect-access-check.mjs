@@ -12,7 +12,7 @@ export async function checkOpenConnectAccess({
     return { status: "configuration_error", credential_available: false };
   }
   try {
-    const response = await fetchImpl("https://mcp.open-connect.site/mcp", {
+    const response = await fetchImpl("https://open-connect.site/mcp", {
       headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
       redirect: "error",
       signal: AbortSignal.timeout(15_000),

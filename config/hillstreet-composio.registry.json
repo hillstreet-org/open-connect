@@ -2,7 +2,7 @@
   "version": 1,
   "status": "proposed",
   "control_plane": "https://open-connect.site",
-  "mcp_endpoint": "https://mcp.open-connect.site/mcp",
+  "mcp_endpoint": "https://open-connect.site/mcp",
   "broker": "composio",
   "connection_identity": "composio connected account id",
   "skill_slug": "sync-hillstreet-composio-feb69e05e879",

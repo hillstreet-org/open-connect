@@ -14,7 +14,7 @@ test("verifies the required scopes and exact project without returning credentia
     projectId: "fixture-project",
     requiredScopes: ["knowledge:read"],
     fetchImpl: async (url, options) => {
-      assert.equal(url, "https://mcp.open-connect.site/mcp");
+      assert.equal(url, "https://open-connect.site/mcp");
       assert.equal(options.redirect, "error");
       assert.equal(options.headers.Authorization, `Bearer ${key}`);
       return Response.json(metadata);

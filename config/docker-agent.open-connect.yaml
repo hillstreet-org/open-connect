@@ -1,7 +1,7 @@
 mcps:
   open_connect:
     remote:
-      url: https://mcp.open-connect.site/mcp
+      url: https://open-connect.site/mcp
       transport_type: streamable
       headers:
         Authorization: "Bearer ${env.OPEN_CONNECT_MCP_TOKEN}"

@@ -18,7 +18,7 @@
     "plugins",
     "git_workflows"
   ],
-  "mcp_url": "https://mcp.open-connect.site/mcp",
+  "mcp_url": "https://open-connect.site/mcp",
   "credential_transport": "opaque_reference_only",
   "default_access": "read_only",
   "approval_required": [

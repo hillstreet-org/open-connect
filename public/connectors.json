@@ -185,7 +185,7 @@
     "active": [
       {
         "toolkit": "custom_open_connect",
-        "endpoint": "https://mcp.open-connect.site/mcp",
+        "endpoint": "https://open-connect.site/mcp",
         "auth": "Bearer API key (Composio custom MCP registration)",
         "verifiedToolCall": true
       },

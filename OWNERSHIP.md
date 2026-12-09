@@ -51,5 +51,5 @@ curl https://open-connect.site/api/v1/health
 # expect model_upstream: "openrouter" after env is set
 
 curl -H "Authorization: Bearer oc_live_YOUR_KEY" https://open-connect.site/v1/models
-curl -H "Authorization: Bearer oc_live_YOUR_KEY" https://mcp.open-connect.site/mcp
+curl -H "Authorization: Bearer oc_live_YOUR_KEY" https://open-connect.site/mcp
 ```

@@ -230,7 +230,7 @@ function Home() {
           <div>
             <dt className="font-semibold">MCP tools</dt>
             <dd className="mt-2 break-all font-mono text-xs text-muted-foreground">
-              https://mcp.open-connect.site/mcp
+              https://open-connect.site/mcp
             </dd>
             <dd className="mt-2 text-muted-foreground">
               Add this URL as an MCP server in your client. Authorize with OAuth or a scoped

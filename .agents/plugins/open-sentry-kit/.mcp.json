@@ -2,7 +2,7 @@
   "mcpServers": {
     "open-connect": {
       "type": "http",
-      "url": "https://mcp.open-connect.site/mcp",
+      "url": "https://open-connect.site/mcp",
       "headers": {
         "Authorization": "Bearer ${OPEN_CONNECT_API_KEY}"
       }

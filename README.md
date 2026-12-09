@@ -1907,7 +1907,7 @@ MCP
 
 
 
-https://mcp.open-connect.site/mcp
+https://open-connect.site/mcp
 
 
 
@@ -2595,7 +2595,7 @@ Connect Open-Connect
 
 MCP URL
 
-https://mcp.open-connect.site/mcp
+https://open-connect.site/mcp
 
 
 

@@ -53,7 +53,7 @@ account access and cancellation behavior against a working provider account.
 ```text
 Grok / xAI client
   → https://open-connect.site/v1  (models)
-  → https://mcp.open-connect.site/mcp (tools)
+  → https://open-connect.site/mcp (tools)
   → Secrets: multion_api_key, CDP_SECRET
   → Skills: multion-autonomous | cloudflare-browser | agent-browser
 ```

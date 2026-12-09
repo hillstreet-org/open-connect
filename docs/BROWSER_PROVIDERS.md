@@ -14,7 +14,7 @@ Creates are not automatically retried by either SDK or UI. This prevents retries
 
 ## ChatGPT and MCP
 
-Refresh the tool catalog at `https://mcp.open-connect.site/mcp`. `browser_provider_start`, `browser_provider_read` and `browser_provider_stop` require a personal administrator key with `tools:invoke`. Start additionally requires `spendApproved: true` after the host/user approves this specific metered run. The entire signed start response is the input to read and stop. Read is marked write-capable because it cleans up terminal browsers. Scoped organization/workspace/project keys cannot use these account-level providers.
+Refresh the tool catalog at `https://open-connect.site/mcp`. `browser_provider_start`, `browser_provider_read` and `browser_provider_stop` require a personal administrator key with `tools:invoke`. Start additionally requires `spendApproved: true` after the host/user approves this specific metered run. The entire signed start response is the input to read and stop. Read is marked write-capable because it cleans up terminal browsers. Scoped organization/workspace/project keys cannot use these account-level providers.
 
 Credentials are resolved server-side for the caller's own connection. Signed references bind the caller, provider, connection, run and session IDs and reject tampering. API keys, CDP credentials and raw upstream error responses are not sent to the browser. Rotating/removing a key invalidates its old references: stop outstanding work first or use the provider dashboard.
 

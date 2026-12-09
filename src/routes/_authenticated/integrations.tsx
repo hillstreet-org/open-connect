@@ -11,7 +11,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { CLERK_MCP_ENDPOINT } from "@/lib/mcp-oauth-contract";
 import { useAuth } from "@/hooks/use-auth";
 import { ApiKeysCard } from "@/components/api-keys-card";
 import { AuthorizedAppsCard } from "@/components/authorized-apps-card";
@@ -93,7 +92,7 @@ export const Route = createFileRoute("/_authenticated/integrations")({
   component: DeveloperPage,
 });
 
-const MCP_ENDPOINT = CLERK_MCP_ENDPOINT;
+const MCP_ENDPOINT = "https://open-connect.site/mcp";
 
 function DeveloperPage() {
   const { user } = useAuth();

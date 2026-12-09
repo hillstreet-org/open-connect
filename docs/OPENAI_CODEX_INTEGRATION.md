@@ -1,6 +1,6 @@
 # OpenAI and Codex integration
 
-Open-Connect exposes one remote MCP endpoint at `https://mcp.open-connect.site/mcp`. Codex can load it
+Open-Connect exposes one remote MCP endpoint at `https://open-connect.site/mcp`. Codex can load it
 directly from `.codex/config.toml`, while the repository marketplace can install the bundled
 `open-connect-plugin`.
 

@@ -20,7 +20,7 @@
 1. **Resources** — Marketplace `/resources`
 2. **Connections** — `/connections`
 3. **Models** — `/models` + `/v1`
-4. **Agents** — `/agents`, MCP `https://mcp.open-connect.site/mcp`
+4. **Agents** — `/agents`, MCP `https://open-connect.site/mcp`
 5. **API Keys** — scoped `oc_live_` keys
 6. **Secrets** — `/secrets` (apply `credential_secrets` SQL if missing)
 7. **Auth** — email, OAuth, forgot password

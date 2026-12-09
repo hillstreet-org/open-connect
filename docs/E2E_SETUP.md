@@ -100,7 +100,7 @@ OPENAI_API_KEY=oc_live_YOUR_KEY
 {
   "mcpServers": {
     "open-connect": {
-      "url": "https://mcp.open-connect.site/mcp",
+      "url": "https://open-connect.site/mcp",
       "headers": { "Authorization": "Bearer oc_live_YOUR_KEY" }
     }
   }
@@ -169,7 +169,7 @@ curl -sS https://open-connect.site/api/v1/health
 curl -sS https://huadtiuuoiriqrjpjxhr.supabase.co/functions/v1/health
 curl -sS https://open-connect.site/.well-known/oauth-authorization-server | head
 curl -sS -o /dev/null -w "%{http_code}\n" https://open-connect.site/roles
-curl -sS -o /dev/null -w "%{http_code}\n" https://mcp.open-connect.site/mcp
+curl -sS -o /dev/null -w "%{http_code}\n" https://open-connect.site/mcp
 ```
 
 ---
