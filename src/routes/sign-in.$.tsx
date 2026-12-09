@@ -4,7 +4,7 @@ import { clerkPortalUrl } from "@/lib/portal-hosts";
 
 export const Route = createFileRoute("/sign-in/$")({
   validateSearch: (search: Record<string, unknown>) => ({
-    redirect_url: typeof search.redirect_url === "string" ? search.redirect_url : undefined,
+    redirect_url: typeof search["redirect_url"] === "string" ? search["redirect_url"] : undefined,
   }),
   beforeLoad: ({ search }) => {
     if (typeof window === "undefined") return;
