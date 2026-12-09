@@ -77,7 +77,7 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
         )
         .bind(now, context.userId, data.id)
         .run();
-    } else {
+    } else if (data.through) {
       await db
         .prepare(
           `UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND created_at <= ?`,

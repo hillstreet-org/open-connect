@@ -24,7 +24,7 @@ export type NotificationStore = {
 };
 
 type Statement = {
-  bind(...values: string[]): Statement;
+  bind(...values: (string | number | null)[]): Statement;
   first<T>(): Promise<T | null>;
   all<T>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
@@ -117,7 +117,9 @@ export async function deliverNotificationJob(id: string, userId: string) {
         let reference = channel.credential_reference;
         if (channel.kind === "telegram") {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { data, error } = await supabaseAdmin
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const sb = supabaseAdmin as any;
+          const { data, error } = await sb
             .from("inbound_integrations")
             .select("credential_reference")
             .eq("id", channel.integration_id)
@@ -162,7 +164,9 @@ export async function deliverNotificationJob(id: string, userId: string) {
 
 export async function dispatchWebhookNotifications(webhookId: string, deliveryId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: delivery, error } = await supabaseAdmin
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const sb = supabaseAdmin as any;
+  const { data: delivery, error } = await sb
     .from("incoming_webhook_deliveries")
     .select("id,user_id")
     .eq("webhook_id", webhookId)
@@ -178,7 +182,7 @@ export async function dispatchWebhookNotifications(webhookId: string, deliveryId
     .bind(delivery.id as string, userId)
     .first<{ id: string }>();
   if (!existing) {
-    const { data: hook } = await supabaseAdmin
+    const { data: hook } = await sb
       .from("incoming_webhooks")
       .select("name")
       .eq("id", webhookId)
