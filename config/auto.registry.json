@@ -6,7 +6,7 @@
   "publisher": "Open-Connect",
   "category": "developer",
   "clients": ["ChatGPT", "Codex", "Open-Connect"],
-  "mcp_url": "https://open-connect.site/mcp",
+  "mcp_url": "https://mcp.open-connect.site/mcp",
   "skill_path": "skills/auto/SKILL.md",
   "default_enabled": true,
   "implicit_invocation": true,

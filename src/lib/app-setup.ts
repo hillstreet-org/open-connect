@@ -1,4 +1,4 @@
-export const MCP_ENDPOINT = "https://open-connect.site/mcp";
+export const MCP_ENDPOINT = "https://mcp.open-connect.site/mcp";
 export const GATEWAY_ENDPOINT = "https://open-connect.site/v1";
 export const SDK_GUIDES = [
   ["TypeScript", "https://github.com/modelcontextprotocol/typescript-sdk"],

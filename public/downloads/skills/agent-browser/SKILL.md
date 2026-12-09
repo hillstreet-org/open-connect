@@ -12,7 +12,7 @@ Browser automation CLI for AI agents — snapshot, click, fill, screenshot, sess
 ## With Open-Connect
 
 - Store secrets in Open-Connect vault
-- Orchestrate from Grok / Claude via MCP at `https://open-connect.site/mcp`
+- Orchestrate from Grok / Claude via MCP at `https://mcp.open-connect.site/mcp`
 - Pair with **multion-autonomous** for natural-language cloud browse
 - Pair with **cloudflare-browser** for Workers CDP headless
 

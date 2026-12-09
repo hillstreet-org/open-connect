@@ -15,7 +15,7 @@ app was selected. Review an older duplicate and its grants before disconnecting 
 ## Legacy OAuth and developer API keys
 
 The remaining sections document the legacy issuer at `open-connect.site`.
-Its OAuth grants and developer API keys are scoped to `https://open-connect.site/mcp`.
+Its OAuth grants and developer API keys are scoped to `https://mcp.open-connect.site/mcp`.
 
 ## Administrator access
 
@@ -36,7 +36,7 @@ alone does not remove. Public PKCE token exchange remains available; consent req
 
 ## AI client configuration
 
-Use `https://open-connect.site/mcp` as a **Streamable HTTP MCP** endpoint, with OAuth dynamic
+Use `https://mcp.open-connect.site/mcp` as a **Streamable HTTP MCP** endpoint, with OAuth dynamic
 registration and PKCE S256. Compatible clients may use a dedicated bearer API key instead.
 Do not paste a key into a URL, prompt, skill, or shared configuration. Keep model access at
 `https://open-connect.site/v1` separate from the MCP tools endpoint.

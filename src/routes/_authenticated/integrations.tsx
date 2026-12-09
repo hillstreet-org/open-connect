@@ -92,7 +92,7 @@ export const Route = createFileRoute("/_authenticated/integrations")({
   component: DeveloperPage,
 });
 
-const MCP_ENDPOINT = "https://open-connect.site/mcp";
+const MCP_ENDPOINT = "https://mcp.open-connect.site/mcp";
 
 function DeveloperPage() {
   const { user } = useAuth();

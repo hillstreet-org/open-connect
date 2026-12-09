@@ -1885,7 +1885,7 @@ export const Route = createFileRoute("/mcp")({
           protocol: "mcp",
           planes: ["resources", "connections", "models", "credentials"],
           endpoints: {
-            mcp: "https://open-connect.site/mcp",
+            mcp: "https://mcp.open-connect.site/mcp",
             models: "https://open-connect.site/v1",
             api: "https://open-connect.site/api/v1",
             oauth: "https://open-connect.site/.well-known/oauth-authorization-server",

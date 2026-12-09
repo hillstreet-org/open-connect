@@ -29,7 +29,7 @@ test("splits personal tokens from OAuth grants and groups grants per app", () =>
         token({
           id: "g1",
           name: "OAuth: ChatGPT",
-          oauth_resource: "https://open-connect.site/mcp",
+          oauth_resource: "https://mcp.open-connect.site/mcp",
           scopes: ["mcp:connect"],
           last_used_at: "2026-11-02T00:00:00Z",
         }),
