@@ -211,9 +211,7 @@ export const setNotificationChannelEnabled = createServerFn({ method: "POST" })
     const { notificationDatabase } = await import("./notifications.server");
     const db = notificationDatabase();
     await db
-      .prepare(
-        `UPDATE notification_channels SET enabled = ? WHERE id = ? AND user_id = ?`,
-      )
+      .prepare(`UPDATE notification_channels SET enabled = ? WHERE id = ? AND user_id = ?`)
       .bind(data.enabled ? 1 : 0, data.id, context.userId)
       .run();
   });

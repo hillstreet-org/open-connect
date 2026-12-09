@@ -200,9 +200,7 @@ export async function dispatchWebhookNotifications(webhookId: string, deliveryId
       )
       .run();
     const { results: channels } = await db
-      .prepare(
-        `SELECT id FROM notification_channels WHERE user_id = ? AND enabled = 1`,
-      )
+      .prepare(`SELECT id FROM notification_channels WHERE user_id = ? AND enabled = 1`)
       .bind(userId)
       .all<{ id: string }>();
     for (const channel of channels) {
