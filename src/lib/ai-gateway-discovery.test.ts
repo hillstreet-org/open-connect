@@ -10,6 +10,10 @@ test("gateway discovery metadata is complete and credential-free", () => {
   assert.equal(meta.base_url, "https://open-connect.site/v1");
   assert.equal(meta.endpoints.chat_completions, "https://open-connect.site/v1/chat/completions");
   assert.equal(meta.endpoints.mcp, "https://open-connect.site/mcp");
+  assert.equal(
+    meta.auth.mcp_protected_resource,
+    "https://open-connect.site/.well-known/oauth-protected-resource",
+  );
   assert.equal(meta.auth.api_key_prefix, "sk-oc-");
   assert.ok(meta.aliases.includes("open-connect/auto"));
   assert.ok(meta.providers.some((provider) => provider.id === "openrouter"));
@@ -26,7 +30,9 @@ test("llms.txt quick start references every discovery surface", () => {
   const text = llmsTxt(ISSUER);
   assert.ok(text.includes("# Open-Connect AI Gateway"));
   assert.ok(text.includes("https://open-connect.site/v1/chat/completions"));
-  assert.ok(text.includes("https://open-connect.site/mcp"));
+  const mcpToolsLine = text.split("\n").find((line) => line.startsWith("- MCP tools:"));
+  assert.ok(mcpToolsLine);
+  assert.equal(mcpToolsLine.split(" ")[3], "https://open-connect.site/mcp");
   assert.ok(text.includes("open-connect/auto"));
   for (const alias of AI_GATEWAY_ALIASES) assert.ok(text.includes(alias));
   assert.ok(text.includes("openrouter:web_search"));

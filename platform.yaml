@@ -92,7 +92,7 @@ routing:
     website: https://open-connect.site
     website_redirect: https://www.open-connect.site
     api_dns: https://api.open-connect.site
-    mcp: https://open-connect.site/mcp
+    mcp: https://mcp.open-connect.site/mcp
     mcp_oauth_issuer: https://open-connect.site
   planned_routes:
     APP_URL: https://app.open-connect.site

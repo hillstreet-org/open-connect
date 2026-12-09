@@ -24,7 +24,7 @@ export function CommandCodeSetup() {
             <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3">
               <code>
                 {
-                  "cmd mcp add --transport http open-connect https://open-connect.site/mcp\ncmd mcp auth open-connect\ncmd mcp list"
+                  "cmd mcp add --transport http open-connect https://mcp.open-connect.site/mcp\ncmd mcp auth open-connect\ncmd mcp list"
                 }
               </code>
             </pre>
