@@ -7,7 +7,7 @@
   "entrypoints": {
     "api": "/api/v1/collaborations/plan",
     "agents": "/api/v1/agents",
-    "mcp": "https://open-connect.site/mcp"
+    "mcp": "https://mcp.open-connect.site/mcp"
   },
   "capabilities": [
     "agent.discovery",

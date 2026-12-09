@@ -151,7 +151,7 @@ export function CloudBrowserConsole({
           <p>
             Open-Connect drives a real cloud Chrome through TinyFish, reusing your saved sign-ins
             (Browser Context Profile). One API key powers this page and every AI agent connected to
-            open-connect.site/mcp.
+            mcp.open-connect.site/mcp.
           </p>
           <ol className="list-decimal space-y-1 pl-5">
             <li>

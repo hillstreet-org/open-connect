@@ -119,7 +119,7 @@ jobs:
             | python3 -c 'import json,sys; d=json.load(sys.stdin); assert "S256" in d.get("code_challenge_methods_supported", [])'
 
           check_status "protected-models" "https://open-connect.site/v1/models" 401
-          check_status "protected-mcp" "https://open-connect.site/mcp" 401
+          check_status "protected-mcp" "https://mcp.open-connect.site/mcp" 401
 
       - name: Upload redacted evidence
         if: always()

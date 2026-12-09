@@ -3,6 +3,8 @@ import { Shield } from "lucide-react";
 import { canOpenOwnerConsole } from "@/lib/clerk-session.functions";
 import { isPublicOpenConnectHost } from "@/lib/portal-hosts";
 import { adminTab } from "@/lib/settings-navigation";
+import { useRoles } from "@/hooks/use-roles";
+import { roleLabel } from "@/lib/rbac";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OwnerOrganizationPanel } from "@/components/owner-organization-panel";
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 function AdminPage() {
+  const { primary } = useRoles();
   const navigate = Route.useNavigate();
   const location = useLocation();
   const active = adminTab(location.hash);
@@ -46,7 +49,7 @@ function AdminPage() {
         <div>
           <h1 className="text-3xl font-semibold">System administration</h1>
           <p className="text-sm text-muted-foreground">
-            Your role: <Badge variant="secondary">Owner</Badge>
+            Your role: <Badge variant="secondary">{roleLabel(primary)}</Badge>
           </p>
         </div>
       </div>

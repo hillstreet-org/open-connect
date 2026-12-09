@@ -26,7 +26,7 @@ Configure these names in the trusted host's secret/config manager:
 
 Run `node services/proton-mcp/server.mjs` from the repository. Publish `/mcp` through a trusted HTTPS reverse proxy with request size/time/rate limits and authentication-header logging disabled. Do not expose the loopback service directly or share this token across accounts. Session commands run serially with bounded time/output; errors never forward CLI stderr. Never allow untrusted users to modify the executable, host environment, session directories or secret store.
 
-In Open-Connect → Connections choose Proton Pass/Drive, enter that account's trusted HTTPS `/mcp` URL and the **bridge bearer token**, label the account and connect. Setup must complete an actual MCP handshake before it is marked verified. Existing credentials remain in Vault. Link ChatGPT/Claude to `https://open-connect.site/mcp` using Open-Connect OAuth; that flow is separate from native Proton login. Account access, write confirmation and provider permissions still apply on every call.
+In Open-Connect → Connections choose Proton Pass/Drive, enter that account's trusted HTTPS `/mcp` URL and the **bridge bearer token**, label the account and connect. Setup must complete an actual MCP handshake before it is marked verified. Existing credentials remain in Vault. Link ChatGPT/Claude to `https://mcp.open-connect.site/mcp` using Open-Connect OAuth; that flow is separate from native Proton login. Account access, write confirmation and provider permissions still apply on every call.
 
 ## Acceptance and revocation
 

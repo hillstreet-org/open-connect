@@ -1,5 +1,5 @@
 {
-  "resource": "https://open-connect.site/mcp",
+  "resource": "https://mcp.open-connect.site/mcp",
   "authorization_servers": [
     "https://open-connect.site"
   ],

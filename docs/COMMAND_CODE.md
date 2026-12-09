@@ -12,7 +12,7 @@ In a trusted provider terminal with Node.js 22 or newer, open the repository:
 ```sh
 npm i -g command-code@latest
 cmd login
-cmd mcp add --transport http open-connect https://open-connect.site/mcp
+cmd mcp add --transport http open-connect https://mcp.open-connect.site/mcp
 cmd mcp auth open-connect
 cmd mcp list
 cmd

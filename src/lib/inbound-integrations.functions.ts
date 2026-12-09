@@ -121,6 +121,16 @@ export const deleteInboundIntegration = createServerFn({ method: "POST" })
     if (readError) throw new Error("Could not read the integration.");
     if (!integration) throw new Error("Integration not found.");
 
+    // Telegram alert destinations referencing this bot live in D1 now (no
+    // cross-database FK cascade). Remove them first, owner-scoped, so a
+    // disconnect never leaves enabled destinations pointing at a deleted
+    // bot. Deliveries cascade from the channels FK in D1.
+    const { notificationDatabase } = await import("./notifications.server");
+    await notificationDatabase()
+      .prepare(`DELETE FROM notification_channels WHERE user_id = ? AND integration_id = ?`)
+      .bind(context.userId, data.id)
+      .run();
+
     const { error: deleteError } = await context.supabase
       .from("inbound_integrations")
       .delete()

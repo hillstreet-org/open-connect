@@ -15,6 +15,6 @@ export const Route = createFileRoute("/auth")({
   },
   beforeLoad: ({ search }) => {
     const to = search.mode === "signup" ? "/sign-up/$" : "/sign-in/$";
-    throw redirect({ to });
+    throw redirect({ to, search: { redirect_url: search.returnTo } });
   },
 });
