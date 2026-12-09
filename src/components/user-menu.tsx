@@ -169,7 +169,7 @@ export function UserMenu({ sidebar = false }: { sidebar?: boolean }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <AccountMenuItems
-          showAdmin={hasRole(roles.data ?? [], "owner")}
+          showAdmin={hasRole(roles.data ?? [], "owner") || hasRole(roles.data ?? [], "admin")}
           onSignOut={() => {
             void signOut({ redirectUrl: "/sign-in" }).catch(() =>
               toast.error("Could not sign out. Please try again."),
