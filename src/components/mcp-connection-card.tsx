@@ -77,8 +77,8 @@ export function McpConnectionCard({ freshKey }: { freshKey: string | null }) {
           {busy ? "Testing connection…" : "Test MCP connection"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Tests initialization and tool discovery only. The key is sent to mcp.open-connect.site/mcp and
-          is not saved by this test.
+          Tests initialization and tool discovery only. The key is sent to mcp.open-connect.site/mcp
+          and is not saved by this test.
         </p>
         <p role="status" aria-live="polite">
           {result}

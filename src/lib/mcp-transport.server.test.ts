@@ -108,9 +108,12 @@ test("connects with the official MCP client and lists tools", async () => {
   };
 
   const client = new Client({ name: "open-connect-test", version: "1.0.0" });
-  const transport = new StreamableHTTPClientTransport(new URL("https://mcp.open-connect.site/mcp"), {
-    fetch: fetchImpl,
-  });
+  const transport = new StreamableHTTPClientTransport(
+    new URL("https://mcp.open-connect.site/mcp"),
+    {
+      fetch: fetchImpl,
+    },
+  );
   await client.connect(transport as Parameters<Client["connect"]>[0]);
   const listed = await client.listTools();
 
