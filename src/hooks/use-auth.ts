@@ -21,6 +21,13 @@ export interface AuthUser {
 
 export function useAuth() {
   const { user: clerkUser, isLoaded } = useUser();
+  const savedAvatar = clerkUser?.unsafeMetadata?.["avatar_url"];
+  const avatarUrl =
+    typeof savedAvatar === "string"
+      ? savedAvatar
+      : savedAvatar === null
+        ? undefined
+        : clerkUser?.imageUrl;
 
   const user: AuthUser | null = clerkUser
     ? {
@@ -32,7 +39,7 @@ export function useAuth() {
             (clerkUser.unsafeMetadata?.["display_name"] as string | undefined) ??
             clerkUser.fullName ??
             undefined,
-          avatar_url: clerkUser.imageUrl || undefined,
+          avatar_url: avatarUrl || undefined,
         },
       }
     : null;
