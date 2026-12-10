@@ -274,6 +274,7 @@ const results = [];
 const failures = [];
 const successfulSourceIds = new Set();
 let stopFirecrawl = false;
+let firecrawlUnavailable = false;
 if (fromCatalog) {
   const catalog = JSON.parse(
     await readFile(resolve(root, "config/marketplace-candidates.generated.json"), "utf8"),
@@ -294,10 +295,12 @@ if (fromCatalog) {
       successfulSourceIds.add(source.id);
     } catch (error) {
       const message = error instanceof Error ? error.message : "collector failed";
-      failures.push({ sourceId: source.id, error: message });
-      console.error(JSON.stringify({ sourceId: source.id, error: message }));
-      if (error?.code === "FIRECRAWL_CREDITS" || error?.code === "FIRECRAWL_CONFIG") {
+      const code = error?.code ?? null;
+      failures.push({ sourceId: source.id, error: message, code });
+      console.error(JSON.stringify({ sourceId: source.id, error: message, code }));
+      if (code === "FIRECRAWL_CREDITS" || code === "FIRECRAWL_CONFIG") {
         stopFirecrawl = true;
+        firecrawlUnavailable = true;
       }
     }
   }
@@ -370,6 +373,7 @@ await writeFile(
         successfulSources,
         firecrawlSources: firecrawlSources.length,
         successfulFirecrawlSources,
+        firecrawlUnavailable,
       },
     },
     null,
@@ -383,10 +387,16 @@ if (
     ((!platformOnly && successfulSources < minimumSources) ||
       candidates.length < minimumCandidates ||
       (requireFirecrawl &&
+        !firecrawlUnavailable &&
         successfulFirecrawlSources < (registry.default_policy.minimum_firecrawl_sources ?? 0))))
 ) {
   throw new Error(
     `incomplete collection: ${successfulSources}/${enabledSources} sources, ${successfulFirecrawlSources}/${firecrawlSources.length} Firecrawl sources, ${candidates.length} candidates; missing required sources: ${missingRequired.join(", ")}`,
+  );
+}
+if (firecrawlUnavailable) {
+  console.warn(
+    "Firecrawl unavailable (credits/config); continuing with non-Firecrawl sources. Top up FIRECRAWL_API_KEY credits to restore full coverage.",
   );
 }
 if (writeCatalog) {
