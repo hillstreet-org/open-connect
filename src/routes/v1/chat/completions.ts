@@ -1,4 +1,5 @@
 import { modelForUpstream } from "@/lib/model-provider-state";
+import { resolveFreeOnlyModel } from "@/lib/free-only-gateway";
 import { createFileRoute } from "@tanstack/react-router";
 import { OpenAutoRotationError, routeOpenAutoChat } from "@/lib/open-auto-router";
 import {
@@ -13,18 +14,16 @@ import {
   logGatewayRequest,
   isAutoFreeModel,
   resolveAutoFreeRoutes,
-  resolveModelId,
   resolveUserUpstreams,
   type AutoFreeRoute,
 } from "@/lib/gateway.server";
 
-/** Open-Auto pyramid routing: free-first tiered selection across upstreams. */
+/** Open-Auto routing stays inside the verified OpenRouter free-model catalog. */
 const OPEN_AUTO_MODEL_KEYS = new Set(["open-auto", "open-connect/open-auto"]);
 
 /**
- * Capability aliases (fast, balanced, coding, ...) name a quality tier, not a vendor model. When
- * every paid route is out of credit or rate limited, they fall back to the connected free routes
- * instead of failing. Explicit vendor model ids are never swapped.
+ * Capability aliases (fast, balanced, coding, ...) resolve to the OpenRouter free router.
+ * Explicit model IDs are accepted only when the live OpenRouter catalog verifies zero pricing.
  */
 const CAPABILITY_ALIASES = new Set(
   ["high", "deep", "wide", "fast", "cheap", "balanced", "reasoning", "coding", "vision"].flatMap(
@@ -32,9 +31,9 @@ const CAPABILITY_ALIASES = new Set(
   ),
 );
 
-/** Paid routes a capability alias tries before its free fallback, and their per-call timeout. */
-const CAPABILITY_PAID_ATTEMPTS = 3;
-const CAPABILITY_PAID_TIMEOUT_MS = 20_000;
+/** Bounded primary attempt budget for managed free capability aliases. */
+const CAPABILITY_PRIMARY_ATTEMPTS = 3;
+const CAPABILITY_PRIMARY_TIMEOUT_MS = 20_000;
 
 /** Billing, rate-limit, and upstream availability failures move on to the next route. */
 function shouldTryNextRoute(status: number): boolean {
@@ -72,7 +71,9 @@ export const Route = createFileRoute("/v1/chat/completions")({
           return gatewayError("Key is missing the models:invoke scope.", 403, "insufficient_scope");
         }
 
-        const upstreams = await resolveUserUpstreams(key.userId);
+        const upstreams = (await resolveUserUpstreams(key.userId)).filter(
+          (upstream) => upstream.name === "openrouter",
+        );
         if (upstreams.length === 0) {
           return gatewayError("Model gateway is not configured.", 503, "upstream_unavailable");
         }
@@ -86,6 +87,19 @@ export const Route = createFileRoute("/v1/chat/completions")({
           typeof body["model"] === "string" && body["model"].trim()
             ? (body["model"] as string).trim()
             : "open-connect/auto";
+        const freeCatalogRoutes = await resolveAutoFreeRoutes(upstreams);
+        const resolvedFreeModel = resolveFreeOnlyModel(
+          requestedModel,
+          freeCatalogRoutes.map((route) => route.model),
+        );
+        if (!resolvedFreeModel) {
+          return gatewayError(
+            "Only verified zero-priced OpenRouter chat models are enabled. Paid models and paid fallbacks are blocked.",
+            403,
+            "paid_model_blocked",
+          );
+        }
+
         const streaming = body["stream"] === true;
 
         // Open-Auto: free-first tiered routing with automatic rotation past
@@ -202,17 +216,17 @@ export const Route = createFileRoute("/v1/chat/completions")({
           : upstreams.filter((upstream) => upstream.name !== CLOUDFLARE_AI_UPSTREAM_NAME);
         const capabilityFallback =
           !autoFree && !streaming && CAPABILITY_ALIASES.has(requestedModel.toLowerCase());
-        const paidRoutes = routableUpstreams.map((upstream) => ({
+        const primaryRoutes = routableUpstreams.map((upstream) => ({
           upstream,
-          model: modelForUpstream(resolveModelId(requestedModel), upstream.name),
+          model: modelForUpstream(resolvedFreeModel, upstream.name),
         }));
         const routes: Array<AutoFreeRoute & { freeFallback?: boolean }> = autoFree
           ? await resolveAutoFreeRoutes(upstreams)
           : // A capability alias tries a few paid routes, then its free fallback (added lazily
             // below), so one request stays well inside the Workers subrequest and time limits.
             capabilityFallback
-            ? paidRoutes.slice(0, CAPABILITY_PAID_ATTEMPTS)
-            : paidRoutes;
+            ? primaryRoutes.slice(0, CAPABILITY_PRIMARY_ATTEMPTS)
+            : primaryRoutes;
         if (routes.length === 0 && !capabilityFallback) {
           return gatewayError(
             "No connected OpenRouter free router or zero-cost LiteLLM model is available.",
@@ -277,7 +291,7 @@ export const Route = createFileRoute("/v1/chat/completions")({
                 freeRoute && !streaming
                   ? Math.max(1, Math.min(12_000, deadline - Date.now()))
                   : capabilityFallback
-                    ? CAPABILITY_PAID_TIMEOUT_MS
+                    ? CAPABILITY_PRIMARY_TIMEOUT_MS
                     : 120_000,
               ),
             });
