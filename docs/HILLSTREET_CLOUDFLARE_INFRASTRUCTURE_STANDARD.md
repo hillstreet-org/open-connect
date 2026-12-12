@@ -154,7 +154,7 @@ For each resource:
 - Existing `open-trade-os` and `master-backups-os` buckets were preserved.
 - Empty-prefix bootstrap manifests were written and verified in `master-backups-os` for Open Connect, Open Box, HillStreet, FSMarketing, and Master Kanor Case. These manifests explicitly record that source data has not yet been migrated.
 - `admin.open-connect.site` is already attached and active on `open-connect-app`.
-- `app.open-connect.site` was attached to `open-connect-app` and its proxied CNAME to `open-connect-app.pages.dev` was created. Cloudflare domain validation was still pending at the time of this snapshot.
+- `app.open-connect.site` was attached to `open-connect-app` and its proxied CNAME to `open-connect-app.pages.dev` was created. Cloudflare domain validation is active and verified.
 
 ### Outstanding migration work
 
