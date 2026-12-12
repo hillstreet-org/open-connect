@@ -11,8 +11,8 @@ from supabase_databricks_sync import SyncError
 
 def test_normalise_maps_github_fields():
     row = mod.normalise({
-        "full_name": "hillstreet-ph/open-connect", "name": "open-connect",
-        "html_url": "https://github.com/hillstreet-ph/open-connect",
+        "full_name": "hillstreet-org/open-connect", "name": "open-connect",
+        "html_url": "https://github.com/hillstreet-org/open-connect",
         "description": "desc", "default_branch": "main", "language": "Python",
         "topics": ["a", "b"], "private": False, "archived": False,
         "disabled": False, "fork": False, "created_at": "2026-01-01T00:00:00Z",
@@ -21,7 +21,7 @@ def test_normalise_maps_github_fields():
         "license": {"spdx_id": "MIT"},
     }, "2026-11-17T00:00:00+00:00")
     mapped = dict(zip(mod.COLUMNS, row))
-    assert mapped["repository"] == "hillstreet-ph/open-connect"
+    assert mapped["repository"] == "hillstreet-org/open-connect"
     assert mapped["schema_name"] == "github_org"
     assert mapped["environment"] == "github"
     assert mapped["enabled"] is True
@@ -30,7 +30,7 @@ def test_normalise_maps_github_fields():
 
 def test_fetch_repos_requires_token_and_valid_org():
     with pytest.raises(SyncError, match="not set"):
-        mod.fetch_repos("", "hillstreet-ph", http=lambda *a, **k: [])
+        mod.fetch_repos("", "hillstreet-org", http=lambda *a, **k: [])
     with pytest.raises(SyncError, match="invalid GitHub"):
         mod.fetch_repos("tok", "org/../evil", http=lambda *a, **k: [])
 
@@ -38,6 +38,17 @@ def test_fetch_repos_requires_token_and_valid_org():
 def test_fetch_repos_rejects_unpaged_large_orgs():
     with pytest.raises(SyncError, match="pagination"):
         mod.fetch_repos("tok", "org", http=lambda *a, **k: [{}] * 100)
+
+
+def test_rekey_sql_updates_only_the_ten_transferred_repository_identities():
+    sql = mod.rekey_sql(mod.DEFAULT_TARGET)
+    assert len(mod.MIGRATED_REPOSITORIES) == 10
+    assert "hillstreet-ph/open-connect" in sql
+    assert "hillstreet-org/open-connect" in sql
+    assert "hillstreet-ph/master-kanor-case" in sql
+    assert "hillstreet-org/master-kanor-case" in sql
+    assert "WHERE `schema_name` = 'github_org'" in sql
+    assert "AND `repository` IN (" in sql
 
 
 def test_merge_sql_covers_every_column_without_self_reference():
@@ -67,6 +78,18 @@ class FakeClient:
         return {"state": "SUCCEEDED", "statement_id": "s1"}
 
 
+def test_noncanonical_org_does_not_rekey(monkeypatch):
+    monkeypatch.setattr(mod, "fetch_repos", lambda *a, **k: [{"full_name": "other-org/service"}])
+    monkeypatch.setattr(mod, "count_rows", lambda *a: 1)
+    client = FakeClient()
+    summary = mod.run("tok", client, org="other-org")
+    assert summary["ok"]
+    assert summary["executed"] == ["merge"]
+    assert len(client.submitted) == 1
+    assert client.submitted[0].startswith("MERGE INTO")
+    assert "hillstreet-ph/" not in client.submitted[0]
+
+
 def test_dry_run_never_writes(monkeypatch):
     monkeypatch.setattr(mod, "fetch_repos", lambda *a, **k: [{"full_name": "o/r"}])
     result = mod.run("tok", FakeClient(), dry_run=True)
@@ -78,8 +101,9 @@ def test_live_run_merges_without_creating_a_table(monkeypatch):
     monkeypatch.setattr(mod, "count_rows", lambda *a: 1)
     client = FakeClient(exists=False)
     summary = mod.run("tok", client)
-    assert summary["ok"] and summary["executed"] == ["merge"]
-    assert client.submitted[0].startswith("MERGE INTO")
+    assert summary["ok"] and summary["executed"] == ["rekey", "merge"]
+    assert client.submitted[0].startswith("UPDATE")
+    assert client.submitted[1].startswith("MERGE INTO")
     assert "CREATE TABLE" not in client.submitted[0]
 
 
@@ -87,4 +111,4 @@ def test_merge_is_idempotent_for_existing_table(monkeypatch):
     monkeypatch.setattr(mod, "fetch_repos", lambda *a, **k: [{"full_name": "o/r"}])
     monkeypatch.setattr(mod, "count_rows", lambda *a: 1)
     client = FakeClient(exists=True)
-    assert mod.run("tok", client)["executed"] == ["merge"]
+    assert mod.run("tok", client)["executed"] == ["rekey", "merge"]

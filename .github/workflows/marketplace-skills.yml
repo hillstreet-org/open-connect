@@ -12,7 +12,7 @@ on:
         description: ClawHub owner/publisher handle for org publishing.
         required: false
         type: string
-        default: hillstreet-ph
+        default: hillstreet-org
       categories:
         description: Comma-separated ClawHub category slugs applied to every skill published by this run.
         required: false
@@ -192,7 +192,7 @@ jobs:
             else
               slug="$(slug_for "$base")"
             fi
-            local args=(--slug "$slug" --owner "$OWNER" --categories "$CATEGORIES" --topics "$TOPICS" --json --source-repo hillstreet-ph/open-connect --source-commit "$GITHUB_SHA" --source-path "$dir")
+            local args=(--slug "$slug" --owner "$OWNER" --categories "$CATEGORIES" --topics "$TOPICS" --json --source-repo hillstreet-org/open-connect --source-commit "$GITHUB_SHA" --source-path "$dir")
             if [ "$DRY_RUN" = "true" ]; then
               args+=(--dry-run)
             fi

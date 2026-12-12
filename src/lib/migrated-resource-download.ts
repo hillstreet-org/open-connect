@@ -34,7 +34,7 @@ export function migratedResourceDownload(
     throw new Error("Invalid migrated resource artifact");
   return {
     kind: "url" as const,
-    url: `https://raw.githubusercontent.com/hillstreet-ph/open-connect/main/${artifact.path}`,
+    url: `https://raw.githubusercontent.com/hillstreet-org/open-connect/main/${artifact.path}`,
     filename: artifact.path.split("/").at(-1)!,
     sha256: artifact.sha256,
   };

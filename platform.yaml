@@ -1,8 +1,8 @@
 version: 1
 project:
   name: open-connect
-  repository: hillstreet-ph/open-connect
-  owner: hillstreet-ph
+  repository: hillstreet-org/open-connect
+  owner: hillstreet-org
   product_role: control-plane
   application: open-connect-app
   package_namespace: '@hillstreet-ph/open-connect'

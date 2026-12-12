@@ -20,7 +20,7 @@ test("migrated source downloads use the canonical repository and preserve origin
   assert.equal(result?.filename, "github-e2e-setup.zip");
   assert.equal(
     result?.url,
-    "https://raw.githubusercontent.com/hillstreet-ph/open-connect/main/resources/migrated/custom-skills/archives/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/github-e2e-setup.zip",
+    "https://raw.githubusercontent.com/hillstreet-org/open-connect/main/resources/migrated/custom-skills/archives/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/github-e2e-setup.zip",
   );
   assert.equal(result?.sha256, "a".repeat(64));
 });

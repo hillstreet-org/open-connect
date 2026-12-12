@@ -6,7 +6,7 @@ const platformEndpoints = new Map([
   ["claude-agent-skills", "https://api.github.com/repos/anthropics/skills"],
   ["mistral-vibe-resources", "https://api.github.com/repos/mistralai/mistral-vibe"],
   ["manus-owned-skills", "https://api.github.com/repos/master-kanor/manus-skills"],
-  ["open-system-resources", "https://api.github.com/repos/hillstreet-ph/open-system"],
+  ["open-system-resources", "https://api.github.com/repos/hillstreet-org/open-system"],
   ["hermes-upstream-resources", "https://api.github.com/repos/NousResearch/hermes-agent"],
 ]);
 
