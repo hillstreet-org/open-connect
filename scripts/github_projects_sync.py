@@ -92,7 +92,6 @@ def rekey_sql(target, org=DEFAULT_ORG, old_org=DEFAULT_OLD_ORG,
     for name in repo_names:
         old_full = old_org + "/" + name
         new_full = org + "/" + name
-        old_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/" + old_full))
         new_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/" + new_full))
         mappings.append((old_full, new_full, new_id))
     if not mappings:
