@@ -76,3 +76,13 @@ test("free-only gateway allows only IDs present in the verified zero-cost catalo
   assert.equal(resolveFreeOnlyModel("unverified/model:free", verified), null);
   assert.equal(resolveFreeOnlyModel("anthropic/claude-sonnet", verified), null);
 });
+
+test("free-only gateway accepts only the official HTTPS OpenRouter API origin", async () => {
+  const { isOfficialOpenRouterBase } = await import("./free-only-gateway.ts");
+  assert.equal(isOfficialOpenRouterBase("https://openrouter.ai/api/v1"), true);
+  assert.equal(isOfficialOpenRouterBase("https://openrouter.ai/api/v1/"), true);
+  assert.equal(isOfficialOpenRouterBase("http://openrouter.ai/api/v1"), false);
+  assert.equal(isOfficialOpenRouterBase("https://evil-openrouter.ai/api/v1"), false);
+  assert.equal(isOfficialOpenRouterBase("https://evil.example/openrouter.ai"), false);
+  assert.equal(isOfficialOpenRouterBase("https://openrouter.ai/proxy"), false);
+});
