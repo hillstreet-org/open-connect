@@ -59,9 +59,9 @@ const gatewayProviders = AI_GATEWAY_PROVIDERS.filter((provider) => provider.id =
 const featuredModels = [
   { id: "openrouter/free", name: "OpenRouter automatic free router", tags: ["Chat", "Automatic", "$0"] },
   { id: "open-connect/auto", name: "Open-Connect default free router", tags: ["Chat", "Automatic", "$0"] },
-  { id: "open-connect/coding", name: "Free coding-model alias", tags: ["Coding", "Free only"] },
-  { id: "open-connect/reasoning", name: "Free reasoning-model alias", tags: ["Reasoning", "Free only"] },
-  { id: "open-connect/vision", name: "Free vision-capable alias", tags: ["Vision", "Free only"] },
+  { id: "open-connect/coding", name: "Compatibility alias · free router", tags: ["Compatibility", "$0"] },
+  { id: "open-connect/reasoning", name: "Compatibility alias · free router", tags: ["Compatibility", "$0"] },
+  { id: "open-connect/vision", name: "Compatibility alias · free router", tags: ["Compatibility", "$0"] },
 ];
 
 const sectionLinks = [
@@ -197,7 +197,7 @@ function ModelsPage() {
   const aliasCount = ALIAS_GROUPS.reduce((total, group) => total + group.items.length, 0);
 
   const reconnectProviders = new Set(
-    AI_GATEWAY_PROVIDERS.filter(
+    gatewayProviders.filter(
       (provider) => modelProviderState(connections.data ?? [], provider.id).needsReconnect,
     ).map((provider) => provider.id),
   );
@@ -719,9 +719,9 @@ function ModelsPage() {
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground">
                   Free-only routing. Open-Auto uses the OpenRouter free router and verified zero-priced
-                  chat models. It may rotate among free routes when a provider is unavailable. Paid
-                  models and subscription-based fallbacks are disabled. Every managed alias resolves
-                  to the free router; tap any card to copy an alias.
+                  chat models. It may rotate among verified free routes when OpenRouter reports a
+                  model unavailable. Paid models and subscription-based fallbacks are disabled.
+                  Task-labelled aliases are compatibility names; they do not pin separate providers.
                 </p>
                 {ALIAS_GROUPS.map((group) => (
                   <div key={group.tier}>
