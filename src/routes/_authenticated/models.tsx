@@ -47,42 +47,21 @@ export const Route = createFileRoute("/_authenticated/models")({
       {
         name: "description",
         content:
-          "One OpenAI-compatible gateway for OpenRouter, OpenAI, Claude, Gemini, Grok and more. List every model with your sk-oc- API Key.",
+          "OpenRouter free-only AI gateway. Browse verified zero-priced chat models and use one Open-Connect API key.",
       },
     ],
   }),
   component: ModelsPage,
 });
 
-const gatewayProviders = gatewayProviders.filter((provider) => provider.id === "openrouter");
+const gatewayProviders = AI_GATEWAY_PROVIDERS.filter((provider) => provider.id === "openrouter");
 
 const featuredModels = [
-  {
-    id: "gpt-4o",
-    name: "OpenAI GPT-4o",
-    tags: ["Chat", "Multi-Modal", "Tool Calling", "JSON Mode"],
-  },
-  {
-    id: "gpt-4o-mini",
-    name: "OpenAI GPT-4o mini",
-    tags: ["Chat", "Tool Calling", "JSON Mode", "Fast"],
-  },
-  {
-    id: "claude-sonnet",
-    name: "Anthropic Claude Sonnet",
-    tags: ["Chat", "Tool Calling", "Coding"],
-  },
-  { id: "gemini-flash", name: "Google Gemini Flash", tags: ["Chat", "Multi-Modal", "Fast"] },
-  { id: "grok-2", name: "xAI Grok 2", tags: ["Chat", "Tool Calling"] },
-  {
-    id: "deepseek-chat",
-    name: "DeepSeek Chat",
-    tags: ["Chat", "Tool Calling", "Coding", "JSON Mode"],
-  },
-  { id: "deepseek-reasoner", name: "DeepSeek Reasoner", tags: ["Chat", "Reasoning", "Coding"] },
-  { id: "open-connect/coding", name: "Managed coding alias", tags: ["Coding", "Tool Calling"] },
-  { id: "open-connect/reasoning", name: "Managed reasoning alias", tags: ["Reasoning"] },
-  { id: "open-connect/vision", name: "Managed vision alias", tags: ["Multi-Modal"] },
+  { id: "openrouter/free", name: "OpenRouter automatic free router", tags: ["Chat", "Automatic", "$0"] },
+  { id: "open-connect/auto", name: "Open-Connect default free router", tags: ["Chat", "Automatic", "$0"] },
+  { id: "open-connect/coding", name: "Free coding-model alias", tags: ["Coding", "Free only"] },
+  { id: "open-connect/reasoning", name: "Free reasoning-model alias", tags: ["Reasoning", "Free only"] },
+  { id: "open-connect/vision", name: "Free vision-capable alias", tags: ["Vision", "Free only"] },
 ];
 
 const sectionLinks = [
@@ -510,7 +489,7 @@ function ModelsPage() {
                 ) : (
                   <ChevronDown className="size-4" />
                 )}
-                All connected models
+                All verified free models
                 <span className="text-xs font-normal text-muted-foreground">
                   ({freeModels.data.allModels.length})
                 </span>
@@ -530,7 +509,7 @@ function ModelsPage() {
                         variant={model.free ? "secondary" : "outline"}
                         className="shrink-0 text-[10px]"
                       >
-                        {model.free ? "Auto · free eligible" : "Connected · check provider pricing"}
+                        {model.free ? "Verified · $0" : "Connected · check provider pricing"}
                       </Badge>
                     </div>
                   ))}
@@ -592,7 +571,7 @@ function ModelsPage() {
                 {user && catalogModels.length ? (
                   <div>
                     <p className="mb-2 text-xs font-semibold">
-                      Live catalog · every model from your connected providers
+                      Live catalog · verified OpenRouter free chat models
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <Input
