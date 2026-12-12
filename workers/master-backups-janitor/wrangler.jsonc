@@ -1,0 +1,25 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "master-backups-janitor-worker",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": false,
+  "r2_buckets": [
+    {
+      "binding": "MASTER_BACKUPS",
+      "bucket_name": "master-backups-os"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 4 * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
+  }
+}
