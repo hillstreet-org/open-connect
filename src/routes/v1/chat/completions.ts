@@ -3,10 +3,6 @@ import { resolveFreeOnlyModel } from "@/lib/free-only-gateway";
 import { createFileRoute } from "@tanstack/react-router";
 import { OpenAutoRotationError, routeOpenAutoChat } from "@/lib/open-auto-router";
 import {
-  CLOUDFLARE_AI_UPSTREAM_NAME,
-  runCloudflareChatCompletion,
-} from "@/lib/cloudflare-ai.server";
-import {
   authenticateKey,
   gatewayError,
   hasScope,
@@ -259,29 +255,7 @@ export const Route = createFileRoute("/v1/chat/completions")({
           if (freeRoute && !streaming && Date.now() >= deadline) break;
           const { upstream, model } = route;
           try {
-            if (upstream.name === CLOUDFLARE_AI_UPSTREAM_NAME) {
-              if (streaming) {
-                lastError = {
-                  status: 400,
-                  body: {
-                    error: { message: "Cloudflare Workers AI does not support streaming." },
-                  },
-                };
-                continue;
-              }
-              const payload = await runCloudflareChatCompletion(model, {
-                messages: (body["messages"] as Array<Record<string, unknown>>) ?? [],
-              });
-              await logGatewayRequest({
-                key,
-                endpoint: "/v1/chat/completions",
-                model: requestedModel,
-                statusCode: 200,
-                upstream: upstream.name,
-                totalTokens: payload.usage.total_tokens,
-              });
-              return json(payload, 200);
-            }
+
             const response = await fetch(`${upstream.baseUrl}/chat/completions`, {
               method: "POST",
               headers: upstream.headers,
@@ -329,8 +303,8 @@ export const Route = createFileRoute("/v1/chat/completions")({
 
             if (!response.ok) {
               lastError = { status: response.status, body: result };
-              // try the next route on billing, rate-limit, 5xx, or unknown-model failures; a
-              // capability alias keeps going so its free fallback routes are always reached
+              // Try another verified free route on rate-limit, 5xx, or unknown-model failures.
+              // Capability aliases continue through the free catalog, never a paid provider.
               if (autoFree || capabilityFallback || shouldTryNextRoute(response.status)) continue;
               await logGatewayRequest({
                 key,
