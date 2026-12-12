@@ -38,7 +38,7 @@ env:
 jobs:
   # ── Build & test ──────────────────────────────────────────────────────────
   build:
-    if: github.repository == 'hillstreet-ph/open-connect'
+    if: github.repository == 'hillstreet-org/open-connect'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -81,7 +81,7 @@ jobs:
   # ── Publish ───────────────────────────────────────────────────────────────
   publish:
     if: >-
-      github.repository == 'hillstreet-ph/open-connect'
+      github.repository == 'hillstreet-org/open-connect'
       && (
         (github.event_name == 'push' && github.ref == 'refs/heads/main')
         || github.event_name == 'release'
@@ -147,6 +147,6 @@ jobs:
           platforms: linux/amd64
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.source=https://github.com/hillstreet-ph/open-connect
+            org.opencontainers.image.source=https://github.com/hillstreet-org/open-connect
           cache-from: type=gha,scope=cp-docker
           cache-to: type=gha,mode=max,scope=cp-docker

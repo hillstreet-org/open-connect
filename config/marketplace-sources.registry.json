@@ -1028,11 +1028,11 @@
     },
     {
       "id": "open-system-resources",
-      "name": "hillstreet-ph/open-system resource manifests",
+      "name": "hillstreet-org/open-system resource manifests",
       "adapter": "github_resource_tree",
-      "repository": "hillstreet-ph/open-system",
-      "url": "https://api.github.com/repos/hillstreet-ph/open-system",
-      "catalog_url": "https://github.com/hillstreet-ph/open-system",
+      "repository": "hillstreet-org/open-system",
+      "url": "https://api.github.com/repos/hillstreet-org/open-system",
+      "catalog_url": "https://github.com/hillstreet-org/open-system",
       "group": "agent-platforms",
       "required": true,
       "categories": [

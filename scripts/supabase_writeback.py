@@ -3,8 +3,10 @@
 
 The Supabase data plane (PostgREST/Storage) returns HTTP 402 for this
 project, but the Management API query endpoint accepts writes. This module
-uses only additive tables and idempotent upserts -- it never deletes or
-rewrites existing Supabase data. Token comes from the environment/dotenv.
+uses additive audit tables and idempotent upserts. For the ten explicitly
+transferred repositories only, it removes the obsolete hillstreet-ph key
+after the matching hillstreet-org row exists; unrelated rows are preserved.
+Token comes from the environment/dotenv.
 """
 import argparse
 import json
@@ -17,6 +19,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from supabase_databricks_sync import (  # noqa: E402
     SyncError, http_json, load_env_file, log, sql_literal,
+)
+from github_projects_sync import (  # noqa: E402
+    DEFAULT_ORG, DEFAULT_OLD_ORG, MIGRATED_REPOSITORIES,
 )
 
 AUDIT_TABLE = "public.databricks_sync_audit"
@@ -74,7 +79,8 @@ def audit_sql(rows, now):
     return stmts
 
 
-def github_sql(repos, now):
+def github_sql(repos, now, org=DEFAULT_ORG, old_org=DEFAULT_OLD_ORG,
+              repo_names=MIGRATED_REPOSITORIES):
     stmts = [
         "CREATE TABLE IF NOT EXISTS %s (repository text PRIMARY KEY, name text, "
         "html_url text, archived boolean, pushed_at timestamptz, synced_at timestamptz)"
@@ -91,6 +97,18 @@ def github_sql(repos, now):
             'VALUES\n  %s\nON CONFLICT ("repository") DO UPDATE SET ' 
             "name=EXCLUDED.name, html_url=EXCLUDED.html_url, archived=EXCLUDED.archived, "
             "pushed_at=EXCLUDED.pushed_at, synced_at=EXCLUDED.synced_at" % (GITHUB_TABLE, values))
+        current_names = {r.get("full_name") for r in repos if r.get("full_name")}
+        delete_pairs = [
+            (old_org + "/" + name, org + "/" + name)
+            for name in repo_names if org + "/" + name in current_names
+        ]
+        if delete_pairs:
+            conditions = " OR ".join(
+                "(old_row.repository = %s AND EXISTS (SELECT 1 FROM %s AS new_row "
+                "WHERE new_row.repository = %s))" % (lit(old), GITHUB_TABLE, lit(new))
+                for old, new in delete_pairs
+            )
+            stmts.append("DELETE FROM %s AS old_row WHERE %s" % (GITHUB_TABLE, conditions))
     return stmts
 
 
@@ -113,7 +131,7 @@ def main(argv=None):
         else:
             from github_projects_sync import fetch_repos
             repos = fetch_repos(os.environ.get("GITHUB_PERSONAL_ACCESS_TOKEN", ""),
-                                "hillstreet-ph")
+                                DEFAULT_ORG)
             sql = github_sql(repos, now)
             rows = repos
         if args.dry_run:

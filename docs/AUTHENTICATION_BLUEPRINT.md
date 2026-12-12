@@ -1,5 +1,12 @@
 # Authentication and ownership blueprint
 
+## Open Connect current authority (2026-12-12)
+
+Open Connect authentication is Clerk (development + production instances,
+Google/GitHub OAuth, Cloudflare Pages environment separation). See
+`docs/CLERK_OAUTH_SETUP.md`. The Supabase sections below are legacy for the
+other applications and no longer describe Open Connect sign-in.
+
 ## Authority
 
 - GitHub connection identity: `master-kanor`

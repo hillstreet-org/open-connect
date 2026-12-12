@@ -3,8 +3,8 @@
   "description": "Consolidated Composio inventory for open-connect.site: active auth configs (connected accounts), custom MCP apps, and published skills. Primary account: kairocasino8@gmail.com.",
   "updated": "2026-10-24",
   "primaryAccount": "kairocasino8@gmail.com",
-  "githubOrganization": "hillstreet-ph",
-  "canonicalRepository": "hillstreet-ph/open-connect",
+  "githubOrganization": "hillstreet-org",
+  "canonicalRepository": "hillstreet-org/open-connect",
   "authConfigs": {
     "model": "Composio connected accounts; Composio-managed auth with runtime connect links via COMPOSIO_MANAGE_CONNECTIONS.",
     "connectedToolkits": [
