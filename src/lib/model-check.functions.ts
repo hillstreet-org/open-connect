@@ -5,9 +5,12 @@ export const testFreeModel = createServerFn({ method: "POST" })
   .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { resolveAutoFreeRoutes, resolveUserUpstreams } = await import("@/lib/gateway.server");
-    const routes = await resolveAutoFreeRoutes(await resolveUserUpstreams(context.userId));
+    const openRouterUpstreams = (await resolveUserUpstreams(context.userId)).filter(
+      (upstream) => upstream.name === "openrouter",
+    );
+    const routes = await resolveAutoFreeRoutes(openRouterUpstreams);
     if (!routes.length)
-      throw new Error("Connect OpenRouter or a free LiteLLM model before testing.");
+      throw new Error("Connect OpenRouter or configure the server-side OpenRouter key before testing.");
     let lastStatus = 0;
     const deadline = Date.now() + 30_000;
     for (const route of routes) {
