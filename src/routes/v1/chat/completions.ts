@@ -102,8 +102,8 @@ export const Route = createFileRoute("/v1/chat/completions")({
 
         const streaming = body["stream"] === true;
 
-        // Open-Auto: free-first tiered routing with automatic rotation past
-        // rate limits, timeouts, and server errors across connected upstreams.
+        // Open-Auto: free-only routing with automatic rotation across verified
+        // OpenRouter chat models after rate limits, timeouts, and server errors.
         if (OPEN_AUTO_MODEL_KEYS.has(requestedModel)) {
           if (streaming) {
             return gatewayError(
@@ -222,14 +222,14 @@ export const Route = createFileRoute("/v1/chat/completions")({
         }));
         const routes: Array<AutoFreeRoute & { freeFallback?: boolean }> = autoFree
           ? await resolveAutoFreeRoutes(upstreams)
-          : // A capability alias tries a few paid routes, then its free fallback (added lazily
-            // below), so one request stays well inside the Workers subrequest and time limits.
+          : // A capability alias starts with the OpenRouter free router, then rotates
+            // through verified free models if that route is unavailable.
             capabilityFallback
             ? primaryRoutes.slice(0, CAPABILITY_PRIMARY_ATTEMPTS)
             : primaryRoutes;
         if (routes.length === 0 && !capabilityFallback) {
           return gatewayError(
-            "No connected OpenRouter free router or zero-cost LiteLLM model is available.",
+            "No verified zero-priced OpenRouter chat models are available.",
             503,
             "free_models_unavailable",
           );
