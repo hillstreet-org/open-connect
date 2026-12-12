@@ -104,11 +104,11 @@ def github_sql(repos, now, org=DEFAULT_ORG, old_org=DEFAULT_OLD_ORG,
         ]
         if delete_pairs:
             conditions = " OR ".join(
-                "(old.repository = %s AND EXISTS (SELECT 1 FROM %s AS current "
-                "WHERE current.repository = %s))" % (lit(old), GITHUB_TABLE, lit(new))
+                "(old_row.repository = %s AND EXISTS (SELECT 1 FROM %s AS new_row "
+                "WHERE new_row.repository = %s))" % (lit(old), GITHUB_TABLE, lit(new))
                 for old, new in delete_pairs
             )
-            stmts.append("DELETE FROM %s AS old WHERE %s" % (GITHUB_TABLE, conditions))
+            stmts.append("DELETE FROM %s AS old_row WHERE %s" % (GITHUB_TABLE, conditions))
     return stmts
 
 
