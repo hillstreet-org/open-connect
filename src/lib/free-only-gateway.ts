@@ -5,6 +5,21 @@
  */
 const FREE_ROUTER = "openrouter/free";
 
+/** Reject custom proxies so the free-only policy is enforced against OpenRouter itself. */
+export function isOfficialOpenRouterBase(baseUrl: string): boolean {
+  try {
+    const parsed = new URL(baseUrl);
+    const path = parsed.pathname.replace(/\\/+$/, "");
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname === "openrouter.ai" &&
+      (path === "" || path === "/api/v1")
+    );
+  } catch {
+    return false;
+  }
+}
+
 const FREE_ROUTER_ALIASES = new Set([
   "",
   "auto",
