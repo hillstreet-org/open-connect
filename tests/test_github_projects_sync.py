@@ -78,6 +78,18 @@ class FakeClient:
         return {"state": "SUCCEEDED", "statement_id": "s1"}
 
 
+def test_noncanonical_org_does_not_rekey(monkeypatch):
+    monkeypatch.setattr(mod, "fetch_repos", lambda *a, **k: [{"full_name": "other-org/service"}])
+    monkeypatch.setattr(mod, "count_rows", lambda *a: 1)
+    client = FakeClient()
+    summary = mod.run("tok", client, org="other-org")
+    assert summary["ok"]
+    assert summary["executed"] == ["merge"]
+    assert len(client.submitted) == 1
+    assert client.submitted[0].startswith("MERGE INTO")
+    assert "hillstreet-ph/" not in client.submitted[0]
+
+
 def test_dry_run_never_writes(monkeypatch):
     monkeypatch.setattr(mod, "fetch_repos", lambda *a, **k: [{"full_name": "o/r"}])
     result = mod.run("tok", FakeClient(), dry_run=True)
