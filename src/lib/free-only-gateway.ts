@@ -9,7 +9,7 @@ const FREE_ROUTER = "openrouter/free";
 export function isOfficialOpenRouterBase(baseUrl: string): boolean {
   try {
     const parsed = new URL(baseUrl);
-    const path = parsed.pathname.replace(/\\/+$/, "");
+    const path = parsed.pathname.replace(/\/+$/, "");
     return (
       parsed.protocol === "https:" &&
       parsed.hostname === "openrouter.ai" &&
