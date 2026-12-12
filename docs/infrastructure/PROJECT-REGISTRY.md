@@ -41,7 +41,7 @@ Do not create a resource only to make a name exist. Preserve database IDs and pr
 | Domain | `open-connect.site` |
 | GitHub | `hillstreet-org/open-connect` |
 | Pages | `open-connect-app` (`open-connect.site`, `www`, `app`, `admin`, `dev`) |
-| Workers | `open-connect-api`, `open-connect-mcp-auth-gateway`, `open-connect-status`, `open-connect-edge`, `open-connect-hooks-worker`, `open-connect-api-staging`, `open-connect-agents-staging` |
+| Workers | `open-connect-api`, `open-connect-mcp-auth-gateway`, `open-connect-status-worker`, `open-connect-edge`, `open-connect-hooks-worker`, `open-connect-api-staging`, `open-connect-agents-staging` |
 | R2 | `open-connect-os` |
 | KV | `open-connect-wk` (`f4224065e31949268604c2c2b70b9aa1`), `open-connect-cache-wk`, `open-connect-cache-staging-wk` |
 | D1 | `open-connect-db` (`6505f1b0-e4f0-4eed-9c41-2d78c3285b0b`), `open-connect-db-staging` (`84f6127c-4d6c-41b9-9217-a29555c2df24`) |
@@ -62,8 +62,8 @@ Subdomain health (curl, 2026-12-13):
 | `api.open-connect.site` | 200 | Railway origin `dofjgvig.up.railway.app` |
 | `mcp.open-connect.site/` | 404 | root has no handler; `/.well-known/oauth-protected-resource/mcp` returns 200 |
 | `hooks.open-connect.site` | 200 | `open-connect-hooks-worker` v1.0.0 JSON |
-| `docs.open-connect.site` | 522 / no response | **broken**: DNS placeholder with no Worker behind it |
-| `status.open-connect.site` | 200 | `open-connect-status` |
+| `status.open-connect.site` | 200 | `open-connect-status-worker` (cut over 2026-12-13; old `open-connect-status` kept for rollback) |
+| `docs.open-connect.site` | removed | dead AAAA placeholder deleted 2026-12-13; attach after the docs destination is confirmed (record saved in `~/backups/dns-docs-open-connect-2026-12-13.json`) |
 
 ### open-box
 
