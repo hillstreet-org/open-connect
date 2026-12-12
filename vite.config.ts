@@ -27,10 +27,4 @@ export default defineConfig({
     // Custom SSR entry with OAuth well-known + error page handling.
     server: { entry: "server" },
   },
-  nitro: {
-    // Avoid reserved "ASSETS" binding name in Cloudflare Pages
-    cloudflare: {
-      assetsBinding: "OC_ASSETS",
-    },
-  },
 });
