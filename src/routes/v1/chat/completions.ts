@@ -1,5 +1,5 @@
 import { modelForUpstream } from "@/lib/model-provider-state";
-import { resolveFreeOnlyModel } from "@/lib/free-only-gateway";
+import { isOfficialOpenRouterBase, resolveFreeOnlyModel } from "@/lib/free-only-gateway";
 import { createFileRoute } from "@tanstack/react-router";
 import { OpenAutoRotationError, routeOpenAutoChat } from "@/lib/open-auto-router";
 import {
@@ -68,7 +68,7 @@ export const Route = createFileRoute("/v1/chat/completions")({
         }
 
         const upstreams = (await resolveUserUpstreams(key.userId)).filter(
-          (upstream) => upstream.name === "openrouter",
+          (upstream) => upstream.name === "openrouter" && isOfficialOpenRouterBase(upstream.baseUrl),
         );
         if (upstreams.length === 0) {
           return gatewayError("Model gateway is not configured.", 503, "upstream_unavailable");
