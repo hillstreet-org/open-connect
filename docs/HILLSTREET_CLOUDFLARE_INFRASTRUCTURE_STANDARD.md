@@ -12,6 +12,7 @@ This standard governs the shared Cloudflare architecture for:
 - `open-connect`
 - `open-box`
 - `open-trade`
+- `open-teleset`
 - `hillstreet`
 - `fsmarketing`
 - `master-kanor-case`
@@ -74,6 +75,7 @@ Cloudflare resource constraints:
 | Open Connect | `open-connect.site` | `open-connect-os` | `open-connect-wk` | `open-connect-db` | Central owner admin and customer app |
 | Open Box | `open-box.space` | `open-box-os` | Only if needed | Only if needed | No separate owner portal by default |
 | Open Trade | `hoopstreet.space` | Existing `open-trade-os` | Only if needed | Existing `open-trade-db` | No separate owner portal by default |
+| Open Teleset | `open-teleset.site` | Target `open-teleset-os` (not yet provisioned); legacy `open-teleset` bucket has two health-test objects | Existing `open-teleset-wk` and `open-teleset-cache-wk` | Existing `open-teleset-db` has only `_cf_KV`; no application D1 need verified | No separate owner portal by default |
 | HillStreet | `hillstreet.space` | `hillstreet-os` plus central backups | Existing purpose-specific namespaces | `hillstreet-db` | No separate owner portal by default |
 | FSMarketing | `fsmarketing.pro` | `fsmarketing-os` | Only if needed | Existing `fsmarketing-db`; verify actual application use | No separate owner portal by default |
 | Master Kanor Case | `masterkanorcase.online` | `master-kanor-case-os` plus central backups | Existing purpose-specific namespace | Preserve existing database IDs; production source-of-truth migration is separate | No separate owner portal by default |
@@ -93,6 +95,7 @@ master-backups-os/
 ├── open-connect-os/
 ├── open-box-os/
 ├── open-trade-os/
+├── open-teleset-os/
 ├── hillstreet-os/
 ├── fsmarketing-os/
 └── master-kanor-case-os/
@@ -145,6 +148,8 @@ For each resource:
   - `hillstreet-cache-wk`
   - `hillstreet-identity-wk`
   - `master-kanor-case-cache-wk`
+  - `open-teleset-wk`
+  - `open-teleset-cache-wk`
 - New APAC Standard R2 buckets were created and read back successfully:
   - `open-connect-os`
   - `open-box-os`
@@ -152,6 +157,7 @@ For each resource:
   - `fsmarketing-os`
   - `master-kanor-case-os`
 - Existing `open-trade-os` and `master-backups-os` buckets were preserved.
+- `open-teleset-os` is not yet present; the legacy `open-teleset` bucket exists in ENAM and contains only two small health-test objects.
 - Empty-prefix bootstrap manifests were written and verified in `master-backups-os` for Open Connect, Open Box, HillStreet, FSMarketing, and Master Kanor Case. These manifests explicitly record that source data has not yet been migrated.
 - `admin.open-connect.site` is already attached and active on `open-connect-app`.
 - `app.open-connect.site` was attached to `open-connect-app` and its proxied CNAME to `open-connect-app.pages.dev` was created. Cloudflare domain validation is active and verified.
@@ -159,9 +165,14 @@ For each resource:
 ### Outstanding migration work
 
 - Copy existing objects from legacy R2 buckets into the new project buckets or central backup prefixes; verify checksums and restore before changing bindings.
+- The current Pages account-wide list endpoint returns HTTP 500; individual project reads verify `open-connect-app`, `open-box-app`, `hillstreet-app`, and legacy `master-kanor-case-app`. The Open Box apex domain is not attached to `open-box-app`.
+- Open Trade remains on `hoopstreet.space`; it is Railway-hosted and must not be moved to Pages or D1 without an application-level requirement.
+- FSMarketing remains Railway-hosted; `fsmarketing-db` currently contains only `_cf_KV`, so do not treat it as a production application database.
+- Open Teleset's D1 database contains only `_cf_KV`; its application currently relies on the existing Worker/R2/KV and external backend configuration.
 - The existing HillStreet backup bucket contains production backup objects and must remain intact until migration is verified.
 - Reconcile the HillStreet Worker configuration that references a missing `hillstreet-business-files` bucket.
-- Reconcile the backup Worker binding that references a missing KV namespace ID.
+- Reconcile the backup Worker binding `KV_BOX_AI_CONFIG`, which points to a namespace ID that returns 404; Open Box currently has no verified application KV requirement, so do not create a replacement namespace solely to satisfy this stale backup target.
+- Reconcile Open Teleset's Worker bindings: `open-teleset` exists, but `open-teleset-assets` and `open-teleset-prod` return 404. Inspect key-prefix usage before consolidating those bindings into `open-teleset-os`.
 - Reconcile the existing Open Connect Pages custom-domain validation for `app.open-connect.site`.
 - Add `hooks.open-connect.site` only after the webhook receiver is identified and security-tested.
 - Add `docs.open-connect.site` only after the existing GitBook/docs destination is confirmed.
@@ -183,4 +194,4 @@ A project is considered migrated only when:
 - No required paid dependency was disabled and no unapproved paid service was enabled.
 - Old resources are retained until the rollback window closes, then verified empty and unused before retirement.
 
-**Current status:** initial naming and resource provisioning are complete for the verified KV/R2 subset; full six-project migration and production cutover are not yet complete.
+**Current status:** initial naming and resource provisioning are complete for the verified KV/R2 subset; Open Teleset is added to the seven-project scope but its R2 binding consolidation remains open. Central backup data is partially populated, but project restore tests, billing verification, and production cutovers are not complete.
