@@ -12,6 +12,7 @@ This standard governs the shared Cloudflare architecture for:
 - `open-connect`
 - `open-box`
 - `open-trade`
+- `open-teleset`
 - `hillstreet`
 - `fsmarketing`
 - `master-kanor-case`
@@ -74,6 +75,7 @@ Cloudflare resource constraints:
 | Open Connect | `open-connect.site` | `open-connect-os` | `open-connect-wk` | `open-connect-db` | Central owner admin and customer app |
 | Open Box | `open-box.space` | `open-box-os` | Only if needed | Only if needed | No separate owner portal by default |
 | Open Trade | `hoopstreet.space` | Existing `open-trade-os` | Only if needed | Existing `open-trade-db` | No separate owner portal by default |
+| Open Teleset | `open-teleset.site` | Existing `open-teleset` binding; target `open-teleset-os` after copy and restore | `open-teleset-wk` and `open-teleset-cache-wk` | `open-teleset-db` exists; its production consumer is unverified | No separate owner portal by default |
 | HillStreet | `hillstreet.space` | `hillstreet-os` plus central backups | Existing purpose-specific namespaces | `hillstreet-db` | No separate owner portal by default |
 | FSMarketing | `fsmarketing.pro` | `fsmarketing-os` | Only if needed | Existing `fsmarketing-db`; verify actual application use | No separate owner portal by default |
 | Master Kanor Case | `masterkanorcase.online` | `master-kanor-case-os` plus central backups | Existing purpose-specific namespace | Preserve existing database IDs; production source-of-truth migration is separate | No separate owner portal by default |
@@ -93,6 +95,7 @@ master-backups-os/
 ├── open-connect-os/
 ├── open-box-os/
 ├── open-trade-os/
+├── open-teleset-os/
 ├── hillstreet-os/
 ├── fsmarketing-os/
 └── master-kanor-case-os/
@@ -107,7 +110,8 @@ Backup policy:
 - Preserve source objects until destination checksums and restore tests pass.
 - Use least-privilege project-specific access.
 - Never copy plaintext secret values into backups.
-- Keep private case/evidence backups isolated from public marketing and general project artifacts.
+- Keep private case evidence and Open Teleset Telegram session material separate from general-purpose project backups. An R2 key prefix provides naming, and the bucket or a scoped service must enforce access.
+- For new automated snapshots, scope retention to the writer’s verified snapshot prefix. Preserve the newest verified restore points and exclude initialization records, historical imports, source releases, and private archives from generic expiration.
 - Do not claim a prefix is a completed backup until actual source data has been copied and verified.
 
 ## 6. Free-first service policy
@@ -160,9 +164,10 @@ For each resource:
 
 - Copy existing objects from legacy R2 buckets into the new project buckets or central backup prefixes; verify checksums and restore before changing bindings.
 - The existing HillStreet backup bucket contains production backup objects and must remain intact until migration is verified.
-- Reconcile the HillStreet Worker configuration that references a missing `hillstreet-business-files` bucket.
+- Verify the HillStreet operations Worker can restore daily data and files from the central bucket. The production `FILES` binding now points to `hillstreet-os` (HillStreet PR #162).
 - Reconcile the backup Worker binding that references a missing KV namespace ID.
-- Reconcile the existing Open Connect Pages custom-domain validation for `app.open-connect.site`.
+- Verify Clerk customer sign-in and owner enforcement through the active Open Connect custom domains.
+- Open Teleset uses the existing `open-teleset-dashboard` Pages project for its public shell, with a separate `open-teleset` Worker for runtime routes. The deployed Worker still declares `open-teleset-prod` and `open-teleset-assets`, which currently return 404 in the account R2 inventory. Confirm their application consumers before changing those bindings. Keep the live `open-teleset` bucket and both KV namespace IDs until parity is proven.
 - Add `hooks.open-connect.site` only after the webhook receiver is identified and security-tested.
 - Add `docs.open-connect.site` only after the existing GitBook/docs destination is confirmed.
 - Keep the existing API origin and MCP routes until their replacements have passed parity tests.
@@ -183,4 +188,4 @@ A project is considered migrated only when:
 - No required paid dependency was disabled and no unapproved paid service was enabled.
 - Old resources are retained until the rollback window closes, then verified empty and unused before retirement.
 
-**Current status:** initial naming and resource provisioning are complete for the verified KV/R2 subset; full six-project migration and production cutover are not yet complete.
+**Current status:** initial naming and resource provisioning are complete for the verified KV/R2 subset; the seven-project rollout remains in progress.
