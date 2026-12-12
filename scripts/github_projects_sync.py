@@ -15,7 +15,7 @@ from supabase_databricks_sync import (  # noqa: E402
     DatabricksClient, SyncError, dqid, http_json, load_env_file, log, sql_literal,
 )
 
-DEFAULT_ORG = "hillstreet-ph"
+DEFAULT_ORG = "hillstreet-org"
 # The Databricks metastore is at its table quota, so the GitHub inventory is
 # upserted as tagged rows in the existing governed project registry instead of
 # creating another table. `schema_name='github_org'` marks these rows.

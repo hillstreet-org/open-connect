@@ -11,8 +11,8 @@ from supabase_databricks_sync import SyncError
 
 def test_normalise_maps_github_fields():
     row = mod.normalise({
-        "full_name": "hillstreet-ph/open-connect", "name": "open-connect",
-        "html_url": "https://github.com/hillstreet-ph/open-connect",
+        "full_name": "hillstreet-org/open-connect", "name": "open-connect",
+        "html_url": "https://github.com/hillstreet-org/open-connect",
         "description": "desc", "default_branch": "main", "language": "Python",
         "topics": ["a", "b"], "private": False, "archived": False,
         "disabled": False, "fork": False, "created_at": "2026-01-01T00:00:00Z",
@@ -21,7 +21,7 @@ def test_normalise_maps_github_fields():
         "license": {"spdx_id": "MIT"},
     }, "2026-11-17T00:00:00+00:00")
     mapped = dict(zip(mod.COLUMNS, row))
-    assert mapped["repository"] == "hillstreet-ph/open-connect"
+    assert mapped["repository"] == "hillstreet-org/open-connect"
     assert mapped["schema_name"] == "github_org"
     assert mapped["environment"] == "github"
     assert mapped["enabled"] is True
@@ -30,7 +30,7 @@ def test_normalise_maps_github_fields():
 
 def test_fetch_repos_requires_token_and_valid_org():
     with pytest.raises(SyncError, match="not set"):
-        mod.fetch_repos("", "hillstreet-ph", http=lambda *a, **k: [])
+        mod.fetch_repos("", "hillstreet-org", http=lambda *a, **k: [])
     with pytest.raises(SyncError, match="invalid GitHub"):
         mod.fetch_repos("tok", "org/../evil", http=lambda *a, **k: [])
 

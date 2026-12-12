@@ -254,7 +254,7 @@ def resolve_expected_sha(value: str) -> str:
         return value.strip()
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
-    repo = os.environ.get("GITHUB_REPOSITORY") or "hillstreet-ph/open-connect"
+    repo = os.environ.get("GITHUB_REPOSITORY") or "hillstreet-org/open-connect"
     if not token:
         raise SystemExit(
             "verify: --expected-sha auto needs GITHUB_TOKEN (or GH_TOKEN) to read main HEAD"

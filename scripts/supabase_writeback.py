@@ -113,7 +113,7 @@ def main(argv=None):
         else:
             from github_projects_sync import fetch_repos
             repos = fetch_repos(os.environ.get("GITHUB_PERSONAL_ACCESS_TOKEN", ""),
-                                "hillstreet-ph")
+                                "hillstreet-org")
             sql = github_sql(repos, now)
             rows = repos
         if args.dry_run:
