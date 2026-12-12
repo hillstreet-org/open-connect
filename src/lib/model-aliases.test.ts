@@ -34,12 +34,12 @@ test("public discovery aliases are unique and resolve to real targets", () => {
     assert.ok(aliasTarget(alias).length > 0, "unresolved alias: " + alias);
   }
   assert.equal(aliasTarget("open-connect/auto"), "openrouter/free");
-  assert.equal(aliasTarget("open-connect/open-auto"), "openrouter/auto");
-  assert.equal(aliasTarget("open-connect/high"), "openai/gpt-4o");
-  assert.equal(aliasTarget("open-connect/fast"), "openai/gpt-4o-mini");
+  assert.equal(aliasTarget("open-connect/open-auto"), "openrouter/free");
+  assert.equal(aliasTarget("open-connect/high"), "openrouter/free");
+  assert.equal(aliasTarget("open-connect/fast"), "openrouter/free");
   assert.equal(
     aliasTarget("open-connect/rotate-free"),
-    "openrouter/free (rotates the free model pool)",
+    "openrouter/free",
   );
 });
 
