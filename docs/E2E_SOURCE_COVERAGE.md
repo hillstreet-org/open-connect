@@ -30,3 +30,13 @@ desktop-local agent state. An OpenAI API key and a CLAWHUB token exist as
 secrets but they are not consented access to chat history or drive files.
 These cannot be synced truthfully until the relevant account/connector is
 authorised. No placeholder rows are created for them.
+
+
+## 2026-12-12 organization migration addendum
+
+The canonical GitHub inventory sync now targets `hillstreet-org`. The ten transferred
+repositories are re-keyed from their previous owner-qualified deterministic UUIDs
+before the upsert, so the existing Databricks rows are updated rather than duplicated.
+The remaining `hillstreet-ph` inventory rows are preserved and excluded from the
+current-organization row-count check. The write-back continues to publish only the
+canonical `hillstreet-org` inventory.

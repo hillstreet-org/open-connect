@@ -40,6 +40,17 @@ def test_fetch_repos_rejects_unpaged_large_orgs():
         mod.fetch_repos("tok", "org", http=lambda *a, **k: [{}] * 100)
 
 
+def test_rekey_sql_updates_only_the_ten_transferred_repository_identities():
+    sql = mod.rekey_sql(mod.DEFAULT_TARGET)
+    assert len(mod.MIGRATED_REPOSITORIES) == 10
+    assert "hillstreet-ph/open-connect" in sql
+    assert "hillstreet-org/open-connect" in sql
+    assert "hillstreet-ph/master-kanor-case" in sql
+    assert "hillstreet-org/master-kanor-case" in sql
+    assert "WHERE `schema_name` = 'github_org'" in sql
+    assert "AND `repository` IN (" in sql
+
+
 def test_merge_sql_covers_every_column_without_self_reference():
     stage = mod.stage_sql([mod.normalise({"full_name": "o/r"}, "t")])
     sql = mod.merge_sql(mod.DEFAULT_TARGET, stage)
@@ -78,8 +89,9 @@ def test_live_run_merges_without_creating_a_table(monkeypatch):
     monkeypatch.setattr(mod, "count_rows", lambda *a: 1)
     client = FakeClient(exists=False)
     summary = mod.run("tok", client)
-    assert summary["ok"] and summary["executed"] == ["merge"]
-    assert client.submitted[0].startswith("MERGE INTO")
+    assert summary["ok"] and summary["executed"] == ["rekey", "merge"]
+    assert client.submitted[0].startswith("UPDATE")
+    assert client.submitted[1].startswith("MERGE INTO")
     assert "CREATE TABLE" not in client.submitted[0]
 
 
@@ -87,4 +99,4 @@ def test_merge_is_idempotent_for_existing_table(monkeypatch):
     monkeypatch.setattr(mod, "fetch_repos", lambda *a, **k: [{"full_name": "o/r"}])
     monkeypatch.setattr(mod, "count_rows", lambda *a: 1)
     client = FakeClient(exists=True)
-    assert mod.run("tok", client)["executed"] == ["merge"]
+    assert mod.run("tok", client)["executed"] == ["rekey", "merge"]

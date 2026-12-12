@@ -16,6 +16,11 @@ from supabase_databricks_sync import (  # noqa: E402
 )
 
 DEFAULT_ORG = "hillstreet-org"
+DEFAULT_OLD_ORG = "hillstreet-ph"
+MIGRATED_REPOSITORIES = (
+    "open-connect", "open-box", "open-trade", "open-teleset", "open-tgate",
+    "open-system", "open-claw", "hillstreet", "fsmarketing", "master-kanor-case",
+)
 # The Databricks metastore is at its table quota, so the GitHub inventory is
 # upserted as tagged rows in the existing governed project registry instead of
 # creating another table. `schema_name='github_org'` marks these rows.
@@ -79,10 +84,34 @@ def merge_sql(target, stage):
             % (dqid(target), stage, updates, cols, vals))
 
 
-def count_rows(client, target):
+def rekey_sql(target, org=DEFAULT_ORG, old_org=DEFAULT_OLD_ORG,
+              repo_names=MIGRATED_REPOSITORIES):
+    """Re-key only the ten transferred repositories, preserving other old-org rows."""
+    import uuid
+    mappings = []
+    for name in repo_names:
+        old_full = old_org + "/" + name
+        new_full = org + "/" + name
+        old_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/" + old_full))
+        new_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/" + new_full))
+        mappings.append((old_full, new_full, new_id))
+    if not mappings:
+        return None
+    id_cases = " ".join("WHEN %s THEN %s" % (sql_literal(old), sql_literal(new_id))
+                        for old, _new, new_id in mappings)
+    repo_cases = " ".join("WHEN %s THEN %s" % (sql_literal(old), sql_literal(new))
+                          for old, new, _new_id in mappings)
+    old_names = ", ".join(sql_literal(old) for old, _new, _new_id in mappings)
+    return ("UPDATE %s SET `id` = CASE `repository` %s ELSE `id` END, "
+            "`repository` = CASE `repository` %s ELSE `repository` END, "
+            "`updated_at` = current_timestamp() "
+            "WHERE `schema_name` = 'github_org' AND `repository` IN (%s)"
+            % (dqid(target), id_cases, repo_cases, old_names))
+
+def count_rows(client, target, org=DEFAULT_ORG):
     """Read a row count via the SQL API (submit() discards result rows)."""
-    body = {"statement": ("SELECT count(*) FROM %s WHERE `schema_name` = 'github_org'"
-                          % dqid(target)),
+    body = {"statement": ("SELECT count(*) FROM %s WHERE `schema_name` = 'github_org' AND `repository` LIKE %s"
+                          % (dqid(target), sql_literal(org + "/%"))),
             "warehouse_id": client.warehouse_id, "wait_timeout": "30s"}
     response = client.http(client.statements_url, method="POST",
                            headers=client.headers, body=body, timeout=client.timeout)
@@ -103,7 +132,7 @@ def run(token, client, org=DEFAULT_ORG, target=DEFAULT_TARGET, dry_run=False):
     rows = [normalise(r, __import__("datetime").datetime.now(
         __import__("datetime").timezone.utc).isoformat()) for r in repos]
     stage = stage_sql(rows) if rows else None
-    statements = [("merge", merge_sql(target, stage))] if stage else []
+    statements = [("rekey", rekey_sql(target, org)), ("merge", merge_sql(target, stage))] if stage else []
     if dry_run:
         log("github_projects_dry_run", org=org, repos=len(rows),
             statements=[k for k, _ in statements])
@@ -113,7 +142,7 @@ def run(token, client, org=DEFAULT_ORG, target=DEFAULT_TARGET, dry_run=False):
         outcome = client.submit(sql)
         executed.append({"kind": kind, "state": outcome.get("state"),
                          "statement_id": outcome.get("statement_id")})
-    count = count_rows(client, target)
+    count = count_rows(client, target, org)
     ok = count == len(rows)
     summary = {"ok": ok, "org": org, "repos": len(rows), "target_rows": count,
                "executed": [e["kind"] for e in executed]}
