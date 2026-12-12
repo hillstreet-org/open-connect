@@ -31,7 +31,7 @@ import {
   testAiProviderCredential,
 } from "@/lib/connections.functions";
 import { listFreeModels } from "@/lib/model-catalog.functions";
-import { AI_GATEWAY_PROVIDERS, AI_GATEWAY_PROVIDER_IDS } from "@/lib/ai-gateway-providers";
+import { AI_GATEWAY_PROVIDERS } from "@/lib/ai-gateway-providers";
 import { ALIAS_GROUPS, aliasTarget } from "@/lib/model-aliases";
 import { GATEWAY_TOOLS, GATEWAY_TOOLS_USAGE } from "@/lib/gateway-tools";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/_authenticated/models")({
   component: ModelsPage,
 });
 
-const gatewayProviders = AI_GATEWAY_PROVIDER_IDS;
+const gatewayProviders = gatewayProviders.filter((provider) => provider.id === "openrouter");
 
 const featuredModels = [
   {
@@ -88,7 +88,7 @@ const featuredModels = [
 const sectionLinks = [
   { id: "client", label: "Point any client here" },
   { id: "free-models", label: "Free models · Auto default" },
-  { id: "provider-credentials", label: "AI provider credentials" },
+  { id: "provider-credentials", label: "OpenRouter API key" },
 ];
 
 function copyToClipboard(value: string, label: string) {
@@ -185,7 +185,7 @@ function ModelsPage() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [modelQuery, setModelQuery] = useState("");
   const [ownerFilter, setOwnerFilter] = useState("all");
-  const [freeOnly, setFreeOnly] = useState(false);
+  const [freeOnly, setFreeOnly] = useState(true);
   const disconnectFn = useServerFn(disconnectApp);
   const [connectionId, setConnectionId] = useState<string | null>(null);
   const [accountLabel, setAccountLabel] = useState("AI Gateway");
@@ -222,7 +222,7 @@ function ModelsPage() {
       (provider) => modelProviderState(connections.data ?? [], provider.id).needsReconnect,
     ).map((provider) => provider.id),
   );
-  function openProvider(provider: (typeof AI_GATEWAY_PROVIDERS)[number], id: string | null = null) {
+  function openProvider(provider: (typeof gatewayProviders)[number], id: string | null = null) {
     const account = (connections.data ?? []).find((item) => item.id === id);
     providerTest.reset();
     setActiveProvider(provider.id);
@@ -244,7 +244,7 @@ function ModelsPage() {
   });
   const configureMutation = useMutation({
     mutationFn: () => {
-      const provider = AI_GATEWAY_PROVIDERS.find((item) => item.id === activeProvider);
+      const provider = gatewayProviders.find((item) => item.id === activeProvider);
       if (!provider) throw new Error("Choose an AI provider");
       return configureFn({
         data: {
@@ -279,10 +279,9 @@ function ModelsPage() {
       </Badge>
       <h1 className="text-2xl font-semibold sm:text-3xl">AI Gateway</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-        One gateway for OpenAI, Claude, Gemini, Grok and the full OpenRouter catalog. Auto routing
-        uses free models first, rotates automatically when limits are hit, and falls back to paid or
-        subscription models. Provider secrets stay on the server; clients only use an Open-Connect
-        key.
+        One OpenAI-compatible gateway for OpenRouter's live free-model catalog. Only verified
+        zero-priced chat models are available; paid model IDs and paid fallbacks are blocked.
+        Provider credentials stay on the server, and clients use only an Open-Connect key.
       </p>
 
       <nav aria-label="Gateway sections" className="mt-6 flex gap-2 overflow-x-auto pb-1">
@@ -354,9 +353,8 @@ function ModelsPage() {
               </Button>
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Authenticated GET /v1/models returns managed aliases plus every model from the
-              connected OpenRouter credential (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek,
-              xAI, …).
+              Authenticated GET /v1/models returns free-only aliases plus chat models verified at
+              zero input, output, and additional pricing from the live OpenRouter catalog.
             </p>
           </div>
         </CardContent>
@@ -371,10 +369,9 @@ function ModelsPage() {
               </CardTitle>
               <CardDescription className="mt-1 max-w-3xl">
                 Use <span className="font-mono text-primary">open-connect/auto</span> for all
-                projects and clients. It routes through your connected OpenRouter free-model router,
-                then tries only provider free endpoints, Ollama free-plan models, and LiteLLM models
-                explicitly priced at zero. The list refreshes automatically every minute; other
-                connected models appear below and may cost money according to the provider.
+                projects and clients. It routes only through OpenRouter's free-model router and its
+                verified zero-priced chat catalog. The list refreshes every minute. Paid models,
+                non-free models, and paid fallback routes are blocked.
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -652,7 +649,7 @@ function ModelsPage() {
                               variant={model.free ? "secondary" : "outline"}
                               className="shrink-0 text-[10px]"
                             >
-                              {model.free ? "Auto · free eligible" : "Provider pricing"}
+                              {model.free ? "Verified · $0" : "Not available"}
                             </Badge>
                           </div>
                         ))
@@ -665,8 +662,7 @@ function ModelsPage() {
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    Sign in to browse the live catalog: managed aliases plus every model from your
-                    connected providers, free and paid, in real time.
+                    Connect OpenRouter to browse its live catalog of verified zero-priced chat models.
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">
@@ -743,12 +739,10 @@ function ModelsPage() {
             {aliasesOpen ? (
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground">
-                  Pyramid routing. Open-Auto is the default: it inspects the task prompt and tool
-                  request, picks the right model automatically, uses free models first, rotates when
-                  a limit is hit, escalates to paid or subscription models for deep or professional
-                  work, and can delegate to multiple models in parallel for faster execution.
-                  Specialist and short aliases pin a specific route when you need full control. Each
-                  card shows the exact model the alias routes to; tap any card to copy it.
+                  Free-only routing. Open-Auto uses the OpenRouter free router and verified zero-priced
+                  chat models. It may rotate among free routes when a provider is unavailable. Paid
+                  models and subscription-based fallbacks are disabled. Every managed alias resolves
+                  to the free router; tap any card to copy an alias.
                 </p>
                 {ALIAS_GROUPS.map((group) => (
                   <div key={group.tier}>
@@ -782,7 +776,7 @@ function ModelsPage() {
         id="provider-credentials"
         className="mt-6 flex flex-wrap scroll-mt-16 items-center justify-between gap-3"
       >
-        <h2 className="text-base font-semibold">AI provider credentials</h2>
+        <h2 className="text-base font-semibold">OpenRouter API key</h2>
         {user && isAdmin ? (
           <Button
             size="sm"
@@ -797,15 +791,12 @@ function ModelsPage() {
         ) : null}
       </div>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Connect compatible model APIs here to load their model catalogs into the gateway. Connected
-        providers are fetched in real time, free and paid. Auto uses only provider models explicitly
-        marked free or configured at zero cost first, then rotates to other models automatically
-        when limits are hit; named paid models remain available through the gateway and follow the
-        provider's billing. Accounts already connected in Composio are imported with Sync from
-        Composio; provider API keys are added directly on each card.
+        Connect your OpenRouter API key to load its live free-model catalog. The gateway verifies
+        zero pricing before exposing a chat model and rejects paid model IDs. No other provider or
+        paid fallback is used by this gateway. Store the key in the protected server-side connection.
       </p>
       <div className="mt-5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
-        {AI_GATEWAY_PROVIDERS.map((provider) => {
+        {gatewayProviders.map((provider) => {
           const providerState = modelProviderState(connections.data ?? [], provider.id);
           return (
             <Card key={provider.id} className="flex flex-col gap-1.5 p-2">
