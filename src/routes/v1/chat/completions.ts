@@ -137,13 +137,7 @@ export const Route = createFileRoute("/v1/chat/completions")({
                   throw Object.assign(unbound, { status: 400 });
                 }
                 try {
-                  if (upstream.name === CLOUDFLARE_AI_UPSTREAM_NAME) {
-                    return await runCloudflareChatCompletion(modelId, {
-                      messages: (body["messages"] as Array<Record<string, unknown>>) ?? [],
-                      ...(autoTemperature !== undefined ? { temperature: autoTemperature } : {}),
-                      ...(autoMaxTokens !== undefined ? { max_tokens: autoMaxTokens } : {}),
-                    });
-                  }
+
                   const response = await fetch(`${upstream.baseUrl}/chat/completions`, {
                     method: "POST",
                     headers: upstream.headers,
@@ -207,9 +201,7 @@ export const Route = createFileRoute("/v1/chat/completions")({
         }
 
         const autoFree = isAutoFreeModel(requestedModel);
-        const routableUpstreams = autoFree
-          ? upstreams
-          : upstreams.filter((upstream) => upstream.name !== CLOUDFLARE_AI_UPSTREAM_NAME);
+        const routableUpstreams = upstreams;
         const capabilityFallback =
           !autoFree && !streaming && CAPABILITY_ALIASES.has(requestedModel.toLowerCase());
         const primaryRoutes = routableUpstreams.map((upstream) => ({
