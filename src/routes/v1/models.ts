@@ -9,7 +9,7 @@ import {
   resolveAutoFreeRoutes,
   resolveUserUpstreams,
 } from "@/lib/gateway.server";
-import { freeOnlyModelIds } from "@/lib/free-only-gateway";
+import { freeOnlyModelIds, isOfficialOpenRouterBase } from "@/lib/free-only-gateway";
 
 export const Route = createFileRoute("/v1/models")({
   server: {
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/v1/models")({
         }
 
         const configured = (await resolveUserUpstreams(key.userId)).filter(
-          (upstream) => upstream.name === "openrouter",
+          (upstream) => upstream.name === "openrouter" && isOfficialOpenRouterBase(upstream.baseUrl),
         );
         if (configured.length === 0) {
           return gatewayError(
