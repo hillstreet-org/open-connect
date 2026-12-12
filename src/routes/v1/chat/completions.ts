@@ -68,7 +68,8 @@ export const Route = createFileRoute("/v1/chat/completions")({
         }
 
         const upstreams = (await resolveUserUpstreams(key.userId)).filter(
-          (upstream) => upstream.name === "openrouter" && isOfficialOpenRouterBase(upstream.baseUrl),
+          (upstream) =>
+            upstream.name === "openrouter" && isOfficialOpenRouterBase(upstream.baseUrl),
         );
         if (upstreams.length === 0) {
           return gatewayError("Model gateway is not configured.", 503, "upstream_unavailable");
@@ -137,7 +138,6 @@ export const Route = createFileRoute("/v1/chat/completions")({
                   throw Object.assign(unbound, { status: 400 });
                 }
                 try {
-
                   const response = await fetch(`${upstream.baseUrl}/chat/completions`, {
                     method: "POST",
                     headers: upstream.headers,
@@ -247,7 +247,6 @@ export const Route = createFileRoute("/v1/chat/completions")({
           if (freeRoute && !streaming && Date.now() >= deadline) break;
           const { upstream, model } = route;
           try {
-
             const response = await fetch(`${upstream.baseUrl}/chat/completions`, {
               method: "POST",
               headers: upstream.headers,

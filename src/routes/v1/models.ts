@@ -24,7 +24,8 @@ export const Route = createFileRoute("/v1/models")({
         }
 
         const configured = (await resolveUserUpstreams(key.userId)).filter(
-          (upstream) => upstream.name === "openrouter" && isOfficialOpenRouterBase(upstream.baseUrl),
+          (upstream) =>
+            upstream.name === "openrouter" && isOfficialOpenRouterBase(upstream.baseUrl),
         );
         if (configured.length === 0) {
           return gatewayError(

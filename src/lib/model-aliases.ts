@@ -90,7 +90,10 @@ export const ALIAS_GROUPS: AliasGroup[] = [
       { alias: "open-connect/cheap", body: "Compatibility alias · resolves to the free router" },
       { alias: "open-connect/balanced", body: "Compatibility alias · resolves to the free router" },
       { alias: "open-connect/coding", body: "Compatibility alias · resolves to the free router" },
-      { alias: "open-connect/reasoning", body: "Compatibility alias · resolves to the free router" },
+      {
+        alias: "open-connect/reasoning",
+        body: "Compatibility alias · resolves to the free router",
+      },
       { alias: "open-connect/vision", body: "Compatibility alias · resolves to the free router" },
       { alias: "high", body: "Compatibility alias · free router" },
       { alias: "deep", body: "Compatibility alias · free router" },

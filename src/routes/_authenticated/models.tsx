@@ -57,11 +57,31 @@ export const Route = createFileRoute("/_authenticated/models")({
 const gatewayProviders = AI_GATEWAY_PROVIDERS.filter((provider) => provider.id === "openrouter");
 
 const featuredModels = [
-  { id: "openrouter/free", name: "OpenRouter automatic free router", tags: ["Chat", "Automatic", "$0"] },
-  { id: "open-connect/auto", name: "Open-Connect default free router", tags: ["Chat", "Automatic", "$0"] },
-  { id: "open-connect/coding", name: "Compatibility alias · free router", tags: ["Compatibility", "$0"] },
-  { id: "open-connect/reasoning", name: "Compatibility alias · free router", tags: ["Compatibility", "$0"] },
-  { id: "open-connect/vision", name: "Compatibility alias · free router", tags: ["Compatibility", "$0"] },
+  {
+    id: "openrouter/free",
+    name: "OpenRouter automatic free router",
+    tags: ["Chat", "Automatic", "$0"],
+  },
+  {
+    id: "open-connect/auto",
+    name: "Open-Connect default free router",
+    tags: ["Chat", "Automatic", "$0"],
+  },
+  {
+    id: "open-connect/coding",
+    name: "Compatibility alias · free router",
+    tags: ["Compatibility", "$0"],
+  },
+  {
+    id: "open-connect/reasoning",
+    name: "Compatibility alias · free router",
+    tags: ["Compatibility", "$0"],
+  },
+  {
+    id: "open-connect/vision",
+    name: "Compatibility alias · free router",
+    tags: ["Compatibility", "$0"],
+  },
 ];
 
 const sectionLinks = [
@@ -197,9 +217,9 @@ function ModelsPage() {
   const aliasCount = ALIAS_GROUPS.reduce((total, group) => total + group.items.length, 0);
 
   const reconnectProviders = new Set(
-    gatewayProviders.filter(
-      (provider) => modelProviderState(connections.data ?? [], provider.id).needsReconnect,
-    ).map((provider) => provider.id),
+    gatewayProviders
+      .filter((provider) => modelProviderState(connections.data ?? [], provider.id).needsReconnect)
+      .map((provider) => provider.id),
   );
   function openProvider(provider: (typeof gatewayProviders)[number], id: string | null = null) {
     const account = (connections.data ?? []).find((item) => item.id === id);
@@ -641,7 +661,8 @@ function ModelsPage() {
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    Connect OpenRouter to browse its live catalog of verified zero-priced chat models.
+                    Connect OpenRouter to browse its live catalog of verified zero-priced chat
+                    models.
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">
@@ -718,10 +739,11 @@ function ModelsPage() {
             {aliasesOpen ? (
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground">
-                  Free-only routing. Open-Auto uses the OpenRouter free router and verified zero-priced
-                  chat models. It may rotate among verified free routes when OpenRouter reports a
-                  model unavailable. Paid models and subscription-based fallbacks are disabled.
-                  Task-labelled aliases are compatibility names; they do not pin separate providers.
+                  Free-only routing. Open-Auto uses the OpenRouter free router and verified
+                  zero-priced chat models. It may rotate among verified free routes when OpenRouter
+                  reports a model unavailable. Paid models and subscription-based fallbacks are
+                  disabled. Task-labelled aliases are compatibility names; they do not pin separate
+                  providers.
                 </p>
                 {ALIAS_GROUPS.map((group) => (
                   <div key={group.tier}>
@@ -772,7 +794,8 @@ function ModelsPage() {
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         Connect your OpenRouter API key to load its live free-model catalog. The gateway verifies
         zero pricing before exposing a chat model and rejects paid model IDs. No other provider or
-        paid fallback is used by this gateway. Store the key in the protected server-side connection.
+        paid fallback is used by this gateway. Store the key in the protected server-side
+        connection.
       </p>
       <div className="mt-5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
         {gatewayProviders.map((provider) => {

@@ -48,12 +48,14 @@ export function aiGatewayMetadata(issuer: string) {
         detail: tool.detail,
       })),
     },
-    providers: AI_GATEWAY_PROVIDERS.filter((provider) => provider.id === "openrouter").map((provider) => ({
-      id: provider.id,
-      name: provider.name,
-      base_url: provider.baseUrl,
-      official: provider.official,
-    })),
+    providers: AI_GATEWAY_PROVIDERS.filter((provider) => provider.id === "openrouter").map(
+      (provider) => ({
+        id: provider.id,
+        name: provider.name,
+        base_url: provider.baseUrl,
+        official: provider.official,
+      }),
+    ),
     client_quickstart: {
       base_url: `${base}/v1`,
       api_key: "sk-oc-...",

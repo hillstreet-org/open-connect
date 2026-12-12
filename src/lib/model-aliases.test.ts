@@ -37,12 +37,8 @@ test("public discovery aliases are unique and resolve to real targets", () => {
   assert.equal(aliasTarget("open-connect/open-auto"), "openrouter/free");
   assert.equal(aliasTarget("open-connect/high"), "openrouter/free");
   assert.equal(aliasTarget("open-connect/fast"), "openrouter/free");
-  assert.equal(
-    aliasTarget("open-connect/rotate-free"),
-    "openrouter/free",
-  );
+  assert.equal(aliasTarget("open-connect/rotate-free"), "openrouter/free");
 });
-
 
 test("free-only gateway resolves managed aliases to OpenRouter's free router", async () => {
   const { resolveFreeOnlyModel } = await import("./free-only-gateway.ts");

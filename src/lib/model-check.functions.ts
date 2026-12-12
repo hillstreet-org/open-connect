@@ -11,7 +11,9 @@ export const testFreeModel = createServerFn({ method: "POST" })
     );
     const routes = await resolveAutoFreeRoutes(openRouterUpstreams);
     if (!routes.length)
-      throw new Error("Connect OpenRouter or configure the server-side OpenRouter key before testing.");
+      throw new Error(
+        "Connect OpenRouter or configure the server-side OpenRouter key before testing.",
+      );
     let lastStatus = 0;
     const deadline = Date.now() + 30_000;
     for (const route of routes) {
