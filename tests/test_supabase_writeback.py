@@ -44,6 +44,29 @@ def test_github_sql_upserts_all_repos():
     assert "FALSE" in stmts[1] and "`" not in stmts[1]
 
 
+def test_github_sql_reconciles_only_transferred_rows_with_new_key_present():
+    repos = [
+        {"full_name": "hillstreet-org/open-connect", "name": "open-connect", "html_url": "u", "archived": False},
+        {"full_name": "hillstreet-org/open-box", "name": "open-box", "html_url": "u", "archived": False},
+        {"full_name": "hillstreet-org/unrelated", "name": "unrelated", "html_url": "u", "archived": False},
+    ]
+    stmts = mod.github_sql(repos, "now")
+    assert len(stmts) == 3
+    delete = stmts[-1]
+    assert delete.startswith("DELETE FROM public.github_projects AS old")
+    assert "hillstreet-ph/open-connect" in delete
+    assert "hillstreet-org/open-connect" in delete
+    assert "hillstreet-ph/open-box" in delete
+    assert "hillstreet-org/open-box" in delete
+    assert "hillstreet-ph/unrelated" not in delete
+
+
+def test_github_sql_keeps_old_key_when_new_transferred_repo_is_missing():
+    stmts = mod.github_sql([{"full_name": "hillstreet-org/unrelated"}], "now")
+    assert len(stmts) == 2
+    assert all(not statement.startswith("DELETE") for statement in stmts)
+
+
 def test_empty_audit_returns_only_table_creation():
     assert len(mod.audit_sql([], "now")) == 1
 
