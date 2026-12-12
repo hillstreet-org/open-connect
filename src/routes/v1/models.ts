@@ -1,13 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   authenticateKey,
-  fetchMergedModelCatalog,
   gatewayError,
   hasScope,
   json,
   logGatewayRequest,
+  MANAGED_MODEL_IDS,
+  resolveAutoFreeRoutes,
   resolveUserUpstreams,
 } from "@/lib/gateway.server";
+import { freeOnlyModelIds } from "@/lib/free-only-gateway";
 
 export const Route = createFileRoute("/v1/models")({
   server: {
@@ -21,35 +23,47 @@ export const Route = createFileRoute("/v1/models")({
           return gatewayError("Key is missing the models:read scope.", 403, "insufficient_scope");
         }
 
-        const configured = await resolveUserUpstreams(key.userId);
-        const primary = configured[0];
-        if (!primary) {
-          return gatewayError("Model gateway is not configured.", 503, "upstream_unavailable");
+        const configured = (await resolveUserUpstreams(key.userId)).filter(
+          (upstream) => upstream.name === "openrouter",
+        );
+        if (configured.length === 0) {
+          return gatewayError(
+            "Connect an OpenRouter account or configure the server-side OpenRouter key.",
+            503,
+            "upstream_unavailable",
+          );
         }
 
-        const { ids, upstreams, providers } = await fetchMergedModelCatalog(configured);
-
+        const freeRoutes = await resolveAutoFreeRoutes(configured);
+        const ids = freeOnlyModelIds(
+          MANAGED_MODEL_IDS,
+          freeRoutes.map((route) => route.model),
+        );
         const payload = {
           object: "list",
           data: ids.map((id) => ({
             id,
             object: "model",
-            owned_by: id.startsWith("open-connect/")
-              ? "open-connect"
-              : id.includes("/")
-                ? id.split("/")[0]
-                : "upstream",
+            owned_by:
+              id.startsWith("open-connect/") || !id.includes("/")
+                ? "open-connect"
+                : id.split("/")[0],
           })),
-          upstreams,
-          providers,
+          upstreams: ["openrouter"],
+          providers: ["openrouter"],
           count: ids.length,
+          policy: {
+            free_only: true,
+            paid_fallback: false,
+            pricing_verified_from_live_catalog: true,
+          },
         };
 
         await logGatewayRequest({
           key,
           endpoint: "/v1/models",
           statusCode: 200,
-          upstream: upstreams.join("+") || primary.name,
+          upstream: "openrouter",
         });
 
         return json(payload, 200);
