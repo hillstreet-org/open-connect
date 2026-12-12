@@ -42,3 +42,37 @@ test("public discovery aliases are unique and resolve to real targets", () => {
     "openrouter/free (rotates the free model pool)",
   );
 });
+
+
+test("free-only gateway resolves managed aliases to OpenRouter's free router", async () => {
+  const { resolveFreeOnlyModel } = await import("./free-only-gateway.ts");
+  for (const alias of [
+    "",
+    "auto",
+    "free",
+    "open-connect/auto",
+    "open-connect/free",
+    "open-connect/auto-free",
+    "open-connect/open-auto",
+    "open-connect/rotate-free",
+    "open-connect/coding",
+    "open-connect/reasoning",
+    "open-connect/vision",
+    "open-connect/high",
+    "open-connect/fast",
+  ]) {
+    assert.equal(resolveFreeOnlyModel(alias, []), "openrouter/free", alias);
+  }
+});
+
+test("free-only gateway allows only IDs present in the verified zero-cost catalog", async () => {
+  const { resolveFreeOnlyModel } = await import("./free-only-gateway.ts");
+  const verified = ["recursive/flint-v1.1:free", "google/gemma-4-31b-it:free"];
+  assert.equal(
+    resolveFreeOnlyModel("recursive/flint-v1.1:free", verified),
+    "recursive/flint-v1.1:free",
+  );
+  assert.equal(resolveFreeOnlyModel("openai/gpt-4o", verified), null);
+  assert.equal(resolveFreeOnlyModel("unverified/model:free", verified), null);
+  assert.equal(resolveFreeOnlyModel("anthropic/claude-sonnet", verified), null);
+});
