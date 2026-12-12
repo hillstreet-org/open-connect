@@ -53,7 +53,7 @@ def test_github_sql_reconciles_only_transferred_rows_with_new_key_present():
     stmts = mod.github_sql(repos, "now")
     assert len(stmts) == 3
     delete = stmts[-1]
-    assert delete.startswith("DELETE FROM public.github_projects AS old")
+    assert delete.startswith("DELETE FROM public.github_projects AS old_row")
     assert "hillstreet-ph/open-connect" in delete
     assert "hillstreet-org/open-connect" in delete
     assert "hillstreet-ph/open-box" in delete
