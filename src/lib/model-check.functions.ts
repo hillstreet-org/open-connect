@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
+import { isOfficialOpenRouterBase } from "@/lib/free-only-gateway";
 
 export const testFreeModel = createServerFn({ method: "POST" })
   .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const { resolveAutoFreeRoutes, resolveUserUpstreams } = await import("@/lib/gateway.server");
     const openRouterUpstreams = (await resolveUserUpstreams(context.userId)).filter(
-      (upstream) => upstream.name === "openrouter",
+      (upstream) => upstream.name === "openrouter" && isOfficialOpenRouterBase(upstream.baseUrl),
     );
     const routes = await resolveAutoFreeRoutes(openRouterUpstreams);
     if (!routes.length)
