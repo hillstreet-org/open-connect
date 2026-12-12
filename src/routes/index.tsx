@@ -530,7 +530,9 @@ function Home() {
         </div>
         <div className="mt-8 text-center">
           <Button variant="outline" asChild size="lg">
-            <Link to="/integrations">Explore integrations</Link>
+            <Link to="/integrations" search={{ section: "api-key" }}>
+              Explore integrations
+            </Link>
           </Button>
         </div>
       </section>
