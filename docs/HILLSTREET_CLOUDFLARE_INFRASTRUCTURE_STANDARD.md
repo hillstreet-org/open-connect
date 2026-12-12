@@ -175,6 +175,18 @@ For each resource:
 - Do not delete or rename existing D1 databases; their UUIDs and consumers must be reconciled first.
 - Do not create Artifacts or Analytics Engine resources until availability, Free eligibility, and actual workload need are confirmed.
 
+### Verified 2026-12-13 (Cloudflare MCP, wrangler, curl)
+
+- Authoritative Worker inventory: 26 scripts through the Workers scripts API. The legacy script list returned 25 and omitted `open-connect-hooks-worker`; do not treat it as complete.
+- Open Connect Workers: `open-connect-api`, `open-connect-api-staging`, `open-connect-edge`, `open-connect-hooks-worker`, `open-connect-mcp-auth-gateway`, `open-connect-status`, `open-connect-agents-staging`.
+- Worker custom domains in this account: `status.open-connect.site` (`open-connect-status`), `agents-staging.open-connect.site` (`open-connect-agents-staging`).
+- Pages: `open-connect-app` domains verified as `open-connect.site`, `www`, `app`, `admin`, `dev`. The account-wide Pages list still returns HTTP 500; per-project reads work.
+- Subdomain probes: apex/app/api/hooks/status 200; www 308; admin 302 to Cloudflare Access; mcp root 404 with the well-known endpoint 200; **docs broken** (522/no response). `docs.open-connect.site` has a DNS placeholder and no Worker: do not treat it as deployed.
+- D1: exports of all 9 databases uploaded to `master-backups-os` with per-project SHA-256 manifests and verified by prefix listing. `fsmarketing-db`, `open-teleset-db` and `affidavit-db` exported empty (32 B). No database renamed or deleted.
+- KV: all 9 namespaces contain 0 keys (wrangler and API agree). Titles are standardized; the namespaces are empty.
+- Secrets Store: one account store, `default_secrets_store`. No `master-ss` store was created.
+- Billing is still unreadable with the current token (HTTP 403).
+
 ## 9. Acceptance criteria
 
 A project is considered migrated only when:
