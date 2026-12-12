@@ -35,6 +35,9 @@ bun audit
 printf '\n%s\n' 'Lint'
 bun run lint
 
+printf '\n%s\n' 'Central backup janitor contract tests'
+node --test workers/master-backups-janitor/worker.test.mjs
+
 printf '\n%s\n' 'Unit and navigation tests'
 bun run test
 
