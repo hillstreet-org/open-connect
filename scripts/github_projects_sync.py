@@ -132,7 +132,11 @@ def run(token, client, org=DEFAULT_ORG, target=DEFAULT_TARGET, dry_run=False):
     rows = [normalise(r, __import__("datetime").datetime.now(
         __import__("datetime").timezone.utc).isoformat()) for r in repos]
     stage = stage_sql(rows) if rows else None
-    statements = [("rekey", rekey_sql(target, org)), ("merge", merge_sql(target, stage))] if stage else []
+    statements = []
+    if stage:
+        if org == DEFAULT_ORG:
+            statements.append(("rekey", rekey_sql(target, org)))
+        statements.append(("merge", merge_sql(target, stage)))
     if dry_run:
         log("github_projects_dry_run", org=org, repos=len(rows),
             statements=[k for k, _ in statements])
