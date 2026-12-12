@@ -14,8 +14,8 @@ Use the existing MCP entry point at `https://mcp.open-connect.site/mcp` where co
 | --- | --- |
 | app.open-connect.site | Client workspace |
 | api.open-connect.site | Versioned API |
-| hooks.open-connect.site | Signed provider webhooks |
-| docs.open-connect.site | Public documentation |
+| hooks.open-connect.site | Planned hostname for signed provider webhooks. The repository’s `/api/webhooks/$id` receiver uses a shared secret and delivery ID. |
+| docs.open-connect.site | Planned public documentation hostname |
 
 ## Status and support
 
