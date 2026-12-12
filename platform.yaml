@@ -31,6 +31,8 @@ edge:
   domains:
     - open-connect.site
     - www.open-connect.site
+    - app.open-connect.site
+    - admin.open-connect.site
   health_path: /api/v1/health
 
 data:
@@ -91,12 +93,12 @@ routing:
   active:
     website: https://open-connect.site
     website_redirect: https://www.open-connect.site
+    app: https://app.open-connect.site
+    admin: https://admin.open-connect.site
     api_dns: https://api.open-connect.site
     mcp: https://mcp.open-connect.site/mcp
     mcp_oauth_issuer: https://open-connect.site
   planned_routes:
-    APP_URL: https://app.open-connect.site
-    ADMIN_URL: https://admin.open-connect.site
     API_URL: https://api.open-connect.site
     MCP_URL: https://mcp.open-connect.site/mcp
     AUTH_URL: https://auth.open-connect.site
