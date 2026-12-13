@@ -1,7 +1,8 @@
 # Infrastructure inventory — Open Connect
 
 **Rule:** identifiers and references only — never raw credentials.  
-**Updated:** 2026-09-18
+**Updated:** 2026-09-18  
+**Cloudflare topology note (2026-12-13):** for current Cloudflare resources and domains use [HILLSTREET_CLOUDFLARE_INFRASTRUCTURE_STANDARD.md](HILLSTREET_CLOUDFLARE_INFRASTRUCTURE_STANDARD.md) and [infrastructure/PROJECT-REGISTRY.md](infrastructure/PROJECT-REGISTRY.md). This file remains authoritative for Open Connect application topology and Supabase/identity history; its provider table predates the D1 and Clerk migration.
 
 ## Topology (authoritative)
 
