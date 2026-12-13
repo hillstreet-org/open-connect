@@ -1,5 +1,9 @@
 export function isPublicOpenConnectHost(hostname: string): boolean {
-  return hostname === "open-connect.site" || hostname === "www.open-connect.site";
+  return (
+    hostname === "open-connect.site" ||
+    hostname === "www.open-connect.site" ||
+    hostname === "app.open-connect.site"
+  );
 }
 
 const ADMIN_HOST = "admin.open-connect.site";
@@ -12,7 +16,12 @@ const ADMIN_HOST = "admin.open-connect.site";
  */
 function safeDestination(hostname: string, redirectUrl?: string | null): string | null {
   if (!redirectUrl) return null;
-  const baseHost = hostname === ADMIN_HOST ? ADMIN_HOST : "open-connect.site";
+  const baseHost =
+    hostname === ADMIN_HOST
+      ? ADMIN_HOST
+      : hostname === "app.open-connect.site"
+        ? "app.open-connect.site"
+        : "open-connect.site";
   let path: string;
   let parsed: URL;
   if (redirectUrl.startsWith("/") && !redirectUrl.startsWith("//")) {
@@ -28,6 +37,7 @@ function safeDestination(hostname: string, redirectUrl?: string | null): string 
       if (
         parsed.hostname !== "open-connect.site" &&
         parsed.hostname !== "www.open-connect.site" &&
+        parsed.hostname !== "app.open-connect.site" &&
         parsed.hostname !== ADMIN_HOST
       ) {
         return null;
@@ -70,7 +80,9 @@ export function clerkPortalUrl(
   );
   const fallback = admin
     ? "https://admin.open-connect.site/admin"
-    : "https://open-connect.site/dashboard";
+    : hostname === "app.open-connect.site"
+      ? "https://app.open-connect.site/dashboard"
+      : "https://open-connect.site/dashboard";
   destination.searchParams.set("redirect_url", safeDestination(hostname, redirectUrl) ?? fallback);
   return destination.toString();
 }
