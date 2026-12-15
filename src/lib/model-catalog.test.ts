@@ -7,13 +7,42 @@ import {
   openRouterFreeModels,
 } from "./model-catalog.ts";
 
-test("OpenRouter free catalog includes zero-price and explicit free variants only", () => {
+test("OpenRouter free catalog includes only models with every reported price at zero", () => {
   const models = openRouterFreeModels({
     data: [
-      { id: "meta-llama/free-one:free", name: "Free One", pricing: { prompt: "0.1" } },
-      { id: "google/free-two", pricing: { prompt: "0", completion: "0", request: "0" } },
+      {
+        id: "meta-llama/free-one:free",
+        name: "Free One",
+        pricing: { prompt: "0", completion: "0" },
+        architecture: { modality: "text->text", output_modalities: ["text"] },
+      },
+      {
+        id: "google/free-two",
+        pricing: { prompt: "0", completion: "0", request: "0" },
+        architecture: { modality: "text+image->text", output_modalities: ["text"] },
+      },
+      {
+        id: "provider/false-free:free",
+        pricing: { prompt: "0.1", completion: "0" },
+        architecture: { modality: "text->text", output_modalities: ["text"] },
+      },
+      {
+        id: "provider/free-cache-not-free:free",
+        pricing: { prompt: "0", completion: "0", input_cache_read: "0.0001" },
+        architecture: { modality: "text->text", output_modalities: ["text"] },
+      },
       { id: "openai/paid", pricing: { prompt: "0.0001", completion: "0.0002" } },
       { id: "unknown/price" },
+      {
+        id: "nvidia/free-embedding:free",
+        pricing: { prompt: "0", completion: "0" },
+        architecture: { modality: "text->embedding", output_modalities: ["embedding"] },
+      },
+      {
+        id: "fish-audio/free-tts:free",
+        pricing: { prompt: "0", completion: "0" },
+        architecture: { modality: "text->audio", output_modalities: ["audio"] },
+      },
     ],
   });
   assert.deepEqual(
