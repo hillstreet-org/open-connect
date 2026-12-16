@@ -19,6 +19,10 @@ type OpenRouterModel = {
   id?: unknown;
   name?: unknown;
   pricing?: Record<string, unknown> | null;
+  architecture?: {
+    modality?: unknown;
+    output_modalities?: unknown;
+  } | null;
 };
 
 // NVIDIA marks hosted prototypes as "Free Endpoint" in its official model catalog;
@@ -48,12 +52,35 @@ function providerFromModelId(id: string): string {
   return slash > 0 ? id.slice(0, slash) : "unknown";
 }
 
+function allPricingValuesAreZero(value: unknown): boolean {
+  if (value == null) return true;
+  if (typeof value === "number" || typeof value === "string") return zero(value);
+  if (Array.isArray(value)) return value.every(allPricingValuesAreZero);
+  if (typeof value === "object") {
+    return Object.values(value as Record<string, unknown>).every(allPricingValuesAreZero);
+  }
+  return false;
+}
+
 export function isOpenRouterFreeModel(model: OpenRouterModel): boolean {
   if (typeof model.id !== "string" || !model.id.trim()) return false;
-  if (model.id.endsWith(":free")) return true;
   const pricing = model.pricing;
   if (!pricing || !zero(pricing["prompt"]) || !zero(pricing["completion"])) return false;
-  return Object.values(pricing).every((value) => value == null || zero(value));
+  return allPricingValuesAreZero(pricing);
+}
+
+/** Chat Completions supports text output, including multimodal input models. */
+function supportsChatCompletions(model: OpenRouterModel): boolean {
+  const outputs = model.architecture?.output_modalities;
+  if (Array.isArray(outputs)) return outputs.includes("text");
+  const modality = model.architecture?.modality;
+  if (typeof modality === "string") {
+    const output = modality.split("->").at(-1) ?? "";
+    return output.split("+").includes("text");
+  }
+  return !/(embedding|rerank|transcrib|tts|voice|audio|decider|decision)/i.test(
+    typeof model.id === "string" ? model.id : "",
+  );
 }
 
 export function openRouterFreeModels(payload: unknown): FreeModelEntry[] {
@@ -63,6 +90,7 @@ export function openRouterFreeModels(payload: unknown): FreeModelEntry[] {
   return data
     .filter((item): item is OpenRouterModel => Boolean(item && typeof item === "object"))
     .filter(isOpenRouterFreeModel)
+    .filter(supportsChatCompletions)
     .map((item) => {
       const id = item.id as string;
       return {

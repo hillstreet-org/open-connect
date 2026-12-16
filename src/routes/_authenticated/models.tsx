@@ -1,10 +1,6 @@
 import { modelProviderState } from "@/lib/model-provider-state";
 import { ApiKeysCard } from "@/components/api-keys-card";
 import { testFreeModel } from "@/lib/model-check.functions";
-import {
-  completeAiProviderSignIn,
-  startAiProviderSignIn,
-} from "@/lib/ai-provider-signin.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -31,7 +27,7 @@ import {
   testAiProviderCredential,
 } from "@/lib/connections.functions";
 import { listFreeModels } from "@/lib/model-catalog.functions";
-import { AI_GATEWAY_PROVIDERS, AI_GATEWAY_PROVIDER_IDS } from "@/lib/ai-gateway-providers";
+import { AI_GATEWAY_PROVIDERS } from "@/lib/ai-gateway-providers";
 import { ALIAS_GROUPS, aliasTarget } from "@/lib/model-aliases";
 import { GATEWAY_TOOLS, GATEWAY_TOOLS_USAGE } from "@/lib/gateway-tools";
 import { Button } from "@/components/ui/button";
@@ -47,48 +43,47 @@ export const Route = createFileRoute("/_authenticated/models")({
       {
         name: "description",
         content:
-          "One OpenAI-compatible gateway for OpenRouter, OpenAI, Claude, Gemini, Grok and more. List every model with your sk-oc- API Key.",
+          "OpenRouter free-only AI gateway. Browse verified zero-priced chat models and use one Open-Connect API key.",
       },
     ],
   }),
   component: ModelsPage,
 });
 
-const gatewayProviders = AI_GATEWAY_PROVIDER_IDS;
+const gatewayProviders = AI_GATEWAY_PROVIDERS.filter((provider) => provider.id === "openrouter");
 
 const featuredModels = [
   {
-    id: "gpt-4o",
-    name: "OpenAI GPT-4o",
-    tags: ["Chat", "Multi-Modal", "Tool Calling", "JSON Mode"],
+    id: "openrouter/free",
+    name: "OpenRouter automatic free router",
+    tags: ["Chat", "Automatic", "$0"],
   },
   {
-    id: "gpt-4o-mini",
-    name: "OpenAI GPT-4o mini",
-    tags: ["Chat", "Tool Calling", "JSON Mode", "Fast"],
+    id: "open-connect/auto",
+    name: "Open-Connect default free router",
+    tags: ["Chat", "Automatic", "$0"],
   },
   {
-    id: "claude-sonnet",
-    name: "Anthropic Claude Sonnet",
-    tags: ["Chat", "Tool Calling", "Coding"],
+    id: "open-connect/coding",
+    name: "Compatibility alias · free router",
+    tags: ["Compatibility", "$0"],
   },
-  { id: "gemini-flash", name: "Google Gemini Flash", tags: ["Chat", "Multi-Modal", "Fast"] },
-  { id: "grok-2", name: "xAI Grok 2", tags: ["Chat", "Tool Calling"] },
   {
-    id: "deepseek-chat",
-    name: "DeepSeek Chat",
-    tags: ["Chat", "Tool Calling", "Coding", "JSON Mode"],
+    id: "open-connect/reasoning",
+    name: "Compatibility alias · free router",
+    tags: ["Compatibility", "$0"],
   },
-  { id: "deepseek-reasoner", name: "DeepSeek Reasoner", tags: ["Chat", "Reasoning", "Coding"] },
-  { id: "open-connect/coding", name: "Managed coding alias", tags: ["Coding", "Tool Calling"] },
-  { id: "open-connect/reasoning", name: "Managed reasoning alias", tags: ["Reasoning"] },
-  { id: "open-connect/vision", name: "Managed vision alias", tags: ["Multi-Modal"] },
+  {
+    id: "open-connect/vision",
+    name: "Compatibility alias · free router",
+    tags: ["Compatibility", "$0"],
+  },
 ];
 
 const sectionLinks = [
   { id: "client", label: "Point any client here" },
   { id: "free-models", label: "Free models · Auto default" },
-  { id: "provider-credentials", label: "AI provider credentials" },
+  { id: "provider-credentials", label: "OpenRouter API key" },
 ];
 
 function copyToClipboard(value: string, label: string) {
@@ -113,54 +108,6 @@ function ModelsPage() {
     mutationFn: (input: { provider: string; api_key: string; endpoint_url?: string }) =>
       testProviderFn({ data: input }),
   });
-  const [signInPanel, setSignInPanel] = useState<{
-    provider: string;
-    url: string;
-    mode: string;
-    userCode: string | null;
-    state: string;
-  } | null>(null);
-  const [signInCode, setSignInCode] = useState("");
-  const signInFn = useServerFn(startAiProviderSignIn);
-  const completeSignInFn = useServerFn(completeAiProviderSignIn);
-  const completeSignIn = useMutation({
-    mutationFn: (input: { provider: string; code?: string; state?: string }) =>
-      completeSignInFn({ data: input }),
-    onSuccess: (result) => {
-      if (result && (result as { status?: string }).status === "pending") return;
-      toast.success("Subscription account connected");
-      setSignInPanel(null);
-      setSignInCode("");
-      void queryClient.invalidateQueries({ queryKey: ["app-connections"] });
-      void queryClient.invalidateQueries({ queryKey: ["free-model-catalog"] });
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Subscription sign-in failed"),
-  });
-  const providerSignIn = useMutation({
-    mutationFn: (provider: string) => signInFn({ data: { provider } }),
-    onSuccess: (result) => {
-      window.open(result.authorization_url, "_blank", "noopener");
-      completeSignIn.reset();
-      setSignInCode("");
-      setSignInPanel({
-        provider: result.provider,
-        url: result.authorization_url,
-        mode: result.mode,
-        userCode: result.user_code,
-        state: result.state ?? "",
-      });
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Subscription sign-in unavailable"),
-  });
-  useEffect(() => {
-    if (signInPanel?.provider !== "openai" || completeSignIn.isPending) return;
-    if (completeSignIn.isSuccess) return;
-    const timer = window.setTimeout(() => completeSignIn.mutate({ provider: "openai" }), 5000);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signInPanel, completeSignIn.isPending, completeSignIn.isSuccess]);
   const { isAdmin } = useRoles();
   const syncComposioFn = useServerFn(syncComposioConnections);
   const composioSync = useMutation({
@@ -185,7 +132,7 @@ function ModelsPage() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [modelQuery, setModelQuery] = useState("");
   const [ownerFilter, setOwnerFilter] = useState("all");
-  const [freeOnly, setFreeOnly] = useState(false);
+  const [freeOnly, setFreeOnly] = useState(true);
   const disconnectFn = useServerFn(disconnectApp);
   const [connectionId, setConnectionId] = useState<string | null>(null);
   const [accountLabel, setAccountLabel] = useState("AI Gateway");
@@ -218,11 +165,11 @@ function ModelsPage() {
   const aliasCount = ALIAS_GROUPS.reduce((total, group) => total + group.items.length, 0);
 
   const reconnectProviders = new Set(
-    AI_GATEWAY_PROVIDERS.filter(
-      (provider) => modelProviderState(connections.data ?? [], provider.id).needsReconnect,
-    ).map((provider) => provider.id),
+    gatewayProviders
+      .filter((provider) => modelProviderState(connections.data ?? [], provider.id).needsReconnect)
+      .map((provider) => provider.id),
   );
-  function openProvider(provider: (typeof AI_GATEWAY_PROVIDERS)[number], id: string | null = null) {
+  function openProvider(provider: (typeof gatewayProviders)[number], id: string | null = null) {
     const account = (connections.data ?? []).find((item) => item.id === id);
     providerTest.reset();
     setActiveProvider(provider.id);
@@ -244,7 +191,7 @@ function ModelsPage() {
   });
   const configureMutation = useMutation({
     mutationFn: () => {
-      const provider = AI_GATEWAY_PROVIDERS.find((item) => item.id === activeProvider);
+      const provider = gatewayProviders.find((item) => item.id === activeProvider);
       if (!provider) throw new Error("Choose an AI provider");
       return configureFn({
         data: {
@@ -279,10 +226,9 @@ function ModelsPage() {
       </Badge>
       <h1 className="text-2xl font-semibold sm:text-3xl">AI Gateway</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-        One gateway for OpenAI, Claude, Gemini, Grok and the full OpenRouter catalog. Auto routing
-        uses free models first, rotates automatically when limits are hit, and falls back to paid or
-        subscription models. Provider secrets stay on the server; clients only use an Open-Connect
-        key.
+        One OpenAI-compatible gateway for OpenRouter's live free-model catalog. Only verified
+        zero-priced chat models are available; paid model IDs and paid fallbacks are blocked.
+        Provider credentials stay on the server, and clients use only an Open-Connect key.
       </p>
 
       <nav aria-label="Gateway sections" className="mt-6 flex gap-2 overflow-x-auto pb-1">
@@ -354,9 +300,8 @@ function ModelsPage() {
               </Button>
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Authenticated GET /v1/models returns managed aliases plus every model from the
-              connected OpenRouter credential (OpenAI, Anthropic, Google, Meta, Mistral, DeepSeek,
-              xAI, …).
+              Authenticated GET /v1/models returns free-only aliases plus chat models verified at
+              zero input, output, and additional pricing from the live OpenRouter catalog.
             </p>
           </div>
         </CardContent>
@@ -371,10 +316,9 @@ function ModelsPage() {
               </CardTitle>
               <CardDescription className="mt-1 max-w-3xl">
                 Use <span className="font-mono text-primary">open-connect/auto</span> for all
-                projects and clients. It routes through your connected OpenRouter free-model router,
-                then tries only provider free endpoints, Ollama free-plan models, and LiteLLM models
-                explicitly priced at zero. The list refreshes automatically every minute; other
-                connected models appear below and may cost money according to the provider.
+                projects and clients. It routes only through OpenRouter's free-model router and its
+                verified zero-priced chat catalog. The list refreshes every minute. Paid models,
+                non-free models, and paid fallback routes are blocked.
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -513,7 +457,7 @@ function ModelsPage() {
                 ) : (
                   <ChevronDown className="size-4" />
                 )}
-                All connected models
+                All verified free models
                 <span className="text-xs font-normal text-muted-foreground">
                   ({freeModels.data.allModels.length})
                 </span>
@@ -533,7 +477,7 @@ function ModelsPage() {
                         variant={model.free ? "secondary" : "outline"}
                         className="shrink-0 text-[10px]"
                       >
-                        {model.free ? "Auto · free eligible" : "Connected · check provider pricing"}
+                        {model.free ? "Verified · $0" : "Connected · check provider pricing"}
                       </Badge>
                     </div>
                   ))}
@@ -595,7 +539,7 @@ function ModelsPage() {
                 {user && catalogModels.length ? (
                   <div>
                     <p className="mb-2 text-xs font-semibold">
-                      Live catalog · every model from your connected providers
+                      Live catalog · verified OpenRouter free chat models
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <Input
@@ -652,7 +596,7 @@ function ModelsPage() {
                               variant={model.free ? "secondary" : "outline"}
                               className="shrink-0 text-[10px]"
                             >
-                              {model.free ? "Auto · free eligible" : "Provider pricing"}
+                              {model.free ? "Verified · $0" : "Not available"}
                             </Badge>
                           </div>
                         ))
@@ -665,8 +609,8 @@ function ModelsPage() {
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    Sign in to browse the live catalog: managed aliases plus every model from your
-                    connected providers, free and paid, in real time.
+                    Connect OpenRouter to browse its live catalog of verified zero-priced chat
+                    models.
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">
@@ -743,12 +687,11 @@ function ModelsPage() {
             {aliasesOpen ? (
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground">
-                  Pyramid routing. Open-Auto is the default: it inspects the task prompt and tool
-                  request, picks the right model automatically, uses free models first, rotates when
-                  a limit is hit, escalates to paid or subscription models for deep or professional
-                  work, and can delegate to multiple models in parallel for faster execution.
-                  Specialist and short aliases pin a specific route when you need full control. Each
-                  card shows the exact model the alias routes to; tap any card to copy it.
+                  Free-only routing. Open-Auto uses the OpenRouter free router and verified
+                  zero-priced chat models. It may rotate among verified free routes when OpenRouter
+                  reports a model unavailable. Paid models and subscription-based fallbacks are
+                  disabled. Task-labelled aliases are compatibility names; they do not pin separate
+                  providers.
                 </p>
                 {ALIAS_GROUPS.map((group) => (
                   <div key={group.tier}>
@@ -782,7 +725,7 @@ function ModelsPage() {
         id="provider-credentials"
         className="mt-6 flex flex-wrap scroll-mt-16 items-center justify-between gap-3"
       >
-        <h2 className="text-base font-semibold">AI provider credentials</h2>
+        <h2 className="text-base font-semibold">OpenRouter API key</h2>
         {user && isAdmin ? (
           <Button
             size="sm"
@@ -797,15 +740,13 @@ function ModelsPage() {
         ) : null}
       </div>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Connect compatible model APIs here to load their model catalogs into the gateway. Connected
-        providers are fetched in real time, free and paid. Auto uses only provider models explicitly
-        marked free or configured at zero cost first, then rotates to other models automatically
-        when limits are hit; named paid models remain available through the gateway and follow the
-        provider's billing. Accounts already connected in Composio are imported with Sync from
-        Composio; provider API keys are added directly on each card.
+        Connect your OpenRouter API key to load its live free-model catalog. The gateway verifies
+        zero pricing before exposing a chat model and rejects paid model IDs. No other provider or
+        paid fallback is used by this gateway. Store the key in the protected server-side
+        connection.
       </p>
       <div className="mt-5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
-        {AI_GATEWAY_PROVIDERS.map((provider) => {
+        {gatewayProviders.map((provider) => {
           const providerState = modelProviderState(connections.data ?? [], provider.id);
           return (
             <Card key={provider.id} className="flex flex-col gap-1.5 p-2">
@@ -832,21 +773,6 @@ function ModelsPage() {
                 )}
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
-                {provider.id === "openai" || provider.id === "anthropic" ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-6 shrink-0 px-2 text-[11px]"
-                    disabled={!user || providerSignIn.isPending}
-                    onClick={() => providerSignIn.mutate(provider.id)}
-                    title="Sign in with your provider account to use subscription models"
-                  >
-                    {providerSignIn.isPending ? (
-                      <Loader2 className="mr-1 size-3 animate-spin" />
-                    ) : null}
-                    {provider.id === "openai" ? "Sign in · ChatGPT" : "Sign in · Claude"}
-                  </Button>
-                ) : null}
                 <Button
                   size="sm"
                   variant="outline"
@@ -857,90 +783,10 @@ function ModelsPage() {
                   Add account
                 </Button>
               </div>
-              {provider.id === "anthropic" ? (
-                <p className="text-[11px] text-muted-foreground">
-                  Official base URL uses native Anthropic validation. Point the card at a custom
-                  OpenAI-compatible router or proxy serving Claude and it is validated and routed
-                  through /v1.
-                </p>
-              ) : null}
-              {provider.id === "openai" || provider.id === "anthropic" ? (
-                <p className="text-[11px] text-muted-foreground">
-                  Sign in with your ChatGPT or Claude subscription. ChatGPT uses a one-time device
-                  code (enable device-code sign-in in your ChatGPT security settings); Claude shows
-                  a one-time code after you authorize. API key accounts stay fully supported.
-                </p>
-              ) : null}
-              {signInPanel?.provider === provider.id ? (
-                <div className="space-y-2 border-t border-border/70 pt-2">
-                  <p className="text-[11px] text-muted-foreground">
-                    {signInPanel.provider === "openai"
-                      ? "Device sign-in started. Enter this one-time code at auth.openai.com/codex/device and authorize with your ChatGPT account; this panel checks automatically every few seconds."
-                      : "Authorization opened in a new tab. Claude shows a one-time code after you authorize; paste it below to finish."}
-                  </p>
-                  {signInPanel.userCode ? (
-                    <button
-                      type="button"
-                      className="w-full rounded-lg border border-border/70 bg-background/60 px-3 py-2 font-mono text-xs text-primary"
-                      title="Tap to copy"
-                      onClick={() => copyToClipboard(signInPanel.userCode ?? "", "Device code")}
-                    >
-                      {signInPanel.userCode}
-                    </button>
-                  ) : null}
-                  {signInPanel.provider === "anthropic" ? (
-                    <>
-                      <Input
-                        aria-label="Claude one-time code"
-                        className="h-8 font-mono text-xs"
-                        value={signInCode}
-                        autoComplete="off"
-                        onChange={(event) => setSignInCode(event.target.value)}
-                        placeholder="Paste the one-time code from Claude"
-                      />
-                      <Button
-                        size="sm"
-                        className="h-6 px-2.5 text-xs"
-                        disabled={completeSignIn.isPending || signInCode.trim().length < 4}
-                        onClick={() =>
-                          completeSignIn.mutate({
-                            provider: "anthropic",
-                            code: signInCode.trim(),
-                            state: signInPanel.state,
-                          })
-                        }
-                      >
-                        {completeSignIn.isPending ? "Verifying…" : "Complete sign-in"}
-                      </Button>
-                    </>
-                  ) : (
-                    <p className="text-[11px] text-muted-foreground" role="status">
-                      {completeSignIn.isPending
-                        ? "Checking authorization…"
-                        : "Waiting for authorization…"}
-                    </p>
-                  )}
-                  {completeSignIn.error ? (
-                    <p role="alert" className="text-[11px] text-destructive">
-                      {completeSignIn.error instanceof Error
-                        ? completeSignIn.error.message
-                        : "Sign-in failed"}
-                    </p>
-                  ) : null}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-2.5 text-xs"
-                    onClick={() => {
-                      setSignInPanel(null);
-                      setSignInCode("");
-                      completeSignIn.reset();
-                    }}
-                  >
-                    Cancel sign-in
-                  </Button>
-                </div>
-              ) : null}
+              <p className="text-[11px] text-muted-foreground">
+                Free-only gateway: add an OpenRouter API key account; only models verified at zero
+                pricing are routed, and paid fallback is disabled.
+              </p>
               {providerState.accounts.length ? (
                 <div className="space-y-1.5">
                   {providerState.accounts.map((account) => (
@@ -961,8 +807,7 @@ function ModelsPage() {
                         >
                           {account.gateway_ready ? (
                             <>
-                              <CheckCircle2 className="mr-1 size-3" />{" "}
-                              {provider.id === "anthropic" ? "Verified" : "Ready"}
+                              <CheckCircle2 className="mr-1 size-3" /> {"Ready"}
                             </>
                           ) : account.status === "disconnected" ? (
                             "Disconnected"

@@ -1,6 +1,6 @@
 ---
 name: openrouter-models
-description: Access and manage AI models through OpenRouter gateway with comprehensive model catalog, routing, and optimization capabilities.
+description: Discover and use only live, verified zero-priced chat models through the OpenRouter free-model gateway.
 triggers:
   - /models
   - /openrouter
@@ -10,33 +10,33 @@ triggers:
 
 # OpenRouter Models Skill
 
-Access the complete OpenRouter model catalog, manage model routing, and optimize AI model usage through the OpenRouter gateway.
+Access OpenRouter's live free-model catalog and route requests through verified zero-priced chat models only.
 
 ## Capabilities
 
 ### Model Discovery
-- List all available models from connected providers
+- List chat models from the live OpenRouter catalog that have verified zero pricing
 - Filter models by provider, capability, or pricing
 - Get detailed model information and specifications
-- Discover free and paid models automatically
+- Discover only zero-priced models automatically
 
 ### Model Routing
-- Automatic routing to free models first
-- Fallback to paid models when free limits are reached
+- Automatic routing to OpenRouter's free model router
+- Never fall back to paid models; return an availability or rate-limit error instead
 - Intelligent model selection based on task requirements
-- Multi-provider load balancing
+- Free-model rotation within the OpenRouter catalog only
 
 ### Model Optimization
 - Automatic model rotation when rate limits are hit
 - Parallel model execution for faster results
-- Cost-aware model selection
-- Performance-based model ranking
+- Strict zero-cost model selection
+- Capability-aware selection among verified free chat models
 
 ## Usage
 
-### List All Models
+### List Verified Free Models
 ```
-/models list
+/models free
 ```
 
 ### Get Model Information
@@ -44,7 +44,7 @@ Access the complete OpenRouter model catalog, manage model routing, and optimize
 /model-info <model-id>
 ```
 
-### Route to Best Model
+### Route to a Free Model
 ```
 /openrouter route --task <task-description>
 ```
@@ -56,11 +56,11 @@ Access the complete OpenRouter model catalog, manage model routing, and optimize
 
 ## Integration
 
-This skill integrates with all connected AI providers through OpenRouter.
+This skill uses OpenRouter as the only model provider. Do not route through other providers or subscription accounts.
 
 ## Automatic Features
 
-- Free First: Always tries free models before paid ones
-- Auto Rotation: Automatically rotates models when limits are hit
-- Multi-Model: Uses multiple models in parallel for faster execution
-- Professional Setup: All models have access to tools, skills, and functions
+- Free Only: Never requests a paid model or paid fallback
+- Auto Rotation: Rotates only among verified zero-priced OpenRouter chat models
+- Multi-Model: Parallel requests are permitted only when every selected model is verified zero-priced
+- Professional Setup: Use only capabilities supported by the selected free model
