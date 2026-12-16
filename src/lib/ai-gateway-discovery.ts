@@ -14,10 +14,11 @@ export function aiGatewayMetadata(issuer: string) {
   return {
     name: "Open-Connect AI Gateway",
     description:
-      "One OpenAI-compatible endpoint for the full OpenRouter catalog and every connected AI provider. Auto routing uses free models first and rotates automatically when limits are hit.",
+      "One OpenAI-compatible endpoint for verified zero-priced OpenRouter chat models. Paid model IDs and paid fallback routes are blocked.",
     base_url: `${base}/v1`,
     default_model: "open-connect/auto",
-    free_first_routing: true,
+    free_only_routing: true,
+    paid_fallback: false,
     auth: {
       type: "bearer",
       api_key_prefix: "sk-oc-",
@@ -47,12 +48,14 @@ export function aiGatewayMetadata(issuer: string) {
         detail: tool.detail,
       })),
     },
-    providers: AI_GATEWAY_PROVIDERS.map((provider) => ({
-      id: provider.id,
-      name: provider.name,
-      base_url: provider.baseUrl,
-      official: provider.official,
-    })),
+    providers: AI_GATEWAY_PROVIDERS.filter((provider) => provider.id === "openrouter").map(
+      (provider) => ({
+        id: provider.id,
+        name: provider.name,
+        base_url: provider.baseUrl,
+        official: provider.official,
+      }),
+    ),
     client_quickstart: {
       base_url: `${base}/v1`,
       api_key: "sk-oc-...",
@@ -72,8 +75,8 @@ export function llmsTxt(issuer: string) {
     "",
     "## How to use",
     `- Chat: POST ${meta.endpoints.chat_completions} with "Authorization: Bearer sk-oc-..." and an OpenAI JSON body.`,
-    `- Models: GET ${meta.endpoints.models} with the same bearer key. Returns the managed aliases plus every model from your connected providers.`,
-    `- Default model: ${meta.default_model} (free models first, automatic rotation and fallback).`,
+    `- Models: GET ${meta.endpoints.models} with the same bearer key. Returns managed free aliases plus live OpenRouter chat models verified at zero pricing.`,
+    `- Default model: ${meta.default_model} (free-only routing; paid fallback disabled).`,
     `- MCP tools: ${meta.endpoints.mcp} with OAuth discovery at ${meta.auth.oauth_authorization_server}.`,
     `- Health: ${meta.endpoints.health}.`,
     "",
