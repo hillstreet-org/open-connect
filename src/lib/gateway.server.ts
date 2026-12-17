@@ -1,6 +1,7 @@
 import { resourceAllowsRequest } from "./mcp-oauth-contract.ts";
 import { collectAutoFreeRoutes } from "./auto-free-routing.ts";
 import { COMPATIBLE_GATEWAY_PROVIDERS } from "./ai-gateway-providers.ts";
+import { environmentModelUpstreams } from "./env-model-upstreams.ts";
 /**
  * Open-Connect gateway server helpers.
  * Server-only: never import from client code.
@@ -17,6 +18,9 @@ import { COMPATIBLE_GATEWAY_PROVIDERS } from "./ai-gateway-providers.ts";
  *   OPENROUTER_BASE_URL optional override
  *   FIREWORKS_API_KEY  optional Fireworks AI platform key (OpenAI-compatible inference)
  *   FIREWORKS_BASE_URL defaults to https://api.fireworks.ai/inference/v1
+ *   MAKERS_MODELS_KEY  optional Tencent EdgeOne Makers key
+ *   MODELGO_API_KEY    optional Modelgo key
+ *   NVIDIA_API_KEY     optional NVIDIA NIM key
  */
 import { createHash } from "crypto";
 import { generateClientKey, isClientKey } from "./gateway-keys.ts";
@@ -158,6 +162,16 @@ export function resolveUpstreams(): Upstream[] {
         },
       });
     }
+  }
+
+  // Optional OpenAI-compatible providers configured as server environment
+  // bindings. Keep credentials server-side and let per-user saved connections
+  // remain authoritative when present.
+  for (const upstream of environmentModelUpstreams()) {
+    const id = `${upstream.name}:${upstream.baseUrl}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    list.push(upstream);
   }
 
   // Credential-free platform fallback: the Workers AI binding needs no API
