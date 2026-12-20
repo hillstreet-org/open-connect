@@ -3,12 +3,12 @@ name: Street Agentic AI — Validate
 on:
   push:
     paths:
-      - 'apps/street-agentic-ai/**'
-      - '.github/workflows/street-agentic-ai.yml'
+      - "apps/street-agentic-ai/**"
+      - ".github/workflows/street-agentic-ai.yml"
   pull_request:
     paths:
-      - 'apps/street-agentic-ai/**'
-      - '.github/workflows/street-agentic-ai.yml'
+      - "apps/street-agentic-ai/**"
+      - ".github/workflows/street-agentic-ai.yml"
   workflow_dispatch:
 
 permissions:
