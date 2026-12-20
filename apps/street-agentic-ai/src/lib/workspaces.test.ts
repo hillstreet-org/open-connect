@@ -4,6 +4,7 @@ import {
   listWorkspaces,
   renameWorkspace,
   archiveWorkspace,
+  parseWorkspaceSnapshot,
   type StorageLike,
 } from "./workspaces";
 
@@ -16,6 +17,18 @@ function memoryStorage(): StorageLike {
 }
 
 describe("workspace persistence", () => {
+  it("parses a persisted snapshot safely and excludes archived workspaces", () => {
+    const raw = JSON.stringify([
+      { id: "active", name: "Active", description: "", createdAt: "now", updatedAt: "now", archivedAt: null },
+      { id: "archived", name: "Archived", description: "", createdAt: "now", updatedAt: "now", archivedAt: "later" },
+      { id: 7, name: "Invalid" },
+    ]);
+
+    expect(parseWorkspaceSnapshot(raw).map((workspace) => workspace.id)).toEqual(["active"]);
+    expect(parseWorkspaceSnapshot("not-json")).toEqual([]);
+    expect(parseWorkspaceSnapshot(null)).toEqual([]);
+  });
+
   it("creates a named workspace and persists it for the next read", () => {
     const storage = memoryStorage();
     const created = createWorkspace(

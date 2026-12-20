@@ -14,8 +14,7 @@ export type Workspace = {
 
 const STORAGE_KEY = "street-agentic-ai.workspaces.v1";
 
-function read(storage: StorageLike): Workspace[] {
-  const raw = storage.getItem(STORAGE_KEY);
+export function parseWorkspaceSnapshot(raw: string | null): Workspace[] {
   if (!raw) return [];
   try {
     const value: unknown = JSON.parse(raw);
@@ -30,18 +29,41 @@ function read(storage: StorageLike): Workspace[] {
         typeof item.createdAt === "string" &&
         typeof item.updatedAt === "string" &&
         (item.archivedAt === null || typeof item.archivedAt === "string"),
-    );
+    ).filter((workspace) => workspace.archivedAt === null);
   } catch {
     return [];
   }
 }
 
+function read(storage: StorageLike): Workspace[] {
+  return parseWorkspaceSnapshot(storage.getItem(STORAGE_KEY));
+}
+
+export function subscribeToWorkspaces(onChange: () => void): () => void {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) onChange();
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener("street-agentic-ai:workspaces-change", onChange);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("street-agentic-ai:workspaces-change", onChange);
+  };
+}
+
+export function getWorkspaceSnapshot(): string | null {
+  return typeof window === "undefined" ? null : window.localStorage.getItem(STORAGE_KEY);
+}
+
 function write(storage: StorageLike, workspaces: Workspace[]) {
   storage.setItem(STORAGE_KEY, JSON.stringify(workspaces));
+  if (typeof window !== "undefined" && storage === window.localStorage) {
+    window.dispatchEvent(new Event("street-agentic-ai:workspaces-change"));
+  }
 }
 
 export function listWorkspaces(storage: StorageLike): Workspace[] {
-  return read(storage).filter((workspace) => workspace.archivedAt === null);
+  return read(storage);
 }
 
 export function createWorkspace(

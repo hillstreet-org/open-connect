@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   archiveWorkspace,
   createWorkspace,
-  listWorkspaces,
-  renameWorkspace,
+  getWorkspaceSnapshot,
   type Workspace,
+  parseWorkspaceSnapshot,
+  renameWorkspace,
+  subscribeToWorkspaces,
 } from "#/lib/workspaces";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -34,7 +36,12 @@ const navigation: { label: Section; icon: string; detail: string }[] = [
 const agentNames = ["Codex", "Claude Code", "OpenCode", "OpenClaw", "Hermes", "ParaDev"];
 
 function Home() {
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const workspaceSnapshot = useSyncExternalStore(
+    subscribeToWorkspaces,
+    getWorkspaceSnapshot,
+    () => null,
+  );
+  const workspaces = useMemo(() => parseWorkspaceSnapshot(workspaceSnapshot), [workspaceSnapshot]);
   const [activeId, setActiveId] = useState("");
   const [section, setSection] = useState<Section>("Overview");
   const [switcher, setSwitcher] = useState<"For You" | "Platform" | "Bench">("For You");
@@ -42,17 +49,8 @@ function Home() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const saved = listWorkspaces(window.localStorage);
-    setWorkspaces(saved);
-    setActiveId(saved[0]?.id ?? "");
-    setReady(true);
-  }, []);
-
   const activeWorkspace = useMemo(
-    () => workspaces.find((workspace) => workspace.id === activeId) ?? null,
+    () => workspaces.find((workspace) => workspace.id === activeId) ?? workspaces[0] ?? null,
     [workspaces, activeId],
   );
 
@@ -61,7 +59,6 @@ function Home() {
     setError("");
     try {
       const workspace = createWorkspace(window.localStorage, { name, description });
-      setWorkspaces(listWorkspaces(window.localStorage));
       setActiveId(workspace.id);
       setName("");
       setDescription("");
@@ -77,7 +74,6 @@ function Home() {
     if (nextName === null) return;
     try {
       renameWorkspace(window.localStorage, workspace.id, nextName);
-      setWorkspaces(listWorkspaces(window.localStorage));
     } catch (cause) {
       window.alert(cause instanceof Error ? cause.message : "Unable to rename workspace");
     }
@@ -91,9 +87,8 @@ function Home() {
     )
       return;
     archiveWorkspace(window.localStorage, workspace.id);
-    const remaining = listWorkspaces(window.localStorage);
-    setWorkspaces(remaining);
-    if (activeId === workspace.id) setActiveId(remaining[0]?.id ?? "");
+    const remaining = parseWorkspaceSnapshot(getWorkspaceSnapshot());
+    if (activeWorkspace?.id === workspace.id) setActiveId(remaining[0]?.id ?? "");
   }
 
   return (
@@ -113,7 +108,7 @@ function Home() {
           <span className="eyebrow">CURRENT WORKSPACE</span>
           <select
             aria-label="Select workspace"
-            value={activeId}
+            value={activeId || workspaces[0]?.id || ""}
             onChange={(event) => setActiveId(event.target.value)}
             disabled={!workspaces.length}
           >
@@ -207,9 +202,7 @@ function Home() {
         </header>
 
         <div className="content-wrap">
-          {!ready ? (
-            <div className="loading-state">Loading your workspaces…</div>
-          ) : section === "Overview" ? (
+          {section === "Overview" ? (
             <>
               <div className="page-heading">
                 <div>
