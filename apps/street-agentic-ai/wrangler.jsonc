@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "street-agentic-ai-staging",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "workers_dev": true,
+  "preview_urls": true,
+  "d1_databases": [
+    {
+      "binding": "STREET_AGENTIC_DB",
+      "database_name": "open-connect-db-staging",
+      "database_id": "84f6127c-4d6c-41b9-9217-a29555c2df24",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

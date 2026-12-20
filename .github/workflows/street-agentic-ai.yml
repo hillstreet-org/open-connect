@@ -1,0 +1,47 @@
+name: Street Agentic AI — Validate
+
+on:
+  push:
+    paths:
+      - "apps/street-agentic-ai/**"
+      - ".github/workflows/street-agentic-ai.yml"
+  pull_request:
+    paths:
+      - "apps/street-agentic-ai/**"
+      - ".github/workflows/street-agentic-ai.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: street-agentic-ai-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/street-agentic-ai
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10.30.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/street-agentic-ai/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Unit tests
+        run: pnpm test
+      - name: TypeScript validation
+        run: pnpm typecheck
+      - name: Production build
+        run: pnpm build
+      - name: Cloudflare deployment dry-run
+        run: pnpm exec wrangler deploy --dry-run
