@@ -19,8 +19,22 @@ function memoryStorage(): StorageLike {
 describe("workspace persistence", () => {
   it("parses a persisted snapshot safely and excludes archived workspaces", () => {
     const raw = JSON.stringify([
-      { id: "active", name: "Active", description: "", createdAt: "now", updatedAt: "now", archivedAt: null },
-      { id: "archived", name: "Archived", description: "", createdAt: "now", updatedAt: "now", archivedAt: "later" },
+      {
+        id: "active",
+        name: "Active",
+        description: "",
+        createdAt: "now",
+        updatedAt: "now",
+        archivedAt: null,
+      },
+      {
+        id: "archived",
+        name: "Archived",
+        description: "",
+        createdAt: "now",
+        updatedAt: "now",
+        archivedAt: "later",
+      },
       { id: 7, name: "Invalid" },
     ]);
 

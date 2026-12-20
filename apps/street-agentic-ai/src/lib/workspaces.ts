@@ -19,17 +19,19 @@ export function parseWorkspaceSnapshot(raw: string | null): Workspace[] {
   try {
     const value: unknown = JSON.parse(raw);
     if (!Array.isArray(value)) return [];
-    return value.filter(
-      (item): item is Workspace =>
-        typeof item === "object" &&
-        item !== null &&
-        typeof item.id === "string" &&
-        typeof item.name === "string" &&
-        typeof item.description === "string" &&
-        typeof item.createdAt === "string" &&
-        typeof item.updatedAt === "string" &&
-        (item.archivedAt === null || typeof item.archivedAt === "string"),
-    ).filter((workspace) => workspace.archivedAt === null);
+    return value
+      .filter(
+        (item): item is Workspace =>
+          typeof item === "object" &&
+          item !== null &&
+          typeof item.id === "string" &&
+          typeof item.name === "string" &&
+          typeof item.description === "string" &&
+          typeof item.createdAt === "string" &&
+          typeof item.updatedAt === "string" &&
+          (item.archivedAt === null || typeof item.archivedAt === "string"),
+      )
+      .filter((workspace) => workspace.archivedAt === null);
   } catch {
     return [];
   }
