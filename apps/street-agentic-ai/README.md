@@ -28,6 +28,10 @@ pnpm build
 pnpm exec wrangler deploy --dry-run
 ```
 
+## Open Connect and Marketplace
+
+The intended product origin is `https://open-connect.site`. The canonical Marketplace is `https://open-connect.site/resources`; the app links to this catalog instead of creating a duplicate. The Open Connect MCP endpoint is `https://mcp.open-connect.site/mcp`, and the model gateway base is `https://open-connect.site/v1`. See `docs/CLOUDFLARE_PLATFORM_TARGET.md` for the Cloudflare-first target and the staged Supabase migration rules. The Marketplace and resource package paths in the existing root application are still Supabase-backed today; this workspace change does not claim that migration is complete.
+
 ## Cloudflare staging
 
 The package targets the isolated Worker `street-agentic-ai-staging` and its `workers.dev` hostname. It has no production database, production DNS binding, or production secrets configured. A successful Wrangler dry-run validates packaging only; it does not prove live access control or production readiness.

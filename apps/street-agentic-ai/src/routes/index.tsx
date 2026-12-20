@@ -16,6 +16,7 @@ type Section =
   | "AI Providers"
   | "AI Knowledge"
   | "AI Integrations"
+  | "Marketplace"
   | "AI Operations"
   | "Security & Access";
 
@@ -25,6 +26,7 @@ const navigation: { label: Section; icon: string; detail: string }[] = [
   { label: "AI Providers", icon: "◈", detail: "Models and gateway routing" },
   { label: "AI Knowledge", icon: "▤", detail: "Project knowledge and RAG" },
   { label: "AI Integrations", icon: "⌘", detail: "MCP servers, APIs and tools" },
+  { label: "Marketplace", icon: "▣", detail: "Discover verified Open Connect resources" },
   { label: "AI Operations", icon: "▦", detail: "Tasks, runs and approvals" },
   { label: "Security & Access", icon: "⬡", detail: "Policies and audit history" },
 ];
@@ -35,6 +37,7 @@ function Home() {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [activeId, setActiveId] = useState("");
   const [section, setSection] = useState<Section>("Overview");
+  const [switcher, setSwitcher] = useState<"For You" | "Platform" | "Bench">("For You");
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -165,6 +168,29 @@ function Home() {
       <main className="main-area">
         <header className="topbar">
           <div className="breadcrumbs">
+            <label className="eyebrow" htmlFor="product-switcher">
+              OPEN CONNECT
+            </label>
+            <select
+              id="product-switcher"
+              aria-label="Switch Open Connect area"
+              value={switcher}
+              onChange={(event) => {
+                const next = event.target.value as "For You" | "Platform" | "Bench";
+                setSwitcher(next);
+                setSection(
+                  next === "For You"
+                    ? "Overview"
+                    : next === "Platform"
+                      ? "AI Agents"
+                      : "AI Operations",
+                );
+              }}
+            >
+              <option>For You</option>
+              <option>Platform</option>
+              <option>Bench</option>
+            </select>
             <span>Street Agentic AI</span>
             <span className="crumb-sep">/</span>
             <strong>{section}</strong>
@@ -534,6 +560,19 @@ function ModulePage({ section, onBack }: { section: Section; onBack: () => void 
       items: ["MCP servers", "REST APIs", "Plugins and skills", "Automation webhooks"],
       status: "No authorized integrations",
     },
+    Marketplace: {
+      title: "Open Connect Marketplace",
+      description:
+        "Discover the canonical Open Connect catalog for verified skills, MCP servers, tools, plugins, agents, prompts and toolkits. This workspace links to the source catalog rather than creating a duplicate.",
+      items: [
+        "Verified skills and agent instructions",
+        "MCP servers and tool adapters",
+        "Plugins and reusable tools",
+        "Agents, prompts and toolkits",
+      ],
+      status:
+        "Catalog access is available on open-connect.site; Cloudflare data migration is a separate backend phase",
+    },
     "AI Operations": {
       title: "Tasks and orchestration",
       description:
@@ -582,6 +621,16 @@ function ModulePage({ section, onBack }: { section: Section; onBack: () => void 
           {detail.status}
         </div>
       </div>
+      {section === "Marketplace" ? (
+        <a
+          className="primary-button marketplace-link"
+          href="https://open-connect.site/resources"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open Open Connect Marketplace ↗
+        </a>
+      ) : null}
       <p className="module-page-footnote">
         This module is visible as part of the workspace control plane. Its external operations
         remain disabled until the required connection, authorization and persistence layers are
