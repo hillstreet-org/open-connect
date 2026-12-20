@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   archiveWorkspace,
@@ -49,6 +49,54 @@ function Home() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
+  const modalRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!createOpen) return;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const modal = modalRef.current;
+    const getFocusable = () =>
+      Array.from(
+        modal?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getAttribute("aria-hidden") !== "true");
+
+    getFocusable()[0]?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setCreateOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = getFocusable();
+      if (!focusable.length) {
+        event.preventDefault();
+        modal?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const activeElement = document.activeElement;
+      if (!modal?.contains(activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      } else if (event.shiftKey && activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, [createOpen]);
   const activeWorkspace = useMemo(
     () => workspaces.find((workspace) => workspace.id === activeId) ?? workspaces[0] ?? null,
     [workspaces, activeId],
@@ -86,9 +134,13 @@ function Home() {
       )
     )
       return;
-    archiveWorkspace(window.localStorage, workspace.id);
-    const remaining = parseWorkspaceSnapshot(getWorkspaceSnapshot());
-    if (activeWorkspace?.id === workspace.id) setActiveId(remaining[0]?.id ?? "");
+    try {
+      archiveWorkspace(window.localStorage, workspace.id);
+      const remaining = parseWorkspaceSnapshot(getWorkspaceSnapshot());
+      if (activeWorkspace?.id === workspace.id) setActiveId(remaining[0]?.id ?? "");
+    } catch (cause) {
+      window.alert(cause instanceof Error ? cause.message : "Unable to archive workspace");
+    }
   }
 
   return (
@@ -398,10 +450,12 @@ function Home() {
           }}
         >
           <section
+            ref={modalRef}
             className="create-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-title"
+            tabIndex={-1}
           >
             <button className="modal-close" aria-label="Close" onClick={() => setCreateOpen(false)}>
               ×

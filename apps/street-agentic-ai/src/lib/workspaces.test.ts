@@ -67,6 +67,27 @@ describe("workspace persistence", () => {
     );
   });
 
+  it("propagates archive storage failures without claiming the workspace was archived", () => {
+    const storage: StorageLike = {
+      getItem: () =>
+        JSON.stringify([
+          {
+            id: "ws_001",
+            name: "Open Connect",
+            description: "",
+            createdAt: "now",
+            updatedAt: "now",
+            archivedAt: null,
+          },
+        ]),
+      setItem: () => {
+        throw new Error("Storage is full");
+      },
+    };
+
+    expect(() => archiveWorkspace(storage, "ws_001")).toThrow("Storage is full");
+  });
+
   it("renames and archives only the requested workspace", () => {
     const storage = memoryStorage();
     const first = createWorkspace(storage, { name: "Open Connect" }, () => "ws_001");
