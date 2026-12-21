@@ -36,7 +36,6 @@ export const APP_ROUTE_PREFIXES = [
   "/cloud",
   "/cloud-sandbox",
   "/cloud-phone",
-  "/cloud-android",
   "/cloud-browser",
   "/cloud-terminal",
   "/cloud-computer",
