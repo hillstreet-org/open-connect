@@ -45,12 +45,20 @@ function CloudAndroidPage() {
               <Cloud className="size-5" />
               <CardTitle className="text-base">Persistent device</CardTitle>
             </div>
-            <CardDescription>Reusable device with retained app state and snapshots.</CardDescription>
+            <CardDescription>
+              Reusable device with retained app state and snapshots.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-            <p><strong>Target:</strong> one owner-scoped Android device.</p>
-            <p><strong>Lifecycle:</strong> create, start, stop, snapshot, restore.</p>
-            <p><strong>Current state:</strong> not provisioned.</p>
+            <p>
+              <strong>Target:</strong> one owner-scoped Android device.
+            </p>
+            <p>
+              <strong>Lifecycle:</strong> create, start, stop, snapshot, restore.
+            </p>
+            <p>
+              <strong>Current state:</strong> not provisioned.
+            </p>
           </CardContent>
         </Card>
 
@@ -63,9 +71,15 @@ function CloudAndroidPage() {
             <CardDescription>Short-lived device for tests and automation jobs.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-            <p><strong>Target:</strong> one concurrent job-scoped device.</p>
-            <p><strong>Lifecycle:</strong> provision, connect, execute, clean up.</p>
-            <p><strong>Current state:</strong> not provisioned.</p>
+            <p>
+              <strong>Target:</strong> one concurrent job-scoped device.
+            </p>
+            <p>
+              <strong>Lifecycle:</strong> provision, connect, execute, clean up.
+            </p>
+            <p>
+              <strong>Current state:</strong> not provisioned.
+            </p>
           </CardContent>
         </Card>
       </section>
@@ -79,10 +93,24 @@ function CloudAndroidPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
-          <div><strong>D1</strong><p className="text-muted-foreground">Device registry and audit metadata.</p></div>
-          <div><strong>Workers / Durable Objects</strong><p className="text-muted-foreground">Authenticated orchestration and per-device lifecycle leases.</p></div>
-          <div><strong>Queues</strong><p className="text-muted-foreground">Bounded provisioning and expiry cleanup jobs.</p></div>
-          <div><strong>R2</strong><p className="text-muted-foreground">Encrypted snapshots and job artifacts.</p></div>
+          <div>
+            <strong>D1</strong>
+            <p className="text-muted-foreground">Device registry and audit metadata.</p>
+          </div>
+          <div>
+            <strong>Workers / Durable Objects</strong>
+            <p className="text-muted-foreground">
+              Authenticated orchestration and per-device lifecycle leases.
+            </p>
+          </div>
+          <div>
+            <strong>Queues</strong>
+            <p className="text-muted-foreground">Bounded provisioning and expiry cleanup jobs.</p>
+          </div>
+          <div>
+            <strong>R2</strong>
+            <p className="text-muted-foreground">Encrypted snapshots and job artifacts.</p>
+          </div>
         </CardContent>
       </Card>
     </main>

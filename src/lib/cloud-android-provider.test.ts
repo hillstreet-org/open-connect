@@ -6,21 +6,54 @@ import {
 } from "./cloud-android-provider.ts";
 
 test("provider readiness rejects unavailable providers", () => {
-  assert.equal(evaluateProviderReadiness("p", { available: false, estimatedCostUsd: 0, freeQuotaVerified: true }).ready, false);
+  assert.equal(
+    evaluateProviderReadiness("p", {
+      available: false,
+      estimatedCostUsd: 0,
+      freeQuotaVerified: true,
+    }).ready,
+    false,
+  );
 });
 
 test("provider readiness rejects unknown cost and unverified free quota", () => {
-  assert.equal(evaluateProviderReadiness("p", { available: true, estimatedCostUsd: null, freeQuotaVerified: true }).ready, false);
-  assert.equal(evaluateProviderReadiness("p", { available: true, estimatedCostUsd: 0, freeQuotaVerified: false }).ready, false);
+  assert.equal(
+    evaluateProviderReadiness("p", {
+      available: true,
+      estimatedCostUsd: null,
+      freeQuotaVerified: true,
+    }).ready,
+    false,
+  );
+  assert.equal(
+    evaluateProviderReadiness("p", {
+      available: true,
+      estimatedCostUsd: 0,
+      freeQuotaVerified: false,
+    }).ready,
+    false,
+  );
 });
 
 test("provider readiness rejects all non-zero costs", () => {
-  assert.equal(evaluateProviderReadiness("p", { available: true, estimatedCostUsd: 0.001, freeQuotaVerified: true }).ready, false);
+  assert.equal(
+    evaluateProviderReadiness("p", {
+      available: true,
+      estimatedCostUsd: 0.001,
+      freeQuotaVerified: true,
+    }).ready,
+    false,
+  );
 });
 
 test("provider readiness accepts only verified zero-cost availability", () => {
   assert.deepEqual(
-    evaluateProviderReadiness("p", { available: true, estimatedCostUsd: 0, freeQuotaVerified: true, region: "ap-southeast" }),
+    evaluateProviderReadiness("p", {
+      available: true,
+      estimatedCostUsd: 0,
+      freeQuotaVerified: true,
+      region: "ap-southeast",
+    }),
     { ready: true, providerId: "p", estimatedCostUsd: 0, region: "ap-southeast" },
   );
 });

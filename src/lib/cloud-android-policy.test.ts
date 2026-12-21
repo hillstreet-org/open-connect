@@ -9,7 +9,14 @@ import {
 
 test("blocks all provider provisioning by default", () => {
   assert.throws(
-    () => assertProvisioningAllowed({ mode: "persistent", provider: "genymotion", estimatedCostUsd: 0, freeQuotaVerified: true, approvalGranted: true }),
+    () =>
+      assertProvisioningAllowed({
+        mode: "persistent",
+        provider: "genymotion",
+        estimatedCostUsd: 0,
+        freeQuotaVerified: true,
+        approvalGranted: true,
+      }),
     /provisioning is disabled/,
   );
 });
@@ -21,38 +28,88 @@ test("rejects paid, unknown-cost, or unverified-free capacity", () => {
     { estimatedCostUsd: null, freeQuotaVerified: true },
     { estimatedCostUsd: 0, freeQuotaVerified: false },
   ]) {
-    assert.throws(() => assertProvisioningAllowed({
-      mode: "ephemeral", provider: "test-provider", approvalGranted: true, ...input,
-    }, policy), /free quota|cost|zero/i);
+    assert.throws(
+      () =>
+        assertProvisioningAllowed(
+          {
+            mode: "ephemeral",
+            provider: "test-provider",
+            approvalGranted: true,
+            ...input,
+          },
+          policy,
+        ),
+      /free quota|cost|zero/i,
+    );
   }
 });
 
 test("requires explicit approval even when a provider reports verified zero cost", () => {
   const policy = { ...DEFAULT_CLOUD_ANDROID_POLICY, allowProvisioning: true };
-  assert.throws(() => assertProvisioningAllowed({
-    mode: "persistent", provider: "test-provider", estimatedCostUsd: 0,
-    freeQuotaVerified: true, approvalGranted: false,
-  }, policy), /approval/i);
+  assert.throws(
+    () =>
+      assertProvisioningAllowed(
+        {
+          mode: "persistent",
+          provider: "test-provider",
+          estimatedCostUsd: 0,
+          freeQuotaVerified: true,
+          approvalGranted: false,
+        },
+        policy,
+      ),
+    /approval/i,
+  );
 });
 
 test("accepts only explicitly enabled, approved, verified zero-cost providers", () => {
   const policy = { ...DEFAULT_CLOUD_ANDROID_POLICY, allowProvisioning: true };
-  assert.doesNotThrow(() => assertProvisioningAllowed({
-    mode: "ephemeral", provider: "test-provider", estimatedCostUsd: 0,
-    freeQuotaVerified: true, approvalGranted: true,
-  }, policy));
+  assert.doesNotThrow(() =>
+    assertProvisioningAllowed(
+      {
+        mode: "ephemeral",
+        provider: "test-provider",
+        estimatedCostUsd: 0,
+        freeQuotaVerified: true,
+        approvalGranted: true,
+      },
+      policy,
+    ),
+  );
 });
 
 test("enforces persistent and ephemeral device limits", () => {
   const policy = { ...DEFAULT_CLOUD_ANDROID_POLICY, allowProvisioning: true };
-  assert.throws(() => assertProvisioningAllowed({
-    mode: "persistent", provider: "test-provider", estimatedCostUsd: 0,
-    freeQuotaVerified: true, approvalGranted: true, activePersistentDevices: 1,
-  }, policy), /persistent device limit/i);
-  assert.throws(() => assertProvisioningAllowed({
-    mode: "ephemeral", provider: "test-provider", estimatedCostUsd: 0,
-    freeQuotaVerified: true, approvalGranted: true, activeEphemeralDevices: 1,
-  }, policy), /ephemeral concurrency/i);
+  assert.throws(
+    () =>
+      assertProvisioningAllowed(
+        {
+          mode: "persistent",
+          provider: "test-provider",
+          estimatedCostUsd: 0,
+          freeQuotaVerified: true,
+          approvalGranted: true,
+          activePersistentDevices: 1,
+        },
+        policy,
+      ),
+    /persistent device limit/i,
+  );
+  assert.throws(
+    () =>
+      assertProvisioningAllowed(
+        {
+          mode: "ephemeral",
+          provider: "test-provider",
+          estimatedCostUsd: 0,
+          freeQuotaVerified: true,
+          approvalGranted: true,
+          activeEphemeralDevices: 1,
+        },
+        policy,
+      ),
+    /ephemeral concurrency/i,
+  );
 });
 
 test("allows only valid lifecycle transitions", () => {

@@ -1,7 +1,15 @@
 export type CloudAndroidMode = "persistent" | "ephemeral";
 export type CloudAndroidState =
-  | "queued" | "provisioning" | "starting" | "running"
-  | "stopping" | "stopped" | "saving" | "restoring" | "failed" | "deleted";
+  | "queued"
+  | "provisioning"
+  | "starting"
+  | "running"
+  | "stopping"
+  | "stopped"
+  | "saving"
+  | "restoring"
+  | "failed"
+  | "deleted";
 
 export type CloudAndroidProvisionRequest = {
   mode: CloudAndroidMode;
@@ -64,12 +72,16 @@ export function assertProvisioningAllowed(
   if (policy.requireVerifiedFreeQuota && !request.freeQuotaVerified) {
     throw new Error("Provider free quota must be verified before provisioning.");
   }
-  if (request.mode === "persistent" &&
-      (request.activePersistentDevices ?? 0) >= policy.maxPersistentDevices) {
+  if (
+    request.mode === "persistent" &&
+    (request.activePersistentDevices ?? 0) >= policy.maxPersistentDevices
+  ) {
     throw new Error("Persistent device limit reached.");
   }
-  if (request.mode === "ephemeral" &&
-      (request.activeEphemeralDevices ?? 0) >= policy.maxEphemeralConcurrency) {
+  if (
+    request.mode === "ephemeral" &&
+    (request.activeEphemeralDevices ?? 0) >= policy.maxEphemeralConcurrency
+  ) {
     throw new Error("Ephemeral concurrency limit reached.");
   }
 }

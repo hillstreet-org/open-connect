@@ -48,10 +48,18 @@ export function evaluateProviderReadiness(
     return { ready: false, providerId, reason: availability.reason ?? "Provider is unavailable." };
   }
   if (!availability.freeQuotaVerified) {
-    return { ready: false, providerId, reason: "Provider free quota is not independently verified." };
+    return {
+      ready: false,
+      providerId,
+      reason: "Provider free quota is not independently verified.",
+    };
   }
   if (availability.estimatedCostUsd !== 0) {
-    return { ready: false, providerId, reason: "Provider cost is unknown or exceeds the USD 0 ceiling." };
+    return {
+      ready: false,
+      providerId,
+      reason: "Provider cost is unknown or exceeds the USD 0 ceiling.",
+    };
   }
   return { ready: true, providerId, estimatedCostUsd: 0, region: availability.region };
 }
@@ -66,7 +74,8 @@ export const CLOUD_ANDROID_PROVIDER_CATALOG = Object.freeze([
   {
     id: "limrun",
     status: "disabled" as const,
-    reason: "Trial/overage terms do not establish a durable zero-cost runtime; no provisioning calls are made.",
+    reason:
+      "Trial/overage terms do not establish a durable zero-cost runtime; no provisioning calls are made.",
   },
   {
     id: "self-hosted",
