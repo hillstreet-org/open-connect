@@ -46,3 +46,16 @@ CREATE TABLE IF NOT EXISTS cloud_android_audit (
 
 CREATE INDEX IF NOT EXISTS idx_cloud_android_audit_owner_time
   ON cloud_android_audit(owner_id, created_at DESC);
+
+-- Enforce the documented append-only audit contract at the database boundary.
+CREATE TRIGGER IF NOT EXISTS cloud_android_audit_no_update
+BEFORE UPDATE ON cloud_android_audit
+BEGIN
+  SELECT RAISE(ABORT, 'cloud_android_audit is append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS cloud_android_audit_no_delete
+BEFORE DELETE ON cloud_android_audit
+BEGIN
+  SELECT RAISE(ABORT, 'cloud_android_audit is append-only');
+END;
