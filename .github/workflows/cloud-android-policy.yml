@@ -1,0 +1,24 @@
+name: Cloud Android policy tests
+on:
+  pull_request:
+    paths:
+      - "src/lib/cloud-android-policy.ts"
+      - "src/lib/cloud-android-policy.test.ts"
+      - "cloudflare/d1/cloud-android.sql"
+      - ".github/workflows/cloud-android-policy.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/lib/cloud-android-policy.ts"
+      - "src/lib/cloud-android-policy.test.ts"
+      - "cloudflare/d1/cloud-android.sql"
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test policy invariants
+        run: node --experimental-strip-types --test src/lib/cloud-android-policy.test.ts
