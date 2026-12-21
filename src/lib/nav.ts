@@ -76,6 +76,7 @@ export const appCategories: NavCategory[] = [
     items: [
       { to: "/cloud-sandbox", label: "Sandbox" },
       { to: "/cloud-phone", label: "Cloud Phone" },
+      { to: "/cloud-android", label: "Cloud Android" },
       { to: "/cloud-browser", label: "Cloud Browser" },
       { to: "/cloud-computer", label: "Cloud Computer" },
       { to: "/cloud-terminal", label: "Cloud Terminal" },
