@@ -29,6 +29,7 @@ import { Route as AuthenticatedCloudRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCloudBrowserRouteImport } from './routes/_authenticated/cloud-browser'
 import { Route as AuthenticatedCloudComputerRouteImport } from './routes/_authenticated/cloud-computer'
 import { Route as AuthenticatedCloudPhoneRouteImport } from './routes/_authenticated/cloud-phone'
+import { Route as AuthenticatedCloudAndroidRouteImport } from './routes/_authenticated/cloud-android'
 import { Route as AuthenticatedCloudSandboxRouteImport } from './routes/_authenticated/cloud-sandbox'
 import { Route as AuthenticatedCloudTerminalRouteImport } from './routes/_authenticated/cloud-terminal'
 import { Route as AuthenticatedConnectionsRouteImport } from './routes/_authenticated/connections'
@@ -181,6 +182,11 @@ const AuthenticatedCloudComputerRoute =
 const AuthenticatedCloudPhoneRoute = AuthenticatedCloudPhoneRouteImport.update({
   id: '/cloud-phone',
   path: '/cloud-phone',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCloudAndroidRoute = AuthenticatedCloudAndroidRouteImport.update({
+  id: '/cloud-android',
+  path: '/cloud-android',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCloudSandboxRoute =
@@ -463,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/cloud-browser': typeof AuthenticatedCloudBrowserRoute
   '/cloud-computer': typeof AuthenticatedCloudComputerRoute
   '/cloud-phone': typeof AuthenticatedCloudPhoneRoute
+  '/cloud-android': typeof AuthenticatedCloudAndroidRoute
   '/cloud-sandbox': typeof AuthenticatedCloudSandboxRoute
   '/cloud-terminal': typeof AuthenticatedCloudTerminalRoute
   '/connections': typeof AuthenticatedConnectionsRouteWithChildren
@@ -534,6 +541,7 @@ export interface FileRoutesByTo {
   '/cloud-browser': typeof AuthenticatedCloudBrowserRoute
   '/cloud-computer': typeof AuthenticatedCloudComputerRoute
   '/cloud-phone': typeof AuthenticatedCloudPhoneRoute
+  '/cloud-android': typeof AuthenticatedCloudAndroidRoute
   '/cloud-sandbox': typeof AuthenticatedCloudSandboxRoute
   '/cloud-terminal': typeof AuthenticatedCloudTerminalRoute
   '/connections': typeof AuthenticatedConnectionsRouteWithChildren
@@ -607,6 +615,7 @@ export interface FileRoutesById {
   '/_authenticated/cloud-browser': typeof AuthenticatedCloudBrowserRoute
   '/_authenticated/cloud-computer': typeof AuthenticatedCloudComputerRoute
   '/_authenticated/cloud-phone': typeof AuthenticatedCloudPhoneRoute
+  '/_authenticated/cloud-android': typeof AuthenticatedCloudAndroidRoute
   '/_authenticated/cloud-sandbox': typeof AuthenticatedCloudSandboxRoute
   '/_authenticated/cloud-terminal': typeof AuthenticatedCloudTerminalRoute
   '/_authenticated/connections': typeof AuthenticatedConnectionsRouteWithChildren
@@ -1045,6 +1054,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCloudPhoneRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/cloud-android': {
+      id: '/_authenticated/cloud-android'
+      path: '/cloud-android'
+      fullPath: '/cloud-android'
+      preLoaderRoute: typeof AuthenticatedCloudAndroidRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/cloud-sandbox': {
       id: '/_authenticated/cloud-sandbox'
       path: '/cloud-sandbox'
@@ -1438,6 +1454,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCloudBrowserRoute: typeof AuthenticatedCloudBrowserRoute
   AuthenticatedCloudComputerRoute: typeof AuthenticatedCloudComputerRoute
   AuthenticatedCloudPhoneRoute: typeof AuthenticatedCloudPhoneRoute
+  AuthenticatedCloudAndroidRoute: typeof AuthenticatedCloudAndroidRoute
   AuthenticatedCloudSandboxRoute: typeof AuthenticatedCloudSandboxRoute
   AuthenticatedCloudTerminalRoute: typeof AuthenticatedCloudTerminalRoute
   AuthenticatedConnectionsRoute: typeof AuthenticatedConnectionsRouteWithChildren
@@ -1484,6 +1501,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCloudBrowserRoute: AuthenticatedCloudBrowserRoute,
   AuthenticatedCloudComputerRoute: AuthenticatedCloudComputerRoute,
   AuthenticatedCloudPhoneRoute: AuthenticatedCloudPhoneRoute,
+  AuthenticatedCloudAndroidRoute: AuthenticatedCloudAndroidRoute,
   AuthenticatedCloudSandboxRoute: AuthenticatedCloudSandboxRoute,
   AuthenticatedCloudTerminalRoute: AuthenticatedCloudTerminalRoute,
   AuthenticatedConnectionsRoute: AuthenticatedConnectionsRouteWithChildren,
