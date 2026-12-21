@@ -33,10 +33,7 @@ test("rejects paid, unknown-cost, or unverified-free capacity", () => {
     { estimatedCostUsd: null },
     { freeQuotaVerified: false },
   ]) {
-    assert.throws(
-      () => assertProvisioningAllowed(request(input), policy),
-      /free quota|cost|zero/i,
-    );
+    assert.throws(() => assertProvisioningAllowed(request(input), policy), /free quota|cost|zero/i);
   }
 });
 
@@ -81,24 +78,16 @@ test("enforces persistent and ephemeral device limits", () => {
 
 test("requires a valid future expiry for ephemeral devices", () => {
   const policy = { ...DEFAULT_CLOUD_ANDROID_POLICY, allowProvisioning: true };
-  assert.throws(
-    () => assertProvisioningAllowed(request({ expiresAt: undefined }), policy),
-    /expiry is required/i,
-  );
-  assert.throws(
-    () => assertProvisioningAllowed(request({ expiresAt: "invalid" }), policy),
-    /valid future timestamp/i,
-  );
-  assert.throws(
-    () => assertProvisioningAllowed(request({ expiresAt: "2000-01-01T00:00:00Z" }), policy),
-    /valid future timestamp/i,
-  );
+  assert.throws(() => assertProvisioningAllowed(request({ expiresAt: undefined }), policy), /expiry is required/i);
+  assert.throws(() => assertProvisioningAllowed(request({ expiresAt: "invalid" }), policy), /valid future timestamp/i);
+  assert.throws(() => assertProvisioningAllowed(request({ expiresAt: "2000-01-01T00:00:00Z" }), policy), /valid future timestamp/i);
 });
 
 test("allows only valid lifecycle transitions", () => {
   assert.equal(canTransitionDeviceState("queued", "provisioning"), true);
   assert.equal(canTransitionDeviceState("running", "stopping"), true);
   assert.equal(canTransitionDeviceState("stopped", "starting"), true);
+  assert.equal(canTransitionDeviceState("stopped", "running"), false);
   assert.equal(canTransitionDeviceState("deleted", "running"), false);
   assert.equal(canTransitionDeviceState("running", "provisioning"), false);
   assert.equal(nextDeviceState("stopped", "starting"), "starting");
