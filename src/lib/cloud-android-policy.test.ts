@@ -65,9 +65,14 @@ test("rejects absent or invalid active device counts", () => {
 test("enforces persistent and ephemeral device limits", () => {
   const policy = { ...DEFAULT_CLOUD_ANDROID_POLICY, allowProvisioning: true };
   assert.throws(
-    () => assertProvisioningAllowed(request({
-      mode: "persistent", activePersistentDevices: 1,
-    }), policy),
+    () =>
+      assertProvisioningAllowed(
+        request({
+          mode: "persistent",
+          activePersistentDevices: 1,
+        }),
+        policy,
+      ),
     /persistent device limit/i,
   );
   assert.throws(
@@ -78,9 +83,18 @@ test("enforces persistent and ephemeral device limits", () => {
 
 test("requires a valid future expiry for ephemeral devices", () => {
   const policy = { ...DEFAULT_CLOUD_ANDROID_POLICY, allowProvisioning: true };
-  assert.throws(() => assertProvisioningAllowed(request({ expiresAt: undefined }), policy), /expiry is required/i);
-  assert.throws(() => assertProvisioningAllowed(request({ expiresAt: "invalid" }), policy), /valid future timestamp/i);
-  assert.throws(() => assertProvisioningAllowed(request({ expiresAt: "2000-01-01T00:00:00Z" }), policy), /valid future timestamp/i);
+  assert.throws(
+    () => assertProvisioningAllowed(request({ expiresAt: undefined }), policy),
+    /expiry is required/i,
+  );
+  assert.throws(
+    () => assertProvisioningAllowed(request({ expiresAt: "invalid" }), policy),
+    /valid future timestamp/i,
+  );
+  assert.throws(
+    () => assertProvisioningAllowed(request({ expiresAt: "2000-01-01T00:00:00Z" }), policy),
+    /valid future timestamp/i,
+  );
 });
 
 test("allows only valid lifecycle transitions", () => {
