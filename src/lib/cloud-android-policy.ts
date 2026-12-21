@@ -1,15 +1,7 @@
 export type CloudAndroidMode = "persistent" | "ephemeral";
 export type CloudAndroidState =
-  | "queued"
-  | "provisioning"
-  | "starting"
-  | "running"
-  | "stopping"
-  | "stopped"
-  | "saving"
-  | "restoring"
-  | "failed"
-  | "deleted";
+  | "queued" | "provisioning" | "starting" | "running"
+  | "stopping" | "stopped" | "saving" | "restoring" | "failed" | "deleted";
 
 export type CloudAndroidProvisionRequest = {
   mode: CloudAndroidMode;
@@ -17,8 +9,9 @@ export type CloudAndroidProvisionRequest = {
   estimatedCostUsd: number | null;
   freeQuotaVerified: boolean;
   approvalGranted: boolean;
-  activePersistentDevices?: number;
-  activeEphemeralDevices?: number;
+  activePersistentDevices: number;
+  activeEphemeralDevices: number;
+  expiresAt?: string;
 };
 
 export type CloudAndroidPolicy = {
@@ -55,6 +48,7 @@ const transitions: Record<CloudAndroidState, readonly CloudAndroidState[]> = {
 export function assertProvisioningAllowed(
   request: CloudAndroidProvisionRequest,
   policy: CloudAndroidPolicy = DEFAULT_CLOUD_ANDROID_POLICY,
+  now = Date.now(),
 ): void {
   if (!policy.allowProvisioning) {
     throw new Error("Cloud Android provider provisioning is disabled by policy.");
@@ -72,17 +66,23 @@ export function assertProvisioningAllowed(
   if (policy.requireVerifiedFreeQuota && !request.freeQuotaVerified) {
     throw new Error("Provider free quota must be verified before provisioning.");
   }
-  if (
-    request.mode === "persistent" &&
-    (request.activePersistentDevices ?? 0) >= policy.maxPersistentDevices
-  ) {
+  if (!Number.isSafeInteger(request.activePersistentDevices) || request.activePersistentDevices < 0 ||
+      !Number.isSafeInteger(request.activeEphemeralDevices) || request.activeEphemeralDevices < 0) {
+    throw new Error("Current persistent and ephemeral device counts must be supplied and valid.");
+  }
+  if (request.mode === "persistent" &&
+      request.activePersistentDevices >= policy.maxPersistentDevices) {
     throw new Error("Persistent device limit reached.");
   }
-  if (
-    request.mode === "ephemeral" &&
-    (request.activeEphemeralDevices ?? 0) >= policy.maxEphemeralConcurrency
-  ) {
-    throw new Error("Ephemeral concurrency limit reached.");
+  if (request.mode === "ephemeral") {
+    if (!request.expiresAt) throw new Error("Ephemeral device expiry is required.");
+    const expiry = Date.parse(request.expiresAt);
+    if (!Number.isFinite(expiry) || expiry <= now) {
+      throw new Error("Ephemeral device expiry must be a valid future timestamp.");
+    }
+    if (request.activeEphemeralDevices >= policy.maxEphemeralConcurrency) {
+      throw new Error("Ephemeral concurrency limit reached.");
+    }
   }
 }
 
