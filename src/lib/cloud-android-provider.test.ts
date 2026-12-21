@@ -59,5 +59,8 @@ test("provider readiness accepts only verified zero-cost availability", () => {
 });
 
 test("no live provider is enabled in the initial catalog", () => {
-  assert.ok(CLOUD_ANDROID_PROVIDER_CATALOG.every((provider) => provider.status !== "enabled"));
+  assert.deepEqual(
+    CLOUD_ANDROID_PROVIDER_CATALOG.map((provider) => provider.status),
+    ["disabled", "disabled", "unconfigured"],
+  );
 });
