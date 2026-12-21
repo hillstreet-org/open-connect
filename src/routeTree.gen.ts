@@ -1502,7 +1502,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCloudComputerRoute: AuthenticatedCloudComputerRoute,
   AuthenticatedCloudPhoneRoute: AuthenticatedCloudPhoneRoute,
   AuthenticatedCloudAndroidRoute: AuthenticatedCloudAndroidRoute,
-  AuthenticatedCloudAndroidRoute: AuthenticatedCloudAndroidRoute,
   AuthenticatedCloudSandboxRoute: AuthenticatedCloudSandboxRoute,
   AuthenticatedCloudTerminalRoute: AuthenticatedCloudTerminalRoute,
   AuthenticatedConnectionsRoute: AuthenticatedConnectionsRouteWithChildren,
