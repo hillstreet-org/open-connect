@@ -7,10 +7,10 @@ export const Route = createFileRoute("/_authenticated/cloud-phone")({
   head: () => ({
     meta: [{ title: "Cloud Phone — Open-Connect" }, { name: "robots", content: "noindex" }],
   }),
-  component: CloudAndroidPage,
+  component: CloudPhonePage,
 });
 
-function CloudAndroidPage() {
+function CloudPhonePage() {
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6">
       <header className="space-y-2">
