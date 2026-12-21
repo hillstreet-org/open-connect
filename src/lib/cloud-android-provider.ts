@@ -61,7 +61,9 @@ export function evaluateProviderReadiness(
       reason: "Provider cost is unknown or exceeds the USD 0 ceiling.",
     };
   }
-  return { ready: true, providerId, estimatedCostUsd: 0, region: availability.region };
+  return availability.region
+    ? { ready: true, providerId, estimatedCostUsd: 0, region: availability.region }
+    : { ready: true, providerId, estimatedCostUsd: 0 };
 }
 
 /** No live provider is configured in this release. It cannot create a device. */
