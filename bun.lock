@@ -46,7 +46,7 @@
         "@tanstack/react-router": "1.170.46",
         "@tanstack/react-start": "1.169.5",
         "@tanstack/router-plugin": "1.170.1",
-        "browser-use-sdk": "3.12.1",
+        "browser-use-sdk": "3.15.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",
@@ -637,7 +637,7 @@
 
     "brace-expansion": ["brace-expansion@5.0.12", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ=="],
 
-    "browser-use-sdk": ["browser-use-sdk@3.12.1", "", { "dependencies": { "dotenv": "17.4.2", "zod": "^4.4.3" }, "peerDependencies": { "@x402/evm": "^2.20.0", "@x402/fetch": "^2.20.0", "viem": "^2.55.10" }, "optionalPeers": ["@x402/evm", "@x402/fetch", "viem"] }, "sha512-CXhZ+RSGINelyn1XzKyFQ/cHQ/rmENiwfJzWTXQIJ7TyQc6NTNiqHB7mtd15y/ucFnE0fzhMjYhfa6J6APvudw=="],
+    "browser-use-sdk": ["browser-use-sdk@3.15.0", "", { "dependencies": { "dotenv": "17.4.2", "zod": "^4.6.6" }, "peerDependencies": { "@x402/evm": "^2.20.0", "@x402/fetch": "^2.20.0", "viem": "^2.55.10" }, "optionalPeers": ["@x402/evm", "@x402/fetch", "viem"] }, "sha512-2raJxSMFUlJSnNFJjTNpr8ninkGH7hsjpDmj5Q6EZBV28hiRMQdvUYJTRaDXo18s0lot0aoJUOfqS0OdWJbiKw=="],
 
     "browserslist": ["browserslist@4.28.7", "", { "dependencies": { "baseline-browser-mapping": "^2.10.44", "caniuse-lite": "^1.0.30001806", "electron-to-chromium": "^1.5.393", "node-releases": "^2.0.51", "update-browserslist-db": "^1.2.3" }, "bin": { "browserslist": "cli.js" } }, "sha512-JxV13hNrFxqjOc8alRbq9dK1MM79NEXYpma2B2J4wAtpWS5zIEIKqWPGCl7N4o7Uc7B7itylh7SuDujATRyyTw=="],
 
