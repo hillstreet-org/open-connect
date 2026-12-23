@@ -60,7 +60,10 @@ function PhonePreview() {
             Pair an owned Android device to show its live screen here. This preview is not a
             simulated live device.
           </p>
-          <Badge variant="outline" className="mt-4 border-amber-400/40 bg-amber-400/10 text-amber-200">
+          <Badge
+            variant="outline"
+            className="mt-4 border-amber-400/40 bg-amber-400/10 text-amber-200"
+          >
             Waiting for device
           </Badge>
           <div className="mt-8 grid w-full grid-cols-4 gap-3 opacity-50">
@@ -84,7 +87,9 @@ function EmptySection({ title, description }: { title: string; description: stri
       <Smartphone className="mb-3 size-8 text-muted-foreground" />
       <h3 className="font-medium">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
-      <Badge variant="outline" className="mt-3">Device connection required</Badge>
+      <Badge variant="outline" className="mt-3">
+        Device connection required
+      </Badge>
     </div>
   );
 }
@@ -117,7 +122,9 @@ function CloudPhonePage() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-base">Device screen</CardTitle>
-                <CardDescription>Live display appears after a secure device bridge is enrolled.</CardDescription>
+                <CardDescription>
+                  Live display appears after a secure device bridge is enrolled.
+                </CardDescription>
               </div>
               <Badge variant="outline">Offline</Badge>
             </div>
@@ -134,10 +141,22 @@ function CloudPhonePage() {
               <CardDescription>Persistent device enrollment</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-              <div className="flex items-center justify-between"><span className="text-muted-foreground">Device registry</span><Badge variant="outline">Ready</Badge></div>
-              <div className="flex items-center justify-between"><span className="text-muted-foreground">Android bridge</span><Badge variant="secondary">Not paired</Badge></div>
-              <div className="flex items-center justify-between"><span className="text-muted-foreground">Live stream</span><Badge variant="secondary">Unavailable</Badge></div>
-              <div className="flex items-center justify-between"><span className="text-muted-foreground">Cloudflare API</span><Badge variant="outline">Control plane</Badge></div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Device registry</span>
+                <Badge variant="outline">Ready</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Android bridge</span>
+                <Badge variant="secondary">Not paired</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Live stream</span>
+                <Badge variant="secondary">Unavailable</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Cloudflare API</span>
+                <Badge variant="outline">Control plane</Badge>
+              </div>
               <p className="rounded-lg bg-muted p-3 text-xs leading-5 text-muted-foreground">
                 The production D1 registry is currently empty. No device is claimed as online until
                 an authenticated bridge heartbeat and live screen transport are verified.
@@ -151,17 +170,31 @@ function CloudPhonePage() {
               <CardDescription>Enforced free-first operating policy</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <div className="flex items-center justify-between"><span>Persistent devices</span><strong>1 maximum</strong></div>
-              <div className="flex items-center justify-between"><span>Ephemeral jobs</span><strong>1 concurrent</strong></div>
-              <div className="flex items-center justify-between"><span>Unapproved spend</span><strong>USD 0</strong></div>
-              <div className="flex items-center gap-2 pt-2 text-xs text-muted-foreground"><LockKeyhole className="size-3.5" /> No paid provider provisioning or trial overages.</div>
+              <div className="flex items-center justify-between">
+                <span>Persistent devices</span>
+                <strong>1 maximum</strong>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Ephemeral jobs</span>
+                <strong>1 concurrent</strong>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Unapproved spend</span>
+                <strong>USD 0</strong>
+              </div>
+              <div className="flex items-center gap-2 pt-2 text-xs text-muted-foreground">
+                <LockKeyhole className="size-3.5" /> No paid provider provisioning or trial
+                overages.
+              </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Temporary emulator</CardTitle>
-              <CardDescription>Boot test only; not a persistent or interactive phone.</CardDescription>
+              <CardDescription>
+                Boot test only; not a persistent or interactive phone.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <a
@@ -188,26 +221,115 @@ function CloudPhonePage() {
 
         <TabsContent value="overview" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
-            <Card><CardHeader className="pb-2"><CardDescription>Persistent phone</CardDescription><CardTitle className="text-2xl">0 connected</CardTitle></CardHeader><CardContent className="text-xs text-muted-foreground">One owner-scoped device slot is reserved.</CardContent></Card>
-            <Card><CardHeader className="pb-2"><CardDescription>Active sessions</CardDescription><CardTitle className="text-2xl">0</CardTitle></CardHeader><CardContent className="text-xs text-muted-foreground">No live bridge session has been established.</CardContent></Card>
-            <Card><CardHeader className="pb-2"><CardDescription>Automation jobs</CardDescription><CardTitle className="text-2xl">0 running</CardTitle></CardHeader><CardContent className="text-xs text-muted-foreground">Execution remains disabled until a device is paired.</CardContent></Card>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardDescription>Persistent phone</CardDescription>
+                <CardTitle className="text-2xl">0 connected</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-muted-foreground">
+                One owner-scoped device slot is reserved.
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardDescription>Active sessions</CardDescription>
+                <CardTitle className="text-2xl">0</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-muted-foreground">
+                No live bridge session has been established.
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardDescription>Automation jobs</CardDescription>
+                <CardTitle className="text-2xl">0 running</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-muted-foreground">
+                Execution remains disabled until a device is paired.
+              </CardContent>
+            </Card>
           </div>
-          <Card><CardHeader><CardTitle className="text-base">Enrollment checklist</CardTitle><CardDescription>Required before live screen control can be enabled.</CardDescription></CardHeader><CardContent className="grid gap-3 text-sm sm:grid-cols-2">
-            <div className="flex gap-2"><ShieldCheck className="mt-0.5 size-4 text-muted-foreground" /><span>Clerk-authenticated owner session</span></div>
-            <div className="flex gap-2"><Wifi className="mt-0.5 size-4 text-muted-foreground" /><span>Android device paired to a trusted bridge</span></div>
-            <div className="flex gap-2"><RefreshCw className="mt-0.5 size-4 text-muted-foreground" /><span>Heartbeat and reconnect verification</span></div>
-            <div className="flex gap-2"><Power className="mt-0.5 size-4 text-muted-foreground" /><span>Screen stream and input round-trip test</span></div>
-          </CardContent></Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Enrollment checklist</CardTitle>
+              <CardDescription>Required before live screen control can be enabled.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
+              <div className="flex gap-2">
+                <ShieldCheck className="mt-0.5 size-4 text-muted-foreground" />
+                <span>Clerk-authenticated owner session</span>
+              </div>
+              <div className="flex gap-2">
+                <Wifi className="mt-0.5 size-4 text-muted-foreground" />
+                <span>Android device paired to a trusted bridge</span>
+              </div>
+              <div className="flex gap-2">
+                <RefreshCw className="mt-0.5 size-4 text-muted-foreground" />
+                <span>Heartbeat and reconnect verification</span>
+              </div>
+              <div className="flex gap-2">
+                <Power className="mt-0.5 size-4 text-muted-foreground" />
+                <span>Screen stream and input round-trip test</span>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
-        <TabsContent value="devices"><EmptySection title="No device enrolled" description="The device registry is empty. Pair your own Android phone before using remote screen, app, or file controls." /></TabsContent>
-        <TabsContent value="apps"><EmptySection title="App inventory unavailable" description="Installed apps can be listed after a paired Android bridge reports package metadata." /></TabsContent>
-        <TabsContent value="files"><EmptySection title="Device files unavailable" description="File browsing and transfers remain disabled until the device bridge is authenticated and scoped." /></TabsContent>
-        <TabsContent value="automation"><EmptySection title="Automation is waiting" description="Automation controls will be enabled only after a live device session and permission checks pass." /></TabsContent>
-        <TabsContent value="activity"><EmptySection title="No device activity yet" description="Connection, lifecycle, and user actions will appear here after enrollment." /></TabsContent>
-        <TabsContent value="settings"><div className="grid gap-4 md:grid-cols-2">
-          <Card><CardHeader><CardTitle className="text-base">Security</CardTitle><CardDescription>Owner-scoped device access</CardDescription></CardHeader><CardContent className="space-y-2 text-sm"><p>Clerk identity is the source of user authorization.</p><p>Short-lived bridge credentials; no long-lived ADB secrets in browser storage.</p><p>Audit all pairing, control, and disconnect events.</p></CardContent></Card>
-          <Card><CardHeader><CardTitle className="text-base">Runtime policy</CardTitle><CardDescription>Zero-cost and bounded concurrency</CardDescription></CardHeader><CardContent className="space-y-2 text-sm"><p>Maximum one persistent device.</p><p>Maximum one ephemeral CI emulator.</p><p>Unknown-cost providers are blocked.</p></CardContent></Card>
-        </div></TabsContent>
+        <TabsContent value="devices">
+          <EmptySection
+            title="No device enrolled"
+            description="The device registry is empty. Pair your own Android phone before using remote screen, app, or file controls."
+          />
+        </TabsContent>
+        <TabsContent value="apps">
+          <EmptySection
+            title="App inventory unavailable"
+            description="Installed apps can be listed after a paired Android bridge reports package metadata."
+          />
+        </TabsContent>
+        <TabsContent value="files">
+          <EmptySection
+            title="Device files unavailable"
+            description="File browsing and transfers remain disabled until the device bridge is authenticated and scoped."
+          />
+        </TabsContent>
+        <TabsContent value="automation">
+          <EmptySection
+            title="Automation is waiting"
+            description="Automation controls will be enabled only after a live device session and permission checks pass."
+          />
+        </TabsContent>
+        <TabsContent value="activity">
+          <EmptySection
+            title="No device activity yet"
+            description="Connection, lifecycle, and user actions will appear here after enrollment."
+          />
+        </TabsContent>
+        <TabsContent value="settings">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Security</CardTitle>
+                <CardDescription>Owner-scoped device access</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                <p>Clerk identity is the source of user authorization.</p>
+                <p>Short-lived bridge credentials; no long-lived ADB secrets in browser storage.</p>
+                <p>Audit all pairing, control, and disconnect events.</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Runtime policy</CardTitle>
+                <CardDescription>Zero-cost and bounded concurrency</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                <p>Maximum one persistent device.</p>
+                <p>Maximum one ephemeral CI emulator.</p>
+                <p>Unknown-cost providers are blocked.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
       </Tabs>
     </main>
   );
