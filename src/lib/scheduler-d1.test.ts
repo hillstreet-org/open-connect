@@ -19,6 +19,10 @@ test("defaults scheduled inference to an approved Cloudflare free model", () => 
   assert.equal(resolveSchedulerCloudflareModel("open-connect/auto"), SCHEDULER_CLOUDFLARE_FREE_MODELS[0]);
 });
 
-test("rejects external or unapproved model routes", () => {
-  assert.throws(() => resolveSchedulerCloudflareModel("openrouter/free"), /approved Cloudflare/);
+test("maps the previous free auto-router alias to Cloudflare without external fallback", () => {
+  assert.equal(resolveSchedulerCloudflareModel("openrouter/free"), SCHEDULER_CLOUDFLARE_FREE_MODELS[0]);
+});
+
+test("rejects unapproved model routes", () => {
+  assert.throws(() => resolveSchedulerCloudflareModel("gpt-4o"), /approved Cloudflare/);
 });
