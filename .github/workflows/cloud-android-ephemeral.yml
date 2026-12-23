@@ -86,7 +86,13 @@ jobs:
             fi
             sleep 5
           done
+          adb shell input keyevent 224 || true
           adb shell input keyevent 82 || true
+          adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME || true
+          sleep 5
+          adb devices -l | tee "$OUT/adb-devices.txt"
+          adb shell dumpsys power | grep -E "Display Power|mWakefulness" > "$OUT/power-state.txt" || true
+          adb shell getprop sys.boot_completed | tee "$OUT/boot-completed.txt"
           adb shell getprop ro.build.version.release | tee "$OUT/android-version.txt"
           adb shell getprop ro.build.version.sdk | tee "$OUT/android-sdk.txt"
           adb shell wm size | tee "$OUT/display-size.txt"
