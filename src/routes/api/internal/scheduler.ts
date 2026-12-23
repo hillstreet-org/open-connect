@@ -115,17 +115,7 @@ async function processDueSchedules() {
 
       const config = parseSchedulerAutomationConfig(automation.config);
       const prompt = automationPrompt(config);
-      const model = resolveSchedulerCloudflareModel(config.model);
-      const completion = (await runCloudflareChatCompletion(model, {
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: 2048,
-      })) as AiCompletion;
-      const output = completion.choices?.[0]?.message?.content;
-      if (typeof output !== "string" || !output.trim()) {
-        throw new Error("Cloudflare Workers AI returned no text.");
-      }
-      if (output.length > 50_000) throw new Error("AI response exceeded the storage limit.");
-
+      const model = resolveSchedulerCloudflareModel(config["model"]);
       const createdAt = new Date().toISOString();
       await db
         .prepare(
@@ -146,6 +136,16 @@ async function processDueSchedules() {
         )
         .run();
       runCreated = true;
+
+      const completion = (await runCloudflareChatCompletion(model, {
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 2048,
+      })) as AiCompletion;
+      const output = completion.choices?.[0]?.message?.content;
+      if (typeof output !== "string" || !output.trim()) {
+        throw new Error("Cloudflare Workers AI returned no text.");
+      }
+      if (output.length > 50_000) throw new Error("AI response exceeded the storage limit.");
 
       const completedAt = new Date().toISOString();
       await db
