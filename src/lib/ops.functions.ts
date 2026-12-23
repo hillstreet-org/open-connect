@@ -244,8 +244,6 @@ export const setScheduleStatus = createServerFn({ method: "POST" })
           .bind(data.status, nextRunAt || null, new Date().toISOString(), data.id)
           .run();
       }
-          .run();
-      }
     } catch (d1Error) {
       console.warn("[setScheduleStatus] D1 dual-write failed:", d1Error);
     }
