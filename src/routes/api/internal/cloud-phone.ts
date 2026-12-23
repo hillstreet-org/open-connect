@@ -3,40 +3,37 @@ import { verifyToken } from "@clerk/backend";
 import { z } from "zod";
 import { json } from "@/lib/gateway.server";
 
-function jsonError(message: string, status = 400, code = "error") {
-	return json({ error: message, code }, status);
+function jsonError(message: string, status = 400) {
+	return json({ error: message }, status);
+}
+
+async function getUserId(request: Request): Promise<string | null> {
+	const secretKey = process.env["CLERK_SECRET_KEY"];
+	if (!secretKey) return null;
+	const authHeader = request.headers.get("authorization") ?? "";
+	const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+	if (!token) return null;
+	try {
+		const payload = await verifyToken(token, { secretKey });
+		return payload.sub ?? null;
+	} catch {
+		return null;
+	}
 }
 
 export const Route = createFileRoute("/api/internal/cloud-phone")({
 	server: {
 		handlers: {
 			GET: async ({ request }) => {
-				const secretKey = process.env["CLERK_SECRET_KEY"];
-				if (!secretKey) {
-					return jsonError("Clerk not configured", 500, "config_error");
-				}
-
-				const authHeader = request.headers.get("authorization") ?? "";
-				const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-				if (!token) {
-					return jsonError("Missing bearer token", 401, "unauthorized");
-				}
-
-				let userId: string | null = null;
-				try {
-					userId = (await verifyToken(token, { secretKey })).sub ?? null;
-				} catch {
-					return jsonError("Invalid token", 401, "unauthorized");
-				}
+				const userId = await getUserId(request);
 				if (!userId) {
-					return jsonError("Invalid token", 401, "unauthorized");
+					return jsonError("Missing bearer token", 401);
 				}
 
 				const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const db = supabaseAdmin as any;
 
-				// List devices
 				const { data: devices, error } = await db
 					.from("cloud_phone_devices")
 					.select(
@@ -46,10 +43,9 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					.order("created_at", { ascending: false });
 
 				if (error) {
-					return jsonError(error.message, 500, "db_error");
+					return jsonError(error.message, 500);
 				}
 
-				// List sessions
 				const { data: sessions, error: sessionError } = await db
 					.from("cloud_phone_sessions")
 					.select(
@@ -59,7 +55,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					.order("created_at", { ascending: false });
 
 				if (sessionError) {
-					return jsonError(sessionError.message, 500, "db_error");
+					return jsonError(sessionError.message, 500);
 				}
 
 				return json({
@@ -68,25 +64,9 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 				});
 			},
 			POST: async ({ request }) => {
-				const secretKey = process.env["CLERK_SECRET_KEY"];
-				if (!secretKey) {
-					return jsonError("Clerk not configured", 500, "config_error");
-				}
-
-				const authHeader = request.headers.get("authorization") ?? "";
-				const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-				if (!token) {
-					return jsonError("Missing bearer token", 401, "unauthorized");
-				}
-
-				let userId: string | null = null;
-				try {
-					userId = (await verifyToken(token, { secretKey })).sub ?? null;
-				} catch {
-					return jsonError("Invalid token", 401, "unauthorized");
-				}
+				const userId = await getUserId(request);
 				if (!userId) {
-					return jsonError("Invalid token", 401, "unauthorized");
+					return jsonError("Missing bearer token", 401);
 				}
 
 				const body = await request.json().catch(() => null);
@@ -108,11 +88,11 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						model: z.string().min(1).max(120),
 						platform_version: z.string().min(1).max(120),
 						serial: z.string().min(1).max(120),
-						capabilities: z.record(z.unknown()).optional().default({}),
+						capabilities: z.record(z.string(), z.unknown()).optional().default({}),
 					});
 					const parsed = enrollSchema.safeParse(payload);
 					if (!parsed.success) {
-						return jsonError("Invalid request body", 400, "validation_error");
+						return jsonError("Invalid request body", 400);
 					}
 
 					const { provider, name, model, platform_version, serial, capabilities } =
@@ -129,7 +109,11 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					if (existing) {
 						return json(
 							{
-								device: { id: existing.id, status: existing.status, already_enrolled: true },
+								device: {
+									id: existing.id,
+									status: existing.status,
+									already_enrolled: true,
+								},
 							},
 							200,
 						);
@@ -153,7 +137,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						.maybeSingle();
 
 					if (error) {
-						return jsonError(error.message, 500, "db_error");
+						return jsonError(error.message, 500);
 					}
 
 					return json({ device, already_enrolled: false }, 201);
@@ -170,7 +154,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					});
 					const parsed = sessionSchema.safeParse(payload);
 					if (!parsed.success) {
-						return jsonError("Invalid request body", 400, "validation_error");
+						return jsonError("Invalid request body", 400);
 					}
 
 					const { device_id, connection_type } = parsed.data;
@@ -182,13 +166,13 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						.maybeSingle();
 
 					if (deviceError || !device) {
-						return jsonError("Device not found", 404, "not_found");
+						return jsonError("Device not found", 404);
 					}
 					if (device.user_id !== userId) {
-						return jsonError("Device not owned by user", 403, "forbidden");
+						return jsonError("Device not owned by user", 403);
 					}
 					if (!["enrolled", "ready"].includes(device.status)) {
-						return jsonError("Device not ready for session", 409, "device_not_ready");
+						return jsonError("Device not ready for session", 409);
 					}
 
 					const { data: activeSession } = await db
@@ -201,7 +185,11 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					if (activeSession) {
 						return json(
 							{
-								session: { id: activeSession.id, state: activeSession.state, already_active: true },
+								session: {
+									id: activeSession.id,
+									state: activeSession.state,
+									already_active: true,
+								},
 							},
 							200,
 						);
@@ -214,7 +202,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						.maybeSingle();
 
 					if (error) {
-						return jsonError(error.message, 500, "db_error");
+						return jsonError(error.message, 500);
 					}
 
 					return json({ session, already_active: false }, 201);
@@ -227,7 +215,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					});
 					const parsed = sessionActionSchema.safeParse(payload);
 					if (!parsed.success) {
-						return jsonError("Invalid request body", 400, "validation_error");
+						return jsonError("Invalid request body", 400);
 					}
 
 					const { session_id, action: sessionAction } = parsed.data;
@@ -239,10 +227,10 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						.maybeSingle();
 
 					if (sessionError || !session) {
-						return jsonError("Session not found", 404, "not_found");
+						return jsonError("Session not found", 404);
 					}
 					if (session.user_id !== userId) {
-						return jsonError("Session not owned by user", 403, "forbidden");
+						return jsonError("Session not owned by user", 403);
 					}
 
 					const now = new Date().toISOString();
@@ -251,44 +239,60 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					switch (sessionAction) {
 						case "pause":
 							if (!["active", "paused"].includes(session.state)) {
-								return jsonError("Cannot pause session in state: " + session.state, 409, "invalid_transition");
+								return jsonError(
+									"Cannot pause session in state: " + session.state,
+									409,
+								);
 							}
 							newState = "paused";
 							break;
 						case "resume":
 							if (session.state !== "paused") {
-								return jsonError("Cannot resume session in state: " + session.state, 409, "invalid_transition");
+								return jsonError(
+									"Cannot resume session in state: " + session.state,
+									409,
+								);
 							}
 							newState = "active";
 							break;
 						case "end":
 							if (session.state === "ended") {
 								return json(
-									{ session: { id: session.id, state: session.state, already_ended: true } },
+									{
+										session: {
+											id: session.id,
+											state: session.state,
+											already_ended: true,
+										},
+									},
 									200,
 								);
 							}
 							newState = "ended";
 							break;
 						default:
-							return jsonError("Unknown action", 400, "validation_error");
+							return jsonError("Unknown action", 400);
 					}
 
 					const { data: updated, error } = await db
 						.from("cloud_phone_sessions")
-						.update({ state: newState, last_activity_at: now, ...(sessionAction === "end" ? { ended_at: now } : {}) })
+						.update({
+							state: newState,
+							last_activity_at: now,
+							...(sessionAction === "end" ? { ended_at: now } : {}),
+						})
 						.eq("id", session_id)
 						.select("id, state, last_activity_at, ended_at")
 						.maybeSingle();
 
 					if (error) {
-						return jsonError(error.message, 500, "db_error");
+						return jsonError(error.message, 500);
 					}
 
 					return json({ session: updated });
 				}
 
-				return jsonError("Unknown action", 400, "validation_error");
+				return jsonError("Unknown action", 400);
 			},
 		},
 	},

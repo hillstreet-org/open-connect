@@ -511,6 +511,8 @@ export interface FileRoutesByFullPath {
   '/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/api/internal/scheduler': typeof ApiInternalSchedulerRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
   '/api/v1/databricks': typeof ApiV1DatabricksRoute
   '/api/v1/health': typeof ApiV1HealthRoute
   '/api/v1/resources': typeof ApiV1ResourcesRoute
@@ -582,6 +584,8 @@ export interface FileRoutesByTo {
   '/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/api/internal/scheduler': typeof ApiInternalSchedulerRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
   '/api/v1/databricks': typeof ApiV1DatabricksRoute
   '/api/v1/health': typeof ApiV1HealthRoute
   '/api/v1/resources': typeof ApiV1ResourcesRoute
@@ -655,6 +659,8 @@ export interface FileRoutesById {
   '/_authenticated/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/api/internal/scheduler': typeof ApiInternalSchedulerRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
   '/api/v1/databricks': typeof ApiV1DatabricksRoute
   '/api/v1/health': typeof ApiV1HealthRoute
   '/api/v1/resources': typeof ApiV1ResourcesRoute
@@ -1344,6 +1350,13 @@ declare module '@tanstack/react-router' {
       path: '/api/internal/scheduler'
       fullPath: '/api/internal/scheduler'
       preLoaderRoute: typeof ApiInternalSchedulerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/internal/cloud-phone': {
+      id: '/api/internal/cloud-phone'
+      path: '/api/internal/cloud-phone'
+      fullPath: '/api/internal/cloud-phone'
+      preLoaderRoute: typeof ApiInternalCloudPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/databricks': {
