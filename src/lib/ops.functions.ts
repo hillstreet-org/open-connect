@@ -230,12 +230,7 @@ export const setScheduleStatus = createServerFn({ method: "POST" })
              SET status = ?, next_run_at = ?, updated_at = ?
              WHERE id = ?`,
           )
-          .bind(
-            data.status,
-            nextRunAt || null,
-            new Date().toISOString(),
-            data.id,
-          )
+          .bind(data.status, nextRunAt || null, new Date().toISOString(), data.id)
           .run();
       }
     } catch (d1Error) {
