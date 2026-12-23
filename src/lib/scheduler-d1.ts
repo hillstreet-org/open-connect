@@ -41,7 +41,9 @@ export function resolveSchedulerCloudflareModel(requested: unknown): string {
 
 export type D1Statement = {
   bind(...values: unknown[]): D1Statement;
-  run(): Promise<unknown>;
+  all<T>(): Promise<{ results: T[] }>;
+  first<T>(): Promise<T | null>;
+  run(): Promise<{ meta?: { changes?: number } }>;
 };
 
 export type SchedulerD1 = { prepare(sql: string): D1Statement };
