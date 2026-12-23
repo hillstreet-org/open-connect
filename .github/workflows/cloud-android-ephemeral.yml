@@ -21,6 +21,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -31,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/cloud-android"
+          mkdir -p "$RUNNER_TEMP/cloud-android" "$ANDROID_AVD_HOME"
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           LICENSE_STATUS=$?
