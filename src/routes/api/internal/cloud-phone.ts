@@ -21,24 +21,10 @@ async function getUserId(request: Request): Promise<string | null> {
 	}
 }
 
-// Supabase client returned from @/integrations/supabase/client.server
-interface Db {
-	from: (table: string) => DbQuery;
-}
-
-interface DbQuery {
-	select: (cols?: string) => DbQuery;
-	eq: (col: string, val: unknown) => DbQuery;
-	in: (col: string, vals: unknown[]) => DbQuery;
-	order: (col: string, opts?: { ascending?: boolean }) => DbQuery;
-	maybeSingle: () => Promise<{ data: unknown; error: unknown }>;
-	insert: (row: unknown) => DbQuery;
-	update: (row: unknown) => DbQuery;
-}
-
-async function db(): Promise<Db> {
-	const mod: { supabaseAdmin: unknown } = await import("@/integrations/supabase/client.server");
-	return mod.supabaseAdmin as unknown as Db;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function db(): Promise<any> {
+	const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+	return supabaseAdmin;
 }
 
 export const Route = createFileRoute("/api/internal/cloud-phone")({
@@ -128,8 +114,8 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						return json(
 							{
 								device: {
-									id: (existing as { id: string }).id,
-									status: (existing as { status: string }).status,
+									id: existing.id,
+									status: existing.status,
 									already_enrolled: true,
 								},
 							},
@@ -137,7 +123,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						);
 					}
 
-					const { data: device, error } = await d
+					const { data: newDevice, error } = await d
 						.from("cloud_phone_devices")
 						.insert({
 							user_id: userId,
@@ -158,7 +144,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						return jsonError(String(error), 500);
 					}
 
-					return json({ device, already_enrolled: false }, 201);
+					return json({ device: newDevice, already_enrolled: false }, 201);
 				}
 
 				if (action === "create_session") {
