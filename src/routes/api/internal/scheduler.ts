@@ -116,7 +116,6 @@ async function processDueSchedules() {
       const config = parseSchedulerAutomationConfig(automation.config);
       const prompt = automationPrompt(config);
       const model = resolveSchedulerCloudflareModel(config.model);
-      const { runCloudflareChatCompletion } = await import("@/lib/cloudflare-ai.server");
       const completion = (await runCloudflareChatCompletion(model, {
         messages: [{ role: "user", content: prompt }],
         max_tokens: 2048,
