@@ -26,7 +26,7 @@ export function parseSchedulerAutomationConfig(value: unknown): SchedulerAutomat
 /** Scheduled inference is Cloudflare-only and restricted to the known free model set. */
 export function resolveSchedulerCloudflareModel(requested: unknown): string {
   const model = typeof requested === "string" ? requested.trim() : "";
-  if (!model || model === "open-connect/auto" || model === "open-connect/free") {
+  if (!model || model === "open-connect/auto" || model === "open-connect/free" || model === "openrouter/free") {
     return SCHEDULER_CLOUDFLARE_FREE_MODELS[0];
   }
   if ((SCHEDULER_CLOUDFLARE_FREE_MODELS as readonly string[]).includes(model)) return model;
