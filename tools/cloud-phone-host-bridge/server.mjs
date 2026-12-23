@@ -40,7 +40,9 @@ async function devices() {
 async function selected() {
   const list = await devices();
   const preferred = process.env.ADB_SERIAL;
-  return preferred ? list.find(d => d.serial === preferred) || null : list[0] || null;
+  return preferred
+    ? list.find((d) => d.serial === preferred) || null
+    : list.find((d) => !d.serial.startsWith("emulator-")) || list[0] || null;
 }
 async function status() {
   const d = await selected();

@@ -20,7 +20,7 @@ The installer copies the service to ~/.local/share/open-connect-cloud-phone, cre
 
 Optional environment:
 - ADB_BIN: absolute path to adb (defaults to the first adb on PATH).
-- ADB_SERIAL: pin the bridge to one exact device serial. If unset, the first online ADB device is selected.
+- ADB_SERIAL: pin the bridge to one exact device serial. If unset, a physical Android device is preferred over an emulator; the first device in that class is selected.
 - PORT: local port (defaults to 8787).
 
 ## Endpoints

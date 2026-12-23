@@ -27,14 +27,15 @@ async function waitFor(url, child) {
   throw new Error("Bridge did not become ready.");
 }
 
-test("host bridge exposes status, screenshot, stream and constrained input", async (t) => {
+test("host bridge prefers physical Android devices and exposes constrained controls", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "open-connect-phone-"));
   const fakeAdb = join(dir, "fake-adb.sh");
   const port = await freePort();
   await writeFile(fakeAdb, [
     "#!/bin/sh",
     'case "$*" in',
-    '  "devices -l") printf "List of devices attached\\nemulator-5554 device product:phone model:Pixel_8\\n" ;;',
+    '  "devices -l") printf "List of devices attached\\nemulator-5554 device product:phone model:Pixel_8\\nredmi-a5-usb device product:phone model:Redmi_A5\\n" ;;',
+    '  *"redmi-a5-usb"*"getprop ro.product.model"*) echo "Redmi A5" ;;',
     '  *"getprop ro.product.model"*) echo "Pixel_8" ;;',
     '  *"getprop ro.build.version.release"*) echo "15" ;;',
     '  *"wm size"*) echo "Physical size: 1080x2400" ;;',
@@ -49,9 +50,8 @@ test("host bridge exposes status, screenshot, stream and constrained input", asy
     env: { ...process.env, ADB_BIN: fakeAdb, PORT: String(port) },
     stdio: ["ignore", "pipe", "pipe"],
   });
-  let logs = "";
-  child.stdout.on("data", (b) => { logs += b.toString(); });
-  child.stderr.on("data", (b) => { logs += b.toString(); });
+  child.stdout.on("data", () => {});
+  child.stderr.on("data", () => {});
   t.after(async () => {
     child.kill("SIGTERM");
     await new Promise((resolve) => child.once("exit", resolve));
@@ -67,8 +67,8 @@ test("host bridge exposes status, screenshot, stream and constrained input", asy
 
   const status = await (await fetch(base + "/api/status")).json();
   assert.equal(status.online, true);
-  assert.equal(status.serial, "emulator-5554");
-  assert.equal(status.model, "Pixel_8");
+  assert.equal(status.serial, "redmi-a5-usb");
+  assert.equal(status.model, "Redmi A5");
   assert.equal(status.androidVersion, "15");
   assert.equal(status.width, 1080);
   assert.equal(status.height, 2400);
