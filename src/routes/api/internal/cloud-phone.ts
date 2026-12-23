@@ -32,6 +32,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const db = supabaseAdmin as any;
 
         const { data: devices, error } = await db
@@ -71,6 +72,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
         const { action, ...payload } = body ?? {};
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const db = supabaseAdmin as any;
 
