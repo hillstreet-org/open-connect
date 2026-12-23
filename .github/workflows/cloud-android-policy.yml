@@ -11,6 +11,8 @@ on:
     paths:
       - "src/lib/cloud-android-*.ts"
       - "cloudflare/d1/cloud-android.sql"
+      - ".github/workflows/cloud-android-policy.yml"
+      - ".github/workflows/cloud-android-ephemeral.yml"
 permissions:
   contents: read
 jobs:
