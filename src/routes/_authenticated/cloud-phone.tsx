@@ -78,7 +78,8 @@ function CloudPhonePage() {
               <strong>Lifecycle:</strong> provision, connect, execute, clean up.
             </p>
             <p>
-              <strong>Current state:</strong> not provisioned; no persistent free runtime is verified.
+              <strong>Current state:</strong> not provisioned; no persistent free runtime is
+              verified.
             </p>
           </CardContent>
         </Card>
@@ -89,8 +90,8 @@ function CloudPhonePage() {
           <CardTitle className="text-base">Ephemeral emulator smoke test</CardTitle>
           <CardDescription>
             A manual GitHub Actions job can boot a temporary Android 35 emulator, collect basic
-            diagnostics and a boot screenshot, then destroy the runner when the job ends. It is
-            not an interactive remote phone and does not retain app state.
+            diagnostics and a boot screenshot, then destroy the runner when the job ends. It is not
+            an interactive remote phone and does not retain app state.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-sm">
