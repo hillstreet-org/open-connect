@@ -38,10 +38,10 @@ function challenge(env, error) {
     METADATA_PATH,
     new URL(settings(env).resource).origin,
   ).toString();
-  const value = `Bearer resource_metadata="${resourceMetadata}"${error ? `, error="${error}"` : ""}`;
+  const value = `Bearer resource_metadata="${resourceMetadata}", scope="openid mcp:connect resources:read"${error ? `, error="${error}"` : ""}`;
   return json({ error: error || "unauthorized" }, 401, {
     "www-authenticate": value,
-    "access-control-allow-origin": "*",
+    ...corsHeaders(),
   });
 }
 
