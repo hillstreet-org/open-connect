@@ -1,7 +1,6 @@
 export const SCHEDULER_CLOUDFLARE_FREE_MODELS = [
   "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
   "@cf/meta/llama-3.1-8b-instruct",
-  "poolside/laguna-s-2.1:free",
 ] as const;
 
 export type SchedulerAutomationConfig = Record<string, unknown>;
