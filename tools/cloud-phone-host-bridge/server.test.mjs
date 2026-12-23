@@ -31,27 +31,35 @@ test("host bridge exposes status, screenshot, stream and constrained input", asy
   const dir = await mkdtemp(join(tmpdir(), "open-connect-phone-"));
   const fakeAdb = join(dir, "fake-adb.sh");
   const port = await freePort();
-  await writeFile(fakeAdb, [
-    "#!/bin/sh",
-    'case "$*" in',
-    '  "devices -l") printf "List of devices attached\\nemulator-5554 device product:phone model:Pixel_8\\n" ;;',
-    '  *"getprop ro.product.model"*) echo "Pixel_8" ;;',
-    '  *"getprop ro.build.version.release"*) echo "15" ;;',
-    '  *"wm size"*) echo "Physical size: 1080x2400" ;;',
-    '  *"exec-out screencap -p"*) printf "\\211PNG\\r\\n\\032\\nFAKEPNG" ;;',
-    '  *"shell input "*) exit 0 ;;',
-    '  *) exit 0 ;;',
-    "esac",
-    "",
-  ].join("\n"), { mode: 0o700 });
+  await writeFile(
+    fakeAdb,
+    [
+      "#!/bin/sh",
+      'case "$*" in',
+      '  "devices -l") printf "List of devices attached\\nemulator-5554 device product:phone model:Pixel_8\\n" ;;',
+      '  *"getprop ro.product.model"*) echo "Pixel_8" ;;',
+      '  *"getprop ro.build.version.release"*) echo "15" ;;',
+      '  *"wm size"*) echo "Physical size: 1080x2400" ;;',
+      '  *"exec-out screencap -p"*) printf "\\211PNG\\r\\n\\032\\nFAKEPNG" ;;',
+      '  *"shell input "*) exit 0 ;;',
+      "  *) exit 0 ;;",
+      "esac",
+      "",
+    ].join("\n"),
+    { mode: 0o700 },
+  );
 
   const child = spawn(process.execPath, [new URL("./server.mjs", import.meta.url).pathname], {
     env: { ...process.env, ADB_BIN: fakeAdb, PORT: String(port) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let logs = "";
-  child.stdout.on("data", (b) => { logs += b.toString(); });
-  child.stderr.on("data", (b) => { logs += b.toString(); });
+  child.stdout.on("data", (b) => {
+    logs += b.toString();
+  });
+  child.stderr.on("data", (b) => {
+    logs += b.toString();
+  });
   t.after(async () => {
     child.kill("SIGTERM");
     await new Promise((resolve) => child.once("exit", resolve));

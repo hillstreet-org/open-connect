@@ -6,7 +6,15 @@ const exec = promisify(execFile);
 const ADB = process.env.ADB_BIN || "/Users/skylim/.local/bin/adb";
 const PORT = Number(process.env.PORT || 8787);
 const HOST = "127.0.0.1";
-const KEYS = Object.freeze({ HOME: "3", BACK: "4", ENTER: "66", APP_SWITCH: "187", VOLUME_UP: "24", VOLUME_DOWN: "25", POWER: "26" });
+const KEYS = Object.freeze({
+  HOME: "3",
+  BACK: "4",
+  ENTER: "66",
+  APP_SWITCH: "187",
+  VOLUME_UP: "24",
+  VOLUME_DOWN: "25",
+  POWER: "26",
+});
 const PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Open Connect · Cloud Phone</title>
 <style>
@@ -35,23 +43,42 @@ async function run(args, timeout = 8000) {
 }
 async function devices() {
   const { stdout } = await run(["devices", "-l"]);
-  return stdout.toString().split(/\r?\n/).slice(1).map(x => x.trim()).filter(x => x && /\sdevice(?:\s|$)/.test(x)).map(x => ({ serial: x.split(/\s+/)[0], raw: x }));
+  return stdout
+    .toString()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((x) => x.trim())
+    .filter((x) => x && /\sdevice(?:\s|$)/.test(x))
+    .map((x) => ({ serial: x.split(/\s+/)[0], raw: x }));
 }
 async function selected() {
   const list = await devices();
   const preferred = process.env.ADB_SERIAL;
-  return preferred ? list.find(d => d.serial === preferred) || null : list[0] || null;
+  return preferred ? list.find((d) => d.serial === preferred) || null : list[0] || null;
 }
 async function status() {
   const d = await selected();
   if (!d) return { online: false, serial: null };
   const [model, version, size] = await Promise.all([
-    run(["-s", d.serial, "shell", "getprop", "ro.product.model"]).then(x => x.stdout.toString().trim()).catch(() => ""),
-    run(["-s", d.serial, "shell", "getprop", "ro.build.version.release"]).then(x => x.stdout.toString().trim()).catch(() => ""),
-    run(["-s", d.serial, "shell", "wm", "size"]).then(x => x.stdout.toString()).catch(() => ""),
+    run(["-s", d.serial, "shell", "getprop", "ro.product.model"])
+      .then((x) => x.stdout.toString().trim())
+      .catch(() => ""),
+    run(["-s", d.serial, "shell", "getprop", "ro.build.version.release"])
+      .then((x) => x.stdout.toString().trim())
+      .catch(() => ""),
+    run(["-s", d.serial, "shell", "wm", "size"])
+      .then((x) => x.stdout.toString())
+      .catch(() => ""),
   ]);
   const m = size.match(/(?:Physical|Override) size:\s*(\d+)x(\d+)/);
-  return { online: true, serial: d.serial, model, androidVersion: version, width: m ? Number(m[1]) : 1080, height: m ? Number(m[2]) : 1920 };
+  return {
+    online: true,
+    serial: d.serial,
+    model,
+    androidVersion: version,
+    width: m ? Number(m[1]) : 1080,
+    height: m ? Number(m[2]) : 1920,
+  };
 }
 async function frame() {
   const d = await selected();
@@ -61,55 +88,132 @@ async function frame() {
   return stdout;
 }
 function send(res, code, data) {
-  res.writeHead(code, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
+  res.writeHead(code, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+  });
   res.end(JSON.stringify(data));
 }
 async function body(req) {
-  let data = ""; for await (const c of req) { data += c; if (data.length > 4096) throw new Error("Request too large."); }
+  let data = "";
+  for await (const c of req) {
+    data += c;
+    if (data.length > 4096) throw new Error("Request too large.");
+  }
   return JSON.parse(data || "{}");
 }
 async function control(v) {
-  const s = await status(); if (!s.online) throw new Error("No Android device is connected.");
+  const s = await status();
+  if (!s.online) throw new Error("No Android device is connected.");
   const base = ["-s", s.serial, "shell", "input"];
   if (v.type === "tap") {
-    const x=Math.round(Number(v.x)*s.width), y=Math.round(Number(v.y)*s.height);
-    if (![x,y].every(Number.isFinite) || x<0 || y<0 || x>=s.width || y>=s.height) throw new Error("Tap coordinates are outside the device screen.");
-    await run([...base,"tap",String(x),String(y)]);
+    const x = Math.round(Number(v.x) * s.width),
+      y = Math.round(Number(v.y) * s.height);
+    if (![x, y].every(Number.isFinite) || x < 0 || y < 0 || x >= s.width || y >= s.height)
+      throw new Error("Tap coordinates are outside the device screen.");
+    await run([...base, "tap", String(x), String(y)]);
   } else if (v.type === "swipe") {
-    const p=[v.x1,v.y1,v.x2,v.y2].map(Number);
-    if (!p.every(n=>Number.isFinite(n)&&n>=0&&n<=1)) throw new Error("Invalid swipe coordinates.");
-    const xy=[Math.round(p[0]*s.width),Math.round(p[1]*s.height),Math.round(p[2]*s.width),Math.round(p[3]*s.height)];
-    const duration=Math.max(100,Math.min(1000,Number(v.duration)||300));
-    await run([...base,"swipe",...xy.map(String),String(duration)]);
-  } else if (v.type === "key" && Object.hasOwn(KEYS,v.key)) {
-    await run([...base,"keyevent",KEYS[v.key]]);
-  } else if (v.type === "text" && typeof v.text === "string" && v.text.length>0 && v.text.length<=200) {
-    const text=encodeURIComponent(v.text).replace(/%20/g,"%s");
-    await run([...base,"text",text]);
+    const p = [v.x1, v.y1, v.x2, v.y2].map(Number);
+    if (!p.every((n) => Number.isFinite(n) && n >= 0 && n <= 1))
+      throw new Error("Invalid swipe coordinates.");
+    const xy = [
+      Math.round(p[0] * s.width),
+      Math.round(p[1] * s.height),
+      Math.round(p[2] * s.width),
+      Math.round(p[3] * s.height),
+    ];
+    const duration = Math.max(100, Math.min(1000, Number(v.duration) || 300));
+    await run([...base, "swipe", ...xy.map(String), String(duration)]);
+  } else if (v.type === "key" && Object.hasOwn(KEYS, v.key)) {
+    await run([...base, "keyevent", KEYS[v.key]]);
+  } else if (
+    v.type === "text" &&
+    typeof v.text === "string" &&
+    v.text.length > 0 &&
+    v.text.length <= 200
+  ) {
+    const text = encodeURIComponent(v.text).replace(/%20/g, "%s");
+    await run([...base, "text", text]);
   } else throw new Error("Unsupported or invalid input command.");
 }
-let streamCount=0;
-const server = http.createServer(async (req,res) => {
+let streamCount = 0;
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", "http://127.0.0.1");
-  res.setHeader("x-content-type-options","nosniff");
-  res.setHeader("referrer-policy","no-referrer");
-  res.setHeader("cache-control","no-store");
-  res.setHeader("content-security-policy","default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors https://open-connect.site https://admin.open-connect.site");
+  res.setHeader("x-content-type-options", "nosniff");
+  res.setHeader("referrer-policy", "no-referrer");
+  res.setHeader("cache-control", "no-store");
+  res.setHeader(
+    "content-security-policy",
+    "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors https://open-connect.site https://admin.open-connect.site",
+  );
   try {
-    if (req.method==="GET" && url.pathname==="/") { res.writeHead(200,{"content-type":"text/html; charset=utf-8"}); return res.end(PAGE); }
-    if (req.method==="GET" && url.pathname==="/health") return send(res,200,{ok:true,service:"open-connect-cloud-phone-host",bind:HOST,port:PORT});
-    if (req.method==="GET" && url.pathname==="/api/status") return send(res,200,await status());
-    if (req.method==="GET" && url.pathname==="/api/frame") { const b=await frame(); res.writeHead(200,{"content-type":"image/png"}); return res.end(b); }
-    if (req.method==="GET" && url.pathname==="/api/stream") {
-      if (streamCount>=2) return send(res,429,{error:"Stream viewer limit reached."});
-      streamCount++; res.writeHead(200,{"content-type":"multipart/x-mixed-replace; boundary=ocframe","cache-control":"no-store","connection":"keep-alive"});
-      let active=true; res.on("close",()=>{active=false;streamCount=Math.max(0,streamCount-1);});
-      while(active) { try { const b=await frame(); if(!active)break; res.write("--ocframe\r\nContent-Type: image/png\r\nContent-Length: "+b.length+"\r\n\r\n");res.write(b);res.write("\r\n"); } catch { if(active){res.write("--ocframe\r\nContent-Type: text/plain\r\n\r\nDevice offline\r\n");} break; } await new Promise(r=>setTimeout(r,500)); }
-      if(!res.writableEnded)res.end(); return;
+    if (req.method === "GET" && url.pathname === "/") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      return res.end(PAGE);
     }
-    if (req.method==="POST" && url.pathname==="/api/input") { await control(await body(req)); return send(res,200,{ok:true}); }
-    return send(res,404,{error:"Not found"});
-  } catch(e) { return send(res,400,{error:e.message||"Request failed"}); }
+    if (req.method === "GET" && url.pathname === "/health")
+      return send(res, 200, {
+        ok: true,
+        service: "open-connect-cloud-phone-host",
+        bind: HOST,
+        port: PORT,
+      });
+    if (req.method === "GET" && url.pathname === "/api/status")
+      return send(res, 200, await status());
+    if (req.method === "GET" && url.pathname === "/api/frame") {
+      const b = await frame();
+      res.writeHead(200, { "content-type": "image/png" });
+      return res.end(b);
+    }
+    if (req.method === "GET" && url.pathname === "/api/stream") {
+      if (streamCount >= 2) return send(res, 429, { error: "Stream viewer limit reached." });
+      streamCount++;
+      res.writeHead(200, {
+        "content-type": "multipart/x-mixed-replace; boundary=ocframe",
+        "cache-control": "no-store",
+        connection: "keep-alive",
+      });
+      let active = true;
+      res.on("close", () => {
+        active = false;
+        streamCount = Math.max(0, streamCount - 1);
+      });
+      while (active) {
+        try {
+          const b = await frame();
+          if (!active) break;
+          res.write(
+            "--ocframe\r\nContent-Type: image/png\r\nContent-Length: " + b.length + "\r\n\r\n",
+          );
+          res.write(b);
+          res.write("\r\n");
+        } catch {
+          if (active) {
+            res.write("--ocframe\r\nContent-Type: text/plain\r\n\r\nDevice offline\r\n");
+          }
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      if (!res.writableEnded) res.end();
+      return;
+    }
+    if (req.method === "POST" && url.pathname === "/api/input") {
+      await control(await body(req));
+      return send(res, 200, { ok: true });
+    }
+    return send(res, 404, { error: "Not found" });
+  } catch (e) {
+    return send(res, 400, { error: e.message || "Request failed" });
+  }
 });
-server.listen(PORT,HOST,()=>console.log(`Open Connect Cloud Phone host bridge listening on http://${HOST}:${server.address().port}`));
-server.on("error",e=>{console.error(e);process.exit(1);});
+server.listen(PORT, HOST, () =>
+  console.log(
+    `Open Connect Cloud Phone host bridge listening on http://${HOST}:${server.address().port}`,
+  ),
+);
+server.on("error", (e) => {
+  console.error(e);
+  process.exit(1);
+});
