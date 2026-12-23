@@ -55,8 +55,8 @@ function PhonePreview() {
           </div>
           <p className="text-sm font-semibold">Virtual Android device</p>
           <p className="mt-2 text-xs leading-5 text-zinc-400">
-            Boot the persistent Android Virtual Device on your host to show its live screen here. This
-            preview is not a simulated live device.
+            Boot the persistent Android Virtual Device on your host to show its live screen here.
+            This preview is not a simulated live device.
           </p>
           <Badge
             variant="outline"
@@ -102,8 +102,8 @@ function CloudPhonePage() {
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Cloud Phone</h1>
           <p className="max-w-3xl text-sm text-muted-foreground">
-            A persistent Android virtual device hosted on your authorized Mac, with a Cloudflare control
-            plane and a temporary GitHub Actions emulator for smoke tests.
+            A persistent Android virtual device hosted on your authorized Mac, with a Cloudflare
+            control plane and a temporary GitHub Actions emulator for smoke tests.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
