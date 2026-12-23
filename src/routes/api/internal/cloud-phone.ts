@@ -35,8 +35,8 @@ type DbQuery = {
   update: (row: unknown) => DbQuery;
 };
 
-function db(): Db {
-  const { supabaseAdmin } = require("@/integrations/supabase/client.server");
+async function db(): Promise<Db> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin as unknown as Db;
 }
 
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
           return jsonError("Missing bearer token", 401);
         }
 
-        const d = db();
+        const d = await db();
         const { data: devices, error } = (await d
           .from("cloud_phone_devices")
           .select(
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
         const body = await request.json().catch(() => null);
         const { action, ...payload } = body ?? {};
 
-        const d = db();
+        const d = await db();
 
         if (action === "enroll") {
           const enrollSchema = z.object({
