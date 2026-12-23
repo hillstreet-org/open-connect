@@ -98,6 +98,7 @@ async function processDueSchedules() {
     let status = "failed";
     let errorText: string;
     let runCreated = false;
+    let runCompleted = false;
 
     try {
       if (!schedule.automation_id) throw new Error("Schedule has no linked automation.");
@@ -161,6 +162,7 @@ async function processDueSchedules() {
           schedule.user_id,
         )
         .run();
+      runCompleted = true;
       await db
         .prepare(
           `UPDATE automations
@@ -172,7 +174,7 @@ async function processDueSchedules() {
       status = "succeeded";
     } catch (error) {
       errorText = error instanceof Error ? error.message : "Scheduled run failed.";
-      if (runCreated) {
+      if (runCreated && !runCompleted) {
         await db
           .prepare(
             `UPDATE autonomous_runs
@@ -187,19 +189,17 @@ async function processDueSchedules() {
           )
           .run();
       }
-      await db
-        .prepare(
-          `UPDATE automations
-           SET last_run_at = ?, last_status = 'failed', updated_at = ?
-           WHERE id = ? AND user_id = ?`,
-        )
-        .bind(
-          new Date().toISOString(),
-          new Date().toISOString(),
-          schedule.automation_id,
-          schedule.user_id,
-        )
-        .run();
+      if (!runCompleted && schedule.automation_id) {
+        const failedAt = new Date().toISOString();
+        await db
+          .prepare(
+            `UPDATE automations
+             SET last_run_at = ?, last_status = 'failed', updated_at = ?
+             WHERE id = ? AND user_id = ?`,
+          )
+          .bind(failedAt, failedAt, schedule.automation_id, schedule.user_id)
+          .run();
+      }
     }
 
     const completedAt = new Date().toISOString();
