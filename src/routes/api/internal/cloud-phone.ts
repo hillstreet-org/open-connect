@@ -21,10 +21,52 @@ async function getUserId(request: Request): Promise<string | null> {
 	}
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function db(): Promise<any> {
+// Supabase client returned from @/integrations/supabase/client.server
+interface Db {
+	from: (table: string) => DbQuery;
+}
+
+interface DbQuery {
+	select: (cols?: string) => DbQuery;
+	eq: (col: string, val: unknown) => DbQuery;
+	in: (col: string, vals: unknown[]) => DbQuery;
+	order: (col: string, opts?: { ascending?: boolean }) => DbQuery;
+	maybeSingle: () => Promise<{ data: unknown; error: unknown }>;
+	insert: (row: unknown) => DbQuery;
+	update: (row: unknown) => DbQuery;
+}
+
+interface DbDevice {
+	id: string;
+	user_id: string;
+	provider: string;
+	name: string;
+	model: string;
+	platform_version: string;
+	serial: string;
+	status: string;
+	runtime_id: string | null;
+	storage_reference: string | null;
+	capabilities: unknown;
+	last_seen_at: string | null;
+	created_at: string;
+	updated_at: string;
+}
+
+interface DbSession {
+	id: string;
+	device_id: string;
+	user_id: string;
+	state: string;
+	connection_type: string;
+	last_activity_at: string;
+	created_at: string;
+	ended_at: string | null;
+}
+
+async function db(): Promise<Db> {
 	const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-	return supabaseAdmin;
+	return supabaseAdmin as unknown as Db;
 }
 
 export const Route = createFileRoute("/api/internal/cloud-phone")({
@@ -65,8 +107,8 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 				}
 
 				return json({
-					devices: (devices as { id: string }[]) ?? [],
-					sessions: (sessions as { id: string }[]) ?? [],
+					devices: (devices as DbDevice[]) ?? [],
+					sessions: (sessions as DbSession[]) ?? [],
 				});
 			},
 			POST: async ({ request }) => {
@@ -123,7 +165,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						);
 					}
 
-					const { data: newDevice, error } = await d
+					const { data: device, error } = await d
 						.from("cloud_phone_devices")
 						.insert({
 							user_id: userId,
@@ -144,7 +186,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						return jsonError(String(error), 500);
 					}
 
-					return json({ device: newDevice, already_enrolled: false }, 201);
+					return json({ device, already_enrolled: false }, 201);
 				}
 
 				if (action === "create_session") {
@@ -173,10 +215,10 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						return jsonError("Device not found", 404);
 					}
 
-					if ((device as { user_id: string }).user_id !== userId) {
+					if ((device as DbDevice).user_id !== userId) {
 						return jsonError("Device not owned by user", 403);
 					}
-					if (!["enrolled", "ready"].includes((device as { status: string }).status)) {
+					if (!["enrolled", "ready"].includes((device as DbDevice).status)) {
 						return jsonError("Device not ready for session", 409);
 					}
 
@@ -191,8 +233,8 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						return json(
 							{
 								session: {
-									id: (activeSession as { id: string }).id,
-									state: (activeSession as { state: string }).state,
+									id: (activeSession as DbSession).id,
+									state: (activeSession as DbSession).state,
 									already_active: true,
 								},
 							},
@@ -235,7 +277,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						return jsonError("Session not found", 404);
 					}
 
-					if ((session as { user_id: string }).user_id !== userId) {
+					if ((session as DbSession).user_id !== userId) {
 						return jsonError("Session not owned by user", 403);
 					}
 
@@ -246,34 +288,34 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						case "pause":
 							if (
 								!["active", "paused"].includes(
-									(session as { state: string }).state,
+									(session as DbSession).state,
 								)
 							) {
 								return jsonError(
 									"Cannot pause session in state: " +
-										(session as { state: string }).state,
+										(session as DbSession).state,
 									409,
 								);
 							}
 							newState = "paused";
 							break;
 						case "resume":
-							if ((session as { state: string }).state !== "paused") {
+							if ((session as DbSession).state !== "paused") {
 								return jsonError(
 									"Cannot resume session in state: " +
-										(session as { state: string }).state,
+										(session as DbSession).state,
 									409,
 								);
 							}
 							newState = "active";
 							break;
 						case "end":
-							if ((session as { state: string }).state === "ended") {
+							if ((session as DbSession).state === "ended") {
 								return json(
 									{
 										session: {
-											id: (session as { id: string }).id,
-											state: (session as { state: string }).state,
+											id: (session as DbSession).id,
+											state: (session as DbSession).state,
 											already_ended: true,
 										},
 									},
