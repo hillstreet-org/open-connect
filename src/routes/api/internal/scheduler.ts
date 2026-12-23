@@ -8,15 +8,8 @@ import {
   parseSchedulerAutomationConfig,
   pruneDataControlHistory,
   resolveSchedulerCloudflareModel,
+  type SchedulerD1,
 } from "@/lib/scheduler-d1";
-
-type D1Statement = {
-  bind(...values: (string | number | null)[]): D1Statement;
-  first<T>(): Promise<T | null>;
-  all<T>(): Promise<{ results: T[] }>;
-  run(): Promise<unknown>;
-};
-type SchedulerD1 = { prepare(sql: string): D1Statement };
 type DueSchedule = {
   id: string;
   user_id: string;
