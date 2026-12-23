@@ -41,11 +41,6 @@ async function db(): Promise<Db> {
 	return supabaseAdmin as unknown as Db;
 }
 
-async function getDbQuery(table: string): Promise<DbQuery> {
-	const d = await db();
-	return d.from(table);
-}
-
 export const Route = createFileRoute("/api/internal/cloud-phone")({
 	server: {
 		handlers: {
@@ -55,8 +50,9 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					return jsonError("Missing bearer token", 401);
 				}
 
-				const d = await getDbQuery("cloud_phone_devices");
+				const d = await db();
 				const { data: devices, error } = await d
+					.from("cloud_phone_devices")
 					.select(
 						"id, provider, name, model, platform_version, serial, status, runtime_id, storage_reference, capabilities, last_seen_at, created_at, updated_at",
 					)
@@ -68,8 +64,9 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					return jsonError(String(error), 500);
 				}
 
-				const sessionD = await getDbQuery("cloud_phone_sessions");
+				const sessionD = await db();
 				const { data: sessions, error: sessionError } = await sessionD
+					.from("cloud_phone_sessions")
 					.select(
 						"id, device_id, state, connection_type, last_activity_at, created_at, ended_at",
 					)
