@@ -1,0 +1,95 @@
+name: Cloud Android ephemeral emulator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-android-ephemeral-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator-smoke:
+    # Public standard runners are free. Never fall back to a private or larger runner.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Android emulator image
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cloud-android"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" \
+            "emulator" \
+            "platforms;android-35" \
+            "system-images;android-35;google_apis;x86_64"
+
+      - name: Create and boot ephemeral Android device
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/cloud-android"
+          echo "Starting a job-scoped Android 35 emulator. No persistent device is created."
+          echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+            --force --name open-connect-ephemeral-api35 \
+            --package "system-images;android-35;google_apis;x86_64" \
+            --device "pixel_2"
+          "$ANDROID_HOME/emulator/emulator" \
+            -avd open-connect-ephemeral-api35 \
+            -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
+            -gpu swiftshader -accel auto \
+            >"$OUT/emulator.log" 2>&1 &
+          EMULATOR_PID=$!
+          echo "$EMULATOR_PID" > "$OUT/emulator.pid"
+          cleanup() {
+            adb emu kill >/dev/null 2>&1 || true
+            kill "$EMULATOR_PID" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          timeout 90s adb wait-for-device
+          for attempt in $(seq 1 36); do
+            BOOTED="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            if [ "$BOOTED" = "1" ]; then
+              break
+            fi
+            if [ "$attempt" -eq 36 ]; then
+              echo "Android emulator did not finish booting within 3 minutes." >&2
+              cat "$OUT/emulator.log" >&2 || true
+              exit 1
+            fi
+            sleep 5
+          done
+          adb shell input keyevent 82 || true
+          adb shell getprop ro.build.version.release | tee "$OUT/android-version.txt"
+          adb shell getprop ro.build.version.sdk | tee "$OUT/android-sdk.txt"
+          adb shell wm size | tee "$OUT/display-size.txt"
+          adb shell getprop ro.product.cpu.abi | tee "$OUT/abi.txt"
+          adb exec-out screencap -p > "$OUT/boot-screen.png"
+          adb logcat -d -t 2000 > "$OUT/logcat.txt"
+          echo "Emulator boot and device diagnostics completed."
+          cleanup
+          trap - EXIT
+
+      - name: Upload short-lived diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-android-ephemeral-diagnostics
+          path: ${{ runner.temp }}/cloud-android/
+          if-no-files-found: warn
+          retention-days: 3
