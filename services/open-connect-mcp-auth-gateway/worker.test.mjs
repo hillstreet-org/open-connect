@@ -65,10 +65,15 @@ test("publishes RFC 9728 metadata for the exact Clerk-protected MCP resource", a
   });
 });
 
-test("challenges unauthenticated MCP requests with protected-resource metadata", async () => {
+test("challenges unauthenticated MCP requests with scope guidance and browser-readable CORS headers", async () => {
   const response = await worker.fetch(new Request(RESOURCE), env());
   assert.equal(response.status, 401);
-  assert.match(response.headers.get("www-authenticate") || "", /oauth-protected-resource\/mcp/);
+  const challenge = response.headers.get("www-authenticate") || "";
+  assert.match(challenge, /oauth-protected-resource\/mcp/);
+  assert.match(challenge, /scope="openid mcp:connect resources:read"/);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.match(response.headers.get("access-control-expose-headers") || "", /WWW-Authenticate/i);
+  assert.match(response.headers.get("access-control-allow-methods") || "", /POST/i);
 });
 
 test("rejects a Clerk token with the wrong audience without contacting the backend", async () => {
