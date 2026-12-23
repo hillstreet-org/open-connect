@@ -96,7 +96,7 @@ async function processDueSchedules() {
       trigger: "schedule",
     };
     let status = "failed";
-    let errorText: string | null = null;
+    let errorText: string;
     let runCreated = false;
 
     try {
@@ -209,7 +209,6 @@ async function processDueSchedules() {
         ).toISOString();
       } catch {
         scheduleStatus = "failed";
-        errorText = "Cron expression is invalid or has no upcoming run.";
       }
     } else if (status !== "succeeded") {
       scheduleStatus = "failed";
