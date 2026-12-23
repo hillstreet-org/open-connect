@@ -128,8 +128,8 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						return json(
 							{
 								device: {
-									id: existing.id,
-									status: existing.status,
+									id: (existing as { id: string }).id,
+									status: (existing as { status: string }).status,
 									already_enrolled: true,
 								},
 							},
