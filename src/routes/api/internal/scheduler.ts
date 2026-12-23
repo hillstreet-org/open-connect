@@ -193,7 +193,12 @@ async function processDueSchedules() {
            SET last_run_at = ?, last_status = 'failed', updated_at = ?
            WHERE id = ? AND user_id = ?`,
         )
-        .bind(new Date().toISOString(), new Date().toISOString(), schedule.automation_id, schedule.user_id)
+        .bind(
+          new Date().toISOString(),
+          new Date().toISOString(),
+          schedule.automation_id,
+          schedule.user_id,
+        )
         .run();
     }
 

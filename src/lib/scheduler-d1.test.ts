@@ -16,11 +16,17 @@ test("rejects malformed or non-object automation config", () => {
 });
 
 test("defaults scheduled inference to an approved Cloudflare free model", () => {
-  assert.equal(resolveSchedulerCloudflareModel("open-connect/auto"), SCHEDULER_CLOUDFLARE_FREE_MODELS[0]);
+  assert.equal(
+    resolveSchedulerCloudflareModel("open-connect/auto"),
+    SCHEDULER_CLOUDFLARE_FREE_MODELS[0],
+  );
 });
 
 test("maps the previous free auto-router alias to Cloudflare without external fallback", () => {
-  assert.equal(resolveSchedulerCloudflareModel("openrouter/free"), SCHEDULER_CLOUDFLARE_FREE_MODELS[0]);
+  assert.equal(
+    resolveSchedulerCloudflareModel("openrouter/free"),
+    SCHEDULER_CLOUDFLARE_FREE_MODELS[0],
+  );
 });
 
 test("rejects unapproved model routes", () => {
