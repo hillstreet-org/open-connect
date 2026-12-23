@@ -6,6 +6,7 @@ import { getRuntimeBinding } from "@/lib/runtime-env.server";
 import { nextCronOccurrence } from "@/lib/schedule-cron";
 import {
   parseSchedulerAutomationConfig,
+  pruneDataControlHistory,
   resolveSchedulerCloudflareModel,
 } from "@/lib/scheduler-d1";
 
@@ -58,6 +59,10 @@ async function processDueSchedules() {
   const db = schedulerDatabase();
   const nowIso = new Date().toISOString();
   const leaseOwner = crypto.randomUUID();
+
+  // CRITICAL: Run D1-equivalent prune for data control retention before processing schedules.
+  const pruned = await pruneDataControlHistory(db);
+
   const due = await db
     .prepare(
       `SELECT id, user_id, automation_id, cron_expr, timezone
@@ -163,6 +168,7 @@ async function processDueSchedules() {
         )
         .run();
       runCompleted = true;
+      status = "succeeded";
       await db
         .prepare(
           `UPDATE automations
@@ -171,7 +177,6 @@ async function processDueSchedules() {
         )
         .bind(completedAt, completedAt, automation.id, schedule.user_id)
         .run();
-      status = "succeeded";
     } catch (error) {
       errorText = error instanceof Error ? error.message : "Scheduled run failed.";
       if (runCreated && !runCompleted) {
@@ -230,7 +235,12 @@ async function processDueSchedules() {
       .run();
     results.push({ schedule_id: schedule.id, status });
   }
-  return { checked: due.results.length, processed: results.length, results };
+  return {
+    checked: due.results.length,
+    processed: results.length,
+    results,
+    pruned,
+  };
 }
 
 export const Route = createFileRoute("/api/internal/scheduler")({

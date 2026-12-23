@@ -1,6 +1,7 @@
 export const SCHEDULER_CLOUDFLARE_FREE_MODELS = [
   "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
   "@cf/meta/llama-3.1-8b-instruct",
+  "poolside/laguna-s-2.1:free",
 ] as const;
 
 export type SchedulerAutomationConfig = Record<string, unknown>;
@@ -36,4 +37,59 @@ export function resolveSchedulerCloudflareModel(requested: unknown): string {
   }
   if ((SCHEDULER_CLOUDFLARE_FREE_MODELS as readonly string[]).includes(model)) return model;
   throw new Error("Scheduled automations must use an approved Cloudflare Workers AI free model.");
+}
+
+type PruneStatement = {
+  bind(...values: unknown[]): PruneStatement;
+  run(): Promise<unknown>;
+};
+
+/** D1-equivalent of Supabase's `prune_data_control_history()`:
+ *  deletes data_control_activity, auto-captured memory_records, and
+ *  auto-captured knowledge_items older than each user's retention_days.
+ */
+export async function pruneDataControlHistory(db: SchedulerD1): Promise<{ deleted: number }> {
+  let deleted = 0;
+
+  // Prune data_control_activity older than retention_days per user.
+  const settings = await db
+    .prepare(
+      `SELECT user_id, retention_days
+       FROM data_control_settings
+       WHERE retention_days IS NOT NULL AND retention_days > 0`,
+    )
+    .all<{ user_id: string; retention_days: number }>();
+
+  for (const { user_id, retention_days } of settings.results) {
+    const cutoff = new Date(Date.now() - retention_days * 86_400_000).toISOString();
+
+    const activity = await db
+      .prepare(
+        `DELETE FROM data_control_activity
+         WHERE user_id = ? AND created_at < ?`,
+      )
+      .bind(user_id, cutoff)
+      .run();
+    deleted += (activity as { meta?: { changes?: number } }).meta?.changes ?? 0;
+
+    const memory = await db
+      .prepare(
+        `DELETE FROM memory_records
+         WHERE user_id = ? AND created_at < ? AND metadata LIKE '%auto_capture%'`,
+      )
+      .bind(user_id, cutoff)
+      .run();
+    deleted += (memory as { meta?: { changes?: number } }).meta?.changes ?? 0;
+
+    const knowledge = await db
+      .prepare(
+        `DELETE FROM knowledge_items
+         WHERE user_id = ? AND created_at < ? AND metadata LIKE '%auto_capture%'`,
+      )
+      .bind(user_id, cutoff)
+      .run();
+    deleted += (knowledge as { meta?: { changes?: number } }).meta?.changes ?? 0;
+  }
+
+  return { deleted };
 }

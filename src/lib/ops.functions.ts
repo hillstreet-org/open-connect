@@ -6,6 +6,7 @@ import { requireClerkAuth } from "@/integrations/clerk/auth-middleware";
 import { assertAutomationRunnable } from "@/lib/automation-readiness";
 import { buildAdaptivePlan } from "@/lib/autonomous-control";
 import { nextCronOccurrence } from "@/lib/schedule-cron";
+import { getRuntimeBinding } from "./runtime-env.server";
 
 export type TaskStatus = "todo" | "in_progress" | "blocked" | "done" | "cancelled";
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
@@ -142,6 +143,41 @@ export const createSchedule = createServerFn({ method: "POST" })
       .select("id, name, status, cron_expr, run_at, automation_id, next_run_at, created_at")
       .single();
     if (error) throw new Error(error.message);
+
+    // Dual-write schedule to Cloudflare D1 so the Cloudflare Workers scheduler
+    // can poll it directly (D1 is the source of truth for scheduled runs).
+    try {
+      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB");
+      if (d1 && typeof d1.prepare === "function") {
+        await d1
+          .prepare(
+            `INSERT OR REPLACE INTO schedules
+             (id, user_id, project_id, automation_id, name, description, cron_expr,
+              run_at, timezone, status, last_run_at, next_run_at, lease_owner,
+              lease_expires_at, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NULL, ?, NULL, NULL, ?, ?)`,
+          )
+          .bind(
+            row.id,
+            context.userId,
+            data.projectId || null,
+            data.automationId,
+            data.name,
+            data.description,
+            data.cronExpr || null,
+            data.runAt || null,
+            data.timezone,
+            nextRunAt || null,
+            new Date().toISOString(),
+            new Date().toISOString(),
+          )
+          .run();
+      }
+    } catch (d1Error) {
+      // D1 is best-effort for dual-write; Supabase remains authoritative.
+      console.warn("[createSchedule] D1 dual-write failed:", d1Error);
+    }
+
     return row;
   });
 
@@ -183,6 +219,29 @@ export const setScheduleStatus = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!row) throw new Error("Schedule changed. Refresh before trying again.");
+
+    // Dual-write schedule status change to Cloudflare D1.
+    try {
+      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB");
+      if (d1 && typeof d1.prepare === "function") {
+        await d1
+          .prepare(
+            `UPDATE schedules
+             SET status = ?, next_run_at = ?, updated_at = ?
+             WHERE id = ?`,
+          )
+          .bind(
+            data.status,
+            nextRunAt || null,
+            new Date().toISOString(),
+            data.id,
+          )
+          .run();
+      }
+    } catch (d1Error) {
+      console.warn("[setScheduleStatus] D1 dual-write failed:", d1Error);
+    }
+
     return row;
   });
 
@@ -254,6 +313,39 @@ export const createAutomation = createServerFn({ method: "POST" })
       .select("id, name, trigger_type, action_type, enabled, created_at")
       .single();
     if (error) throw new Error(error.message);
+
+    // Dual-write automation to Cloudflare D1 so the Cloudflare Workers scheduler
+    // can read automations directly from D1 (D1 is the source of truth for scheduled runs).
+    try {
+      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB");
+      if (d1 && typeof d1.prepare === "function") {
+        await d1
+          .prepare(
+            `INSERT OR REPLACE INTO automations
+             (id, user_id, project_id, name, description, trigger_type, action_type,
+              enabled, config, last_run_at, last_status, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)`,
+          )
+          .bind(
+            row.id,
+            context.userId,
+            data.projectId || null,
+            data.name,
+            data.description,
+            data.triggerType,
+            data.actionType,
+            true,
+            JSON.stringify(data.config ?? {}),
+            new Date().toISOString(),
+            new Date().toISOString(),
+          )
+          .run();
+      }
+    } catch (d1Error) {
+      // D1 is best-effort for dual-write; Supabase remains authoritative.
+      console.warn("[createAutomation] D1 dual-write failed:", d1Error);
+    }
+
     return row;
   });
 
@@ -271,6 +363,24 @@ export const toggleAutomation = createServerFn({ method: "POST" })
       .select("id, enabled")
       .single();
     if (error) throw new Error(error.message);
+
+    // Dual-write automation enabled state to Cloudflare D1.
+    try {
+      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB");
+      if (d1 && typeof d1.prepare === "function") {
+        await d1
+          .prepare(
+            `UPDATE automations
+             SET enabled = ?, updated_at = ?
+             WHERE id = ?`,
+          )
+          .bind(data.enabled ? 1 : 0, new Date().toISOString(), data.id)
+          .run();
+      }
+    } catch (d1Error) {
+      console.warn("[toggleAutomation] D1 dual-write failed:", d1Error);
+    }
+
     return row;
   });
 
