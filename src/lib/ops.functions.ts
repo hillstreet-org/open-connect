@@ -147,7 +147,9 @@ export const createSchedule = createServerFn({ method: "POST" })
     // Dual-write schedule to Cloudflare D1 so the Cloudflare Workers scheduler
     // can poll it directly (D1 is the source of truth for scheduled runs).
     try {
-      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB");
+      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB") as {
+        prepare(sql: string): { bind(...v: unknown[]): unknown; run(): Promise<unknown> };
+      } | undefined;
       if (d1 && typeof d1.prepare === "function") {
         await d1
           .prepare(
@@ -222,7 +224,9 @@ export const setScheduleStatus = createServerFn({ method: "POST" })
 
     // Dual-write schedule status change to Cloudflare D1.
     try {
-      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB");
+      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB") as {
+        prepare(sql: string): { bind(...v: unknown[]): unknown; run(): Promise<unknown> };
+      } | undefined;
       if (d1 && typeof d1.prepare === "function") {
         await d1
           .prepare(
@@ -312,7 +316,9 @@ export const createAutomation = createServerFn({ method: "POST" })
     // Dual-write automation to Cloudflare D1 so the Cloudflare Workers scheduler
     // can read automations directly from D1 (D1 is the source of truth for scheduled runs).
     try {
-      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB");
+      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB") as {
+        prepare(sql: string): { bind(...v: unknown[]): unknown; run(): Promise<unknown> };
+      } | undefined;
       if (d1 && typeof d1.prepare === "function") {
         await d1
           .prepare(
@@ -361,7 +367,9 @@ export const toggleAutomation = createServerFn({ method: "POST" })
 
     // Dual-write automation enabled state to Cloudflare D1.
     try {
-      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB");
+      const d1 = getRuntimeBinding("OPEN_CONNECT_CONTROL_DB") as {
+        prepare(sql: string): { bind(...v: unknown[]): unknown; run(): Promise<unknown> };
+      } | undefined;
       if (d1 && typeof d1.prepare === "function") {
         await d1
           .prepare(

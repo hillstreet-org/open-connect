@@ -39,10 +39,12 @@ export function resolveSchedulerCloudflareModel(requested: unknown): string {
   throw new Error("Scheduled automations must use an approved Cloudflare Workers AI free model.");
 }
 
-type PruneStatement = {
-  bind(...values: unknown[]): PruneStatement;
+export type D1Statement = {
+  bind(...values: unknown[]): D1Statement;
   run(): Promise<unknown>;
 };
+
+export type SchedulerD1 = { prepare(sql: string): D1Statement };
 
 /** D1-equivalent of Supabase's `prune_data_control_history()`:
  *  deletes data_control_activity, auto-captured memory_records, and
