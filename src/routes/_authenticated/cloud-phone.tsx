@@ -78,7 +78,8 @@ function CloudPhonePage() {
               <div>
                 <CardTitle className="text-base">Device screen</CardTitle>
                 <CardDescription>
-                  Owner-protected live Android console. Sign in through Cloudflare Access if prompted.
+                  Owner-protected live Android console. Sign in through Cloudflare Access if
+                  prompted.
                 </CardDescription>
               </div>
               <Badge variant="outline">Offline</Badge>
