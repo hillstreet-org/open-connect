@@ -5,6 +5,7 @@ import {
   ArrowDownToLine,
   Battery,
   FileText,
+  ExternalLink,
   LockKeyhole,
   MonitorSmartphone,
   Power,
@@ -120,7 +121,7 @@ function CloudPhonePage() {
               <div>
                 <CardTitle className="text-base">Device screen</CardTitle>
                 <CardDescription>
-                  Live display appears after a secure device bridge is enrolled.
+                  Open the owner-protected host console for live screen, touch and keyboard control.
                 </CardDescription>
               </div>
               <Badge variant="outline">Offline</Badge>
@@ -128,6 +129,16 @@ function CloudPhonePage() {
           </CardHeader>
           <CardContent>
             <PhonePreview />
+            <div className="mt-4 flex justify-center">
+              <a
+                href="https://phone.open-connect.site"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+              >
+                Open secure phone console <ExternalLink className="size-4" />
+              </a>
+            </div>
           </CardContent>
         </Card>
 
