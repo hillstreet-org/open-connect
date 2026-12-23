@@ -78,11 +78,32 @@ function CloudPhonePage() {
               <strong>Lifecycle:</strong> provision, connect, execute, clean up.
             </p>
             <p>
-              <strong>Current state:</strong> not provisioned.
+              <strong>Current state:</strong> not provisioned; no persistent free runtime is verified.
             </p>
           </CardContent>
         </Card>
       </section>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Ephemeral emulator smoke test</CardTitle>
+          <CardDescription>
+            A manual GitHub Actions job can boot a temporary Android 35 emulator, collect basic
+            diagnostics and a boot screenshot, then destroy the runner when the job ends. It is
+            not an interactive remote phone and does not retain app state.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="text-sm">
+          <a
+            className="font-medium text-primary underline underline-offset-4"
+            href="https://github.com/hillstreet-org/open-connect/actions/workflows/cloud-android-ephemeral.yml"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open ephemeral Android workflow
+          </a>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
