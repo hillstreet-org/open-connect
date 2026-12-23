@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 import { verifyToken } from "@clerk/backend";
 import { z } from "zod";
@@ -22,13 +21,27 @@ async function getUserId(request: Request): Promise<string | null> {
 	}
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function db(): Promise<any> {
-	const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-	return supabaseAdmin as any;
+// Supabase client returned from @/integrations/supabase/client.server
+interface Db {
+	from: (table: string) => DbQuery;
 }
 
-async function getDbQuery(table: string): Promise<any> {
+interface DbQuery {
+	select: (cols?: string) => DbQuery;
+	eq: (col: string, val: unknown) => DbQuery;
+	in: (col: string, vals: unknown[]) => DbQuery;
+	order: (col: string, opts?: { ascending?: boolean }) => DbQuery;
+	maybeSingle: () => Promise<{ data: unknown; error: unknown }>;
+	insert: (row: unknown) => DbQuery;
+	update: (row: unknown) => DbQuery;
+}
+
+async function db(): Promise<Db> {
+	const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+	return supabaseAdmin as unknown as Db;
+}
+
+async function getDbQuery(table: string): Promise<DbQuery> {
 	const d = await db();
 	return d.from(table);
 }
@@ -44,7 +57,6 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 
 				const d = await getDbQuery("cloud_phone_devices");
 				const { data: devices, error } = await d
-					.from("cloud_phone_devices")
 					.select(
 						"id, provider, name, model, platform_version, serial, status, runtime_id, storage_reference, capabilities, last_seen_at, created_at, updated_at",
 					)
@@ -116,11 +128,14 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 						.maybeSingle();
 
 					if (existing) {
+						const existingDevice = existing as {
+							data: { id: string; status: string };
+						};
 						return json(
 							{
 								device: {
-									id: existing.id,
-									status: existing.status,
+									id: existingDevice.data.id,
+									status: existingDevice.data.status,
 									already_enrolled: true,
 								},
 							},
@@ -177,10 +192,12 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					if (deviceError || !device) {
 						return jsonError("Device not found", 404);
 					}
-					if ((device as { user_id: string }).user_id !== userId) {
+
+					const dev = device as { id: string; user_id: string; status: string };
+					if (dev.user_id !== userId) {
 						return jsonError("Device not owned by user", 403);
 					}
-					if (!["enrolled", "ready"].includes((device as { status: string }).status)) {
+					if (!["enrolled", "ready"].includes(dev.status)) {
 						return jsonError("Device not ready for session", 409);
 					}
 
@@ -238,7 +255,9 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 					if (sessionError || !session) {
 						return jsonError("Session not found", 404);
 					}
-					if ((session as { user_id: string }).user_id !== userId) {
+
+					const ses = session as { id: string; user_id: string; state: string };
+					if (ses.user_id !== userId) {
 						return jsonError("Session not owned by user", 403);
 					}
 
@@ -247,36 +266,30 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 
 					switch (sessionAction) {
 						case "pause":
-							if (
-								!["active", "paused"].includes(
-									(session as { state: string }).state,
-								)
-							) {
+							if (!["active", "paused"].includes(ses.state)) {
 								return jsonError(
-									"Cannot pause session in state: " +
-										(session as { state: string }).state,
+									"Cannot pause session in state: " + ses.state,
 									409,
 								);
 							}
 							newState = "paused";
 							break;
 						case "resume":
-							if ((session as { state: string }).state !== "paused") {
+							if (ses.state !== "paused") {
 								return jsonError(
-									"Cannot resume session in state: " +
-										(session as { state: string }).state,
+									"Cannot resume session in state: " + ses.state,
 									409,
 								);
 							}
 							newState = "active";
 							break;
 						case "end":
-							if ((session as { state: string }).state === "ended") {
+							if (ses.state === "ended") {
 								return json(
 									{
 										session: {
-											id: (session as { id: string }).id,
-											state: (session as { state: string }).state,
+											id: ses.id,
+											state: ses.state,
 											already_ended: true,
 										},
 									},
