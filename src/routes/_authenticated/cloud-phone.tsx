@@ -3,7 +3,6 @@ import {
   Activity,
   AppWindow,
   ArrowDownToLine,
-  Battery,
   FileText,
   ExternalLink,
   LockKeyhole,
@@ -36,48 +35,6 @@ const sections = [
   { value: "activity", label: "Activity", icon: Activity },
   { value: "settings", label: "Settings", icon: Settings2 },
 ] as const;
-
-function PhonePreview() {
-  return (
-    <div className="mx-auto w-full max-w-[280px] rounded-[2.5rem] border-[5px] border-zinc-800 bg-zinc-950 p-2 shadow-2xl">
-      <div className="relative overflow-hidden rounded-[2rem] bg-[#101827] text-white">
-        <div className="flex items-center justify-between px-5 pt-3 text-[10px] font-medium">
-          <span>9:41</span>
-          <span className="flex items-center gap-1">
-            <Wifi className="size-3" />
-            <Battery className="size-3" />
-          </span>
-        </div>
-        <div className="mx-auto mt-3 h-1.5 w-16 rounded-full bg-zinc-700" />
-        <div className="flex min-h-[390px] flex-col items-center justify-center px-5 text-center">
-          <div className="mb-4 flex size-16 items-center justify-center rounded-3xl border border-white/10 bg-white/5">
-            <Smartphone className="size-8 text-zinc-300" />
-          </div>
-          <p className="text-sm font-semibold">Virtual Android device</p>
-          <p className="mt-2 text-xs leading-5 text-zinc-400">
-            Boot the persistent Android Virtual Device on your host to show its live screen here.
-            This preview is not a simulated live device.
-          </p>
-          <Badge
-            variant="outline"
-            className="mt-4 border-amber-400/40 bg-amber-400/10 text-amber-200"
-          >
-            Waiting for device
-          </Badge>
-          <div className="mt-8 grid w-full grid-cols-4 gap-3 opacity-50">
-            {["Phone", "Messages", "Camera", "Settings"].map((name) => (
-              <div key={name} className="flex flex-col items-center gap-2">
-                <div className="size-10 rounded-2xl bg-white/10" />
-                <span className="text-[9px] text-zinc-300">{name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="mx-auto mb-2 h-1 w-24 rounded-full bg-white/70" />
-      </div>
-    </div>
-  );
-}
 
 function EmptySection({ title, description }: { title: string; description: string }) {
   return (
@@ -121,14 +78,24 @@ function CloudPhonePage() {
               <div>
                 <CardTitle className="text-base">Device screen</CardTitle>
                 <CardDescription>
-                  Open the owner-protected host console for live screen, touch and keyboard control.
+                  Owner-protected live Android console. Sign in through Cloudflare Access if
+                  prompted.
                 </CardDescription>
               </div>
               <Badge variant="outline">Offline</Badge>
             </div>
           </CardHeader>
           <CardContent>
-            <PhonePreview />
+            <div className="overflow-hidden rounded-xl border bg-background">
+              <iframe
+                title="Open Connect Cloud Phone remote console"
+                src="https://phone.open-connect.site"
+                className="h-[720px] w-full bg-background"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                allow="clipboard-read; clipboard-write"
+              />
+            </div>
             <div className="mt-4 flex justify-center">
               <a
                 href="https://phone.open-connect.site"
@@ -136,7 +103,7 @@ function CloudPhonePage() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
               >
-                Open secure phone console <ExternalLink className="size-4" />
+                Open console in new tab <ExternalLink className="size-4" />
               </a>
             </div>
           </CardContent>
