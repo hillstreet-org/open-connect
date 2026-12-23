@@ -37,8 +37,8 @@ interface DbQuery {
 }
 
 async function db(): Promise<Db> {
-	const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-	return supabaseAdmin as unknown as Db;
+	const mod: { supabaseAdmin: unknown } = await import("@/integrations/supabase/client.server");
+	return mod.supabaseAdmin as unknown as Db;
 }
 
 export const Route = createFileRoute("/api/internal/cloud-phone")({
