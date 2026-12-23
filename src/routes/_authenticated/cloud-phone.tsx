@@ -52,10 +52,10 @@ function PhonePreview() {
           <div className="mb-4 flex size-16 items-center justify-center rounded-3xl border border-white/10 bg-white/5">
             <Smartphone className="size-8 text-zinc-300" />
           </div>
-          <p className="text-sm font-semibold">Your Android phone</p>
+          <p className="text-sm font-semibold">Virtual Android device</p>
           <p className="mt-2 text-xs leading-5 text-zinc-400">
-            Pair an owned Android device to show its live screen here. This preview is not a
-            simulated live device.
+            Boot the persistent Android Virtual Device on your host to show its live screen here. This
+            preview is not a simulated live device.
           </p>
           <Badge
             variant="outline"
@@ -101,8 +101,8 @@ function CloudPhonePage() {
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Cloud Phone</h1>
           <p className="max-w-3xl text-sm text-muted-foreground">
-            A natural Android workspace for your own device, with a Cloudflare control plane and a
-            temporary GitHub Actions emulator for smoke tests.
+            A persistent Android virtual device hosted on your authorized Mac, with a Cloudflare control
+            plane and a temporary GitHub Actions emulator for smoke tests.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -258,7 +258,7 @@ function CloudPhonePage() {
               </div>
               <div className="flex gap-2">
                 <Wifi className="mt-0.5 size-4 text-muted-foreground" />
-                <span>Android device paired to a trusted bridge</span>
+                <span>Persistent Android AVD booted on the trusted host</span>
               </div>
               <div className="flex gap-2">
                 <RefreshCw className="mt-0.5 size-4 text-muted-foreground" />
@@ -274,19 +274,19 @@ function CloudPhonePage() {
         <TabsContent value="devices">
           <EmptySection
             title="No device enrolled"
-            description="The device registry is empty. Pair your own Android phone before using remote screen, app, or file controls."
+            description="The device registry is empty. Enroll the virtual Android host and boot the persistent AVD before using remote screen, app, or file controls."
           />
         </TabsContent>
         <TabsContent value="apps">
           <EmptySection
             title="App inventory unavailable"
-            description="Installed apps can be listed after a paired Android bridge reports package metadata."
+            description="Installed apps can be listed after the virtual Android bridge reports package metadata."
           />
         </TabsContent>
         <TabsContent value="files">
           <EmptySection
             title="Device files unavailable"
-            description="File browsing and transfers remain disabled until the device bridge is authenticated and scoped."
+            description="File browsing and transfers remain disabled until the virtual Android bridge is authenticated and scoped."
           />
         </TabsContent>
         <TabsContent value="automation">
