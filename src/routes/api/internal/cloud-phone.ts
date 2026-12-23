@@ -36,6 +36,11 @@ interface DbQuery {
 	update: (row: unknown) => DbQuery;
 }
 
+async function db(): Promise<Db> {
+	const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+	return supabaseAdmin as unknown as Db;
+}
+
 interface DbDevice {
 	id: string;
 	user_id: string;
@@ -62,11 +67,6 @@ interface DbSession {
 	last_activity_at: string;
 	created_at: string;
 	ended_at: string | null;
-}
-
-async function db(): Promise<Db> {
-	const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-	return supabaseAdmin as unknown as Db;
 }
 
 export const Route = createFileRoute("/api/internal/cloud-phone")({
