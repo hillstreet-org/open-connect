@@ -5,6 +5,7 @@ on:
       - "src/lib/cloud-android-*.ts"
       - "cloudflare/d1/cloud-android.sql"
       - ".github/workflows/cloud-android-policy.yml"
+      - ".github/workflows/cloud-android-ephemeral.yml"
   push:
     branches: [main]
     paths:
