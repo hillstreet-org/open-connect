@@ -29,6 +29,7 @@ import { Route as AuthenticatedCloudRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCloudBrowserRouteImport } from './routes/_authenticated/cloud-browser'
 import { Route as AuthenticatedCloudComputerRouteImport } from './routes/_authenticated/cloud-computer'
 import { Route as AuthenticatedCloudPhoneRouteImport } from './routes/_authenticated/cloud-phone'
+import { Route as ApiInternalCloudPhoneRouteImport } from './routes/api/internal/cloud-phone'
 import { Route as AuthenticatedCloudSandboxRouteImport } from './routes/_authenticated/cloud-sandbox'
 import { Route as AuthenticatedCloudTerminalRouteImport } from './routes/_authenticated/cloud-terminal'
 import { Route as AuthenticatedConnectionsRouteImport } from './routes/_authenticated/connections'
@@ -399,6 +400,11 @@ const AuthenticatedProjectsProjectIdRoute =
 const ApiInternalSchedulerRoute = ApiInternalSchedulerRouteImport.update({
   id: '/api/internal/scheduler',
   path: '/api/internal/scheduler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInternalCloudPhoneRoute = ApiInternalCloudPhoneRouteImport.update({
+  id: '/api/internal/cloud-phone',
+  path: '/api/internal/cloud-phone',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1DatabricksRoute = ApiV1DatabricksRouteImport.update({
@@ -894,6 +900,7 @@ export interface RootRouteChildren {
   V1ModelsRoute: typeof V1ModelsRoute
   V1IndexRoute: typeof V1IndexRoute
   ApiInternalSchedulerRoute: typeof ApiInternalSchedulerRoute
+  ApiInternalCloudPhoneRoute: typeof ApiInternalCloudPhoneRoute
   ApiV1DatabricksRoute: typeof ApiV1DatabricksRoute
   ApiV1HealthRoute: typeof ApiV1HealthRoute
   ApiV1ResourcesRoute: typeof ApiV1ResourcesRoute
@@ -1541,6 +1548,7 @@ const rootRouteChildren: RootRouteChildren = {
   V1ModelsRoute: V1ModelsRoute,
   V1IndexRoute: V1IndexRoute,
   ApiInternalSchedulerRoute: ApiInternalSchedulerRoute,
+  ApiInternalCloudPhoneRoute: ApiInternalCloudPhoneRoute,
   ApiV1DatabricksRoute: ApiV1DatabricksRoute,
   ApiV1HealthRoute: ApiV1HealthRoute,
   ApiV1ResourcesRoute: ApiV1ResourcesRoute,
