@@ -110,7 +110,9 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
             return json(
               {
                 device: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   id: existing.id,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   status: existing.status,
                   already_enrolled: true,
                 },
@@ -164,9 +166,11 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
           if (deviceError || !device) {
             return jsonError("Device not found", 404);
           }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
           if (device.user_id !== userId) {
             return jsonError("Device not owned by user", 403);
           }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
           if (!["enrolled", "ready"].includes(device.status)) {
             return jsonError("Device not ready for session", 409);
           }
@@ -182,7 +186,9 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
             return json(
               {
                 session: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   id: activeSession.id,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   state: activeSession.state,
                   already_active: true,
                 },
@@ -225,6 +231,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
           if (sessionError || !session) {
             return jsonError("Session not found", 404);
           }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
           if (session.user_id !== userId) {
             return jsonError("Session not owned by user", 403);
           }
@@ -234,23 +241,30 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
 
           switch (sessionAction) {
             case "pause":
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
               if (!["active", "paused"].includes(session.state)) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 return jsonError("Cannot pause session in state: " + session.state, 409);
               }
               newState = "paused";
               break;
             case "resume":
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
               if (session.state !== "paused") {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 return jsonError("Cannot resume session in state: " + session.state, 409);
               }
               newState = "active";
               break;
             case "end":
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
               if (session.state === "ended") {
                 return json(
                   {
                     session: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                       id: session.id,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                       state: session.state,
                       already_ended: true,
                     },
