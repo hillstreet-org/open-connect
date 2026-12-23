@@ -179,7 +179,17 @@ function ProviderCard({ provider }: { provider: ProviderConfig }) {
   );
 }
 
-function DeviceRow({ device }: { device: any }) {
+interface CloudPhoneDevice {
+  id?: string;
+  name: string;
+  provider: string;
+  serial: string;
+  model: string;
+  platform_version: string;
+  status: string;
+}
+
+function DeviceRow({ device }: { device: CloudPhoneDevice }) {
   return (
     <Card className="border-sm">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
