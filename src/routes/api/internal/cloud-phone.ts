@@ -150,11 +150,12 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
             .maybeSingle();
 
           if (existing) {
+            const existingDevice = existing as { id: string; status: string };
             return json(
               {
                 device: {
-                  id: existing.id,
-                  status: existing.status,
+                  id: existingDevice.id,
+                  status: existingDevice.status,
                   already_enrolled: true,
                 },
               },
