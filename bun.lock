@@ -7,7 +7,7 @@
       "dependencies": {
         "@browserbasehq/sdk": "2.24.0",
         "@cfworker/json-schema": "^4.1.4",
-        "@clerk/backend": "^3.38.1",
+        "@clerk/backend": "^3.41.0",
         "@clerk/tanstack-react-start": "^1.7.26",
         "@data-client/react": "0.19.2",
         "@data-client/rest": "0.18.2",
@@ -151,11 +151,11 @@
 
     "@cfworker/json-schema": ["@cfworker/json-schema@4.1.4", "", {}, "sha512-20rPE8EX0dSg6JGOVe31HpqsLYZTDSlcFJZA5mpZqQxcZ71vh/SXCMX+UuHO1mMcZBDKeb752z+3L8IWa+0Svg=="],
 
-    "@clerk/backend": ["@clerk/backend@3.38.1", "", { "dependencies": { "@clerk/shared": "^4.53.2", "standardwebhooks": "^1.0.0" } }, "sha512-cVsS/SZxMX3kWUz8GFgI+G62Gqqj0oR1Yj68L29z+wRZfpv1KdtMAvUVWlh458r9PQrIjFqaMopGkHCmb3/1oA=="],
+    "@clerk/backend": ["@clerk/backend@3.41.0", "", { "dependencies": { "@clerk/shared": "^4.55.0", "standardwebhooks": "^1.0.0" } }, "sha512-sDGzXhdLW5JvB/KgEZNrXwPnfP96ojq0M1xv33xnf0THYnqEjbYrx+paBezLoXm1ABMNMAROmdECypexDk63Yw=="],
 
     "@clerk/react": ["@clerk/react@6.20.1", "", { "dependencies": { "@clerk/shared": "^4.53.0" }, "peerDependencies": { "react": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0", "react-dom": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0" } }, "sha512-++G/32CH21hbFiKUxR3I+HXrWDlpxPWhcSB7bhf3mryLcJSxJHqjf7s6RlEeHKhbi0leEnq8mkWbty3PFK74uA=="],
 
-    "@clerk/shared": ["@clerk/shared@4.53.3", "", { "dependencies": { "@tanstack/query-core": "^5.101.4", "dequal": "2.0.3", "glob-to-regexp": "0.4.1", "js-cookie": "3.0.8" }, "peerDependencies": { "react": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0", "react-dom": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0" }, "optionalPeers": ["react", "react-dom"] }, "sha512-L4g4gKD+PL2IqJX5Oh3ANRVo6MBQuWXT3PW2KJ9Qd5JWxGhRfBBy1v8X4byTTVTlpFsWhgbyQSz6Eg6u0Gcg5w=="],
+    "@clerk/shared": ["@clerk/shared@4.55.0", "", { "dependencies": { "@tanstack/query-core": "^5.101.4", "dequal": "2.0.3", "glob-to-regexp": "0.4.1", "js-cookie": "3.0.8" }, "peerDependencies": { "react": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0", "react-dom": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0" }, "optionalPeers": ["react", "react-dom"] }, "sha512-cOh2FU5tMyU0eyDArcdfSWJDyvpYzL/JeXcQnarBTDzI1p6QGLcdTEN1l56imR8Hs6Af7JQ7DrAXwGizVIai0g=="],
 
     "@clerk/tanstack-react-start": ["@clerk/tanstack-react-start@1.7.26", "", { "dependencies": { "@clerk/backend": "^3.36.0", "@clerk/react": "^6.20.1", "@clerk/shared": "^4.53.0" }, "peerDependencies": { "@tanstack/react-router": "^1.170.7", "@tanstack/react-start": "^1.168.10", "react": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0", "react-dom": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0" } }, "sha512-CIXgKR2YC8rGwBw/LrIJIPIMbkLS2h9xy3rRvoAbngQuYuIn7xhWOYDFQczDA5GL6ovjRaSEvl2Fwhoh27QOKg=="],
 
