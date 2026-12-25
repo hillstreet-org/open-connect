@@ -5,7 +5,7 @@
  */
 import * as Sentry from "@sentry/react";
 
-const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+const dsn = import.meta.env["VITE_SENTRY_DSN"] as string | undefined;
 
 if (typeof window !== "undefined" && dsn) {
   Sentry.init({
