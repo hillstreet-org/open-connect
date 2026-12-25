@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeMarketplaceD1Resource } from "./marketplace-d1";
+import { normalizeMarketplaceD1Resource } from "./marketplace-d1.ts";
 
 test("normalizes Cloudflare D1 marketplace metadata without enabling execution", () => {
   const resource = normalizeMarketplaceD1Resource({
