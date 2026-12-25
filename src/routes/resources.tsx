@@ -14,6 +14,7 @@ import { useMemo, useState } from "react";
 import { Download, ExternalLink, Eye, Library, Loader2, Lock, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { listCloudflareMarketplaceResources } from "@/lib/marketplace-d1.server";
 import { useAuth } from "@/hooks/use-auth";
 import { getResourceDownloadUrl, getResourceView } from "@/lib/resources.functions";
 import { resourceCategories } from "@/lib/nav";
@@ -87,6 +88,7 @@ function MarketplaceContent() {
   const [purpose, setPurpose] = useState("all");
   const [viewText, setViewText] = useState<string | null>(null);
   const [viewTitle, setViewTitle] = useState("");
+  const listD1Marketplace = useServerFn(listCloudflareMarketplaceResources);
   const downloadFn = useServerFn(getResourceDownloadUrl);
   const viewFn = useServerFn(getResourceView);
   const listLibrary = useServerFn(listLibraryResources);
@@ -122,18 +124,26 @@ function MarketplaceContent() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["resources-marketplace"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // New curated candidates are served from Cloudflare D1. Legacy catalog rows
+      // remain merged when available; a paused legacy database cannot hide D1 entries.
+      const d1Resources = await listD1Marketplace({});
+      const legacy = await supabase
         .from("resources")
         .select(
           "id, slug, name, description, resource_type, category_slug, author, version, license, verified, featured, supported_clients, package_path, package_filename, package_size, installation_type, installation_config, source_url",
         )
         .eq("published", true)
         .order("featured", { ascending: false })
-        .order("name");
-      if (error) throw error;
-      return (data ?? []).filter(
-        (item) => !["guide", "app", "model", "memory", "knowledge"].includes(item.resource_type),
-      );
+        .order("name")
+        .then((result) => result)
+        .catch((error) => ({ data: [], error }));
+      if (legacy.error && d1Resources.length === 0) throw legacy.error;
+      const merged = [...d1Resources, ...(legacy.data ?? [])];
+      return merged
+        .filter((item, index, all) => all.findIndex((candidate) => candidate.slug === item.slug) === index)
+        .filter(
+          (item) => !["guide", "app", "model", "memory", "knowledge"].includes(item.resource_type),
+        );
     },
   });
 
@@ -156,7 +166,29 @@ function MarketplaceContent() {
   });
 
   const viewMutation = useMutation({
-    mutationFn: (id: string) => viewFn({ data: { id } }),
+    mutationFn: (id: string) => {
+      const item = data?.find((resource) => resource.id === id);
+      if (item?.installation_type === "metadata") {
+        return Promise.resolve({
+          name: item.name,
+          manifest: JSON.stringify(
+            {
+              name: item.name,
+              slug: item.slug,
+              description: item.description,
+              type: item.resource_type,
+              source_url: item.source_url,
+              license: item.license,
+              installation_type: item.installation_type,
+              installation_config: item.installation_config,
+            },
+            null,
+            2,
+          ),
+        });
+      }
+      return viewFn({ data: { id } });
+    },
     onSuccess: (result) => {
       setViewTitle(result.name);
       setViewText(result.manifest);
@@ -197,7 +229,7 @@ function MarketplaceContent() {
     [library.data],
   );
   const selectableIds = useMemo(
-    () => results.filter((item) => !libraryIds.has(item.id)).map((item) => item.id),
+    () => results.filter((item) => item.installation_type !== "metadata" && !libraryIds.has(item.id)).map((item) => item.id),
     [results, libraryIds],
   );
   const selectedIds = useMemo(
@@ -432,7 +464,9 @@ function MarketplaceContent() {
                       : {};
                   const reviewState = resourceReviewState(item);
                   const canonicalUrl =
-                    typeof config["canonical_url"] === "string" ? config["canonical_url"] : null;
+                    typeof config["canonical_url"] === "string"
+                      ? config["canonical_url"]
+                      : item.source_url ?? null;
                   const publicItem = { ...item, published: true };
                   const migrated =
                     !item.package_path && migratedResourceDownload(publicItem, migratedPackages);
@@ -454,7 +488,7 @@ function MarketplaceContent() {
                     <Card key={item.id} className="shadow-panel">
                       <CardHeader className="p-3 pb-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {user && !inLibrary ? (
+                          {user && !inLibrary && item.installation_type !== "metadata" ? (
                             <Checkbox
                               checked={selected.has(item.id)}
                               onCheckedChange={(value) => toggleSelected(item.id, value === true)}
@@ -540,13 +574,15 @@ function MarketplaceContent() {
                                 {executable ? "Download" : "View metadata"}
                               </Button>
                             </div>
-                            <AddToLibraryButton
-                              resourceId={item.id}
-                              collectionId={defaultCollectionId || undefined}
-                              resourceType={item.resource_type}
-                              alreadyInLibrary={inLibrary}
-                              metadataOnly={!executable}
-                            />
+                            {item.installation_type !== "metadata" ? (
+                              <AddToLibraryButton
+                                resourceId={item.id}
+                                collectionId={defaultCollectionId || undefined}
+                                resourceType={item.resource_type}
+                                alreadyInLibrary={inLibrary}
+                                metadataOnly={!executable}
+                              />
+                            ) : null}
                           </div>
                         ) : (
                           <Button asChild size="sm" variant="outline">
@@ -575,7 +611,7 @@ function MarketplaceContent() {
             <CardHeader className="flex flex-row items-start justify-between gap-2 p-4">
               <div>
                 <CardTitle className="text-base">{viewTitle}</CardTitle>
-                <CardDescription>Skill manifest (signed-in view)</CardDescription>
+                <CardDescription>Resource metadata and manifest</CardDescription>
               </div>
               <Button size="sm" variant="ghost" onClick={() => setViewText(null)}>
                 Close
