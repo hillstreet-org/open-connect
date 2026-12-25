@@ -271,7 +271,6 @@ test("allows an agent chat call when the token grants agents:invoke", async () =
   assert.equal((await response.json()).result.content[0].text, "authorized");
 });
 
-
 test("requires resources:read before exposing direct agent history", async () => {
   let invoked = false;
   const runtime = env();
