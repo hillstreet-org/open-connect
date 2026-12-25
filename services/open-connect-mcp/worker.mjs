@@ -390,16 +390,37 @@ export default {
     if (url.pathname.startsWith("/agent/")) {
       const auth = await authenticatedRequest(request, env);
       if (auth.response) return auth.response;
-      if (!hasScopes(auth.claims, ["mcp:connect", "agents:invoke"])) {
-        return scopeChallenge(env, ["mcp:connect", "agents:invoke"]);
+      if (!hasScopes(auth.claims, ["mcp:connect"])) {
+        return scopeChallenge(env, ["mcp:connect"]);
+      }
+
+      const rest = url.pathname.slice("/agent/".length);
+      const separator = rest.indexOf("/");
+      const agentId = separator === -1 ? rest : rest.slice(0, separator);
+      const action = separator === -1 ? "/chat" : rest.slice(separator);
+      if (!agentId) return json({ error: "agent_id_required" }, 400);
+
+      const actions = {
+        "/chat": { method: "POST", scope: "agents:invoke" },
+        "/history": { method: "GET", scope: "resources:read" },
+        "/reset": { method: "POST", scope: "control:write" },
+      };
+      const policy = actions[action];
+      if (!policy) return json({ error: "not_found" }, 404, corsHeaders());
+      if (request.method !== policy.method) {
+        return json({ error: "method_not_allowed" }, 405, {
+          allow: policy.method,
+          ...corsHeaders(),
+        });
+      }
+      if (!hasScopes(auth.claims, [policy.scope])) {
+        return scopeChallenge(env, [policy.scope]);
       }
       if (!env.AGENT) return json({ error: "agent_service_unavailable" }, 503);
-      const rest = url.pathname.slice("/agent/".length);
-      const agentId = rest.split("/")[0];
-      if (!agentId) return json({ error: "agent_id_required" }, 400);
+
       const stub = env.AGENT.get(env.AGENT.idFromName(`${auth.claims.sub}:${agentId}`));
       const subrequest = new URL(request.url);
-      subrequest.pathname = rest.slice(agentId.length) || "/chat";
+      subrequest.pathname = action;
       return stub.fetch(new Request(subrequest.toString(), request));
     }
 
