@@ -2,6 +2,22 @@
 -- Metadata-only: published for catalog visibility, never verified or executable.
 -- NOT EXISTS guards preserve existing records and human review decisions.
 
+-- Ensure referenced categories exist on a fresh D1 database.
+INSERT INTO categories (id, slug, name, description, created_at)
+SELECT 'a2000000-0000-4000-8000-000000000001', 'connections', 'Connections',
+       'External applications, service integrations, and connectors', CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE slug = 'connections');
+
+INSERT INTO categories (id, slug, name, description, created_at)
+SELECT 'a2000000-0000-4000-8000-000000000002', 'ai', 'AI',
+       'AI agents, runtimes, and model tooling', CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE slug = 'ai');
+
+INSERT INTO categories (id, slug, name, description, created_at)
+SELECT 'a2000000-0000-4000-8000-000000000003', 'developer', 'Developer Tools',
+       'Agent frameworks, SDKs, and development integrations', CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE slug = 'developer');
+
 INSERT INTO resources (
   id, slug, name, description, resource_type, category_slug, author, source,
   source_url, repository_url, version, license, installation_type,
