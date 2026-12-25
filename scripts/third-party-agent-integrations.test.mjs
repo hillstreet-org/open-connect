@@ -6,7 +6,10 @@ const registry = JSON.parse(
   await readFile(new URL("../config/curated-resources.registry.json", import.meta.url), "utf8"),
 );
 const migration = await readFile(
-  new URL("../supabase/migrations/20261225120000_add_agent_framework_marketplace_candidates.sql", import.meta.url),
+  new URL(
+    "../supabase/migrations/20261225120000_add_agent_framework_marketplace_candidates.sql",
+    import.meta.url,
+  ),
   "utf8",
 ).catch((error) => {
   if (error?.code === "ENOENT") return "";
