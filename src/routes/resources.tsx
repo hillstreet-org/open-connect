@@ -127,16 +127,16 @@ function MarketplaceContent() {
       // New curated candidates are served from Cloudflare D1. Legacy catalog rows
       // remain merged when available; a paused legacy database cannot hide D1 entries.
       const d1Resources = await listD1Marketplace({});
-      const legacy = await supabase
-        .from("resources")
-        .select(
-          "id, slug, name, description, resource_type, category_slug, author, version, license, verified, featured, supported_clients, package_path, package_filename, package_size, installation_type, installation_config, source_url",
-        )
-        .eq("published", true)
-        .order("featured", { ascending: false })
-        .order("name")
-        .then((result) => result)
-        .catch((error) => ({ data: [], error }));
+      const legacy = await Promise.resolve(
+        supabase
+          .from("resources")
+          .select(
+            "id, slug, name, description, resource_type, category_slug, author, version, license, verified, featured, supported_clients, package_path, package_filename, package_size, installation_type, installation_config, source_url",
+          )
+          .eq("published", true)
+          .order("featured", { ascending: false })
+          .order("name"),
+      ).catch((error: unknown) => ({ data: [], error }));
       if (legacy.error && d1Resources.length === 0) throw legacy.error;
       const merged = [...d1Resources, ...(legacy.data ?? [])];
       return merged
