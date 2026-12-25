@@ -27,8 +27,8 @@ test("normalizes Cloudflare D1 marketplace metadata without enabling execution",
   });
   assert.equal(resource.verified, false);
   assert.equal(resource.featured, false);
-  assert.equal(resource.installation_config.review_state, "review_required");
-  assert.equal(resource.installation_config.executable, false);
+  assert.equal(resource.installation_config["review_state"], "review_required");
+  assert.equal(resource.installation_config["executable"], false);
   assert.deepEqual(resource.supported_clients, ["Open-Connect"]);
   assert.equal(resource.source_url, "https://github.com/EverMind-AI/Raven");
 });
