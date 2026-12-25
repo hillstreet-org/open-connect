@@ -270,3 +270,98 @@ test("allows an agent chat call when the token grants agents:invoke", async () =
   assert.equal(response.status, 200);
   assert.equal((await response.json()).result.content[0].text, "authorized");
 });
+
+
+test("requires resources:read before exposing direct agent history", async () => {
+  let invoked = false;
+  const runtime = env();
+  runtime.AGENT = {
+    idFromName: () => "agent-id",
+    get: () => ({
+      fetch: async () => {
+        invoked = true;
+        return Response.json({ turns: [] });
+      },
+    }),
+  };
+  const response = await worker.fetch(
+    new Request("https://mcp.open-connect.site/agent/default/history", {
+      method: "GET",
+      headers: { authorization: `Bearer ${token({ scope: "mcp:connect agents:invoke" })}` },
+    }),
+    runtime,
+  );
+  assert.equal(response.status, 403);
+  assert.equal(invoked, false);
+  assert.match(response.headers.get("www-authenticate") || "", /scope="resources:read"/);
+});
+
+test("requires control:write before resetting direct agent history", async () => {
+  let invoked = false;
+  const runtime = env();
+  runtime.AGENT = {
+    idFromName: () => "agent-id",
+    get: () => ({
+      fetch: async () => {
+        invoked = true;
+        return Response.json({ ok: true });
+      },
+    }),
+  };
+  const response = await worker.fetch(
+    new Request("https://mcp.open-connect.site/agent/default/reset", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token({ scope: "mcp:connect agents:invoke" })}` },
+    }),
+    runtime,
+  );
+  assert.equal(response.status, 403);
+  assert.equal(invoked, false);
+  assert.match(response.headers.get("www-authenticate") || "", /scope="control:write"/);
+});
+
+test("rejects unsupported methods on direct agent actions before dispatch", async () => {
+  let invoked = false;
+  const runtime = env();
+  runtime.AGENT = {
+    idFromName: () => "agent-id",
+    get: () => ({
+      fetch: async () => {
+        invoked = true;
+        return Response.json({ ok: true });
+      },
+    }),
+  };
+  const response = await worker.fetch(
+    new Request("https://mcp.open-connect.site/agent/default/reset", {
+      method: "GET",
+      headers: { authorization: `Bearer ${token()}` },
+    }),
+    runtime,
+  );
+  assert.equal(response.status, 405);
+  assert.equal(invoked, false);
+});
+
+test("rejects unknown direct agent actions before dispatch", async () => {
+  let invoked = false;
+  const runtime = env();
+  runtime.AGENT = {
+    idFromName: () => "agent-id",
+    get: () => ({
+      fetch: async () => {
+        invoked = true;
+        return Response.json({ ok: true });
+      },
+    }),
+  };
+  const response = await worker.fetch(
+    new Request("https://mcp.open-connect.site/agent/default/admin", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token()}` },
+    }),
+    runtime,
+  );
+  assert.equal(response.status, 404);
+  assert.equal(invoked, false);
+});
