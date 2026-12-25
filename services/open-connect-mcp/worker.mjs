@@ -64,6 +64,22 @@ function challenge(env, error) {
   });
 }
 
+function scopeChallenge(env, requiredScopes) {
+  const resourceMetadata = new URL(
+    METADATA_PATH,
+    new URL(settings(env).resource).origin,
+  ).toString();
+  const scope = requiredScopes.join(" ");
+  return json(
+    { error: "insufficient_scope", required_scopes: requiredScopes },
+    403,
+    {
+      "www-authenticate": `Bearer resource_metadata="${resourceMetadata}", error="insufficient_scope", scope="${scope}"`,
+      ...corsHeaders(),
+    },
+  );
+}
+
 function decodeBase64Url(value) {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
@@ -165,6 +181,18 @@ async function authenticatedRequest(request, env) {
   }
 }
 
+function hasScopes(claims, requiredScopes) {
+  const value = claims?.scope;
+  const granted = new Set(
+    Array.isArray(value)
+      ? value.filter((scope) => typeof scope === "string")
+      : typeof value === "string"
+        ? value.split(/\s+/).filter(Boolean)
+        : [],
+  );
+  return requiredScopes.every((scope) => granted.has(scope));
+}
+
 function corsHeaders() {
   return {
     "access-control-allow-origin": "*",
@@ -238,6 +266,7 @@ export class OpenConnectAgent {
 async function handleMcp(request, env) {
   const auth = await authenticatedRequest(request, env);
   if (auth.response) return auth.response;
+  if (!hasScopes(auth.claims, ["mcp:connect"])) return scopeChallenge(env, ["mcp:connect"]);
 
   if (request.method !== "POST") {
     return json({ error: "method_not_allowed" }, 405, { allow: "POST, OPTIONS" });
@@ -273,6 +302,9 @@ async function handleMcp(request, env) {
     const name = body.params?.name;
     const args = body.params?.arguments || {};
     if (name === "open_connect_status") {
+      if (!hasScopes(auth.claims, ["resources:read"])) {
+        return scopeChallenge(env, ["resources:read"]);
+      }
       return json({
         jsonrpc: "2.0",
         id,
@@ -287,6 +319,9 @@ async function handleMcp(request, env) {
       });
     }
     if (name === "open_connect_agent_chat") {
+      if (!hasScopes(auth.claims, ["agents:invoke"])) {
+        return scopeChallenge(env, ["agents:invoke"]);
+      }
       if (!env.AGENT)
         return json(
           { jsonrpc: "2.0", id, error: { code: -32000, message: "Agent service unavailable" } },
@@ -359,6 +394,9 @@ export default {
     if (url.pathname.startsWith("/agent/")) {
       const auth = await authenticatedRequest(request, env);
       if (auth.response) return auth.response;
+      if (!hasScopes(auth.claims, ["mcp:connect", "agents:invoke"])) {
+        return scopeChallenge(env, ["mcp:connect", "agents:invoke"]);
+      }
       if (!env.AGENT) return json({ error: "agent_service_unavailable" }, 503);
       const rest = url.pathname.slice("/agent/".length);
       const agentId = rest.split("/")[0];
