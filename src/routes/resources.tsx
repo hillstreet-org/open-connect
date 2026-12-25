@@ -536,7 +536,7 @@ function MarketplaceContent() {
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3 pt-1 text-xs text-muted-foreground">
-                        <span className="font-mono">v{item.version}</span>
+                        <span className="font-mono">{item.installation_type === "metadata" ? "metadata candidate" : `v${item.version}`}</span>
                         {user ? (
                           <div className="flex flex-col items-end gap-1">
                             <div className="flex gap-1">
