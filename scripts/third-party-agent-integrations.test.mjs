@@ -67,6 +67,7 @@ test("five requested agent projects are cataloged as review-required metadata on
 test("Cloudflare D1 migration stores visible candidates as unverified and non-executable metadata", () => {
   for (const item of expected)
     assert.ok(migration.includes(item.slug), "migration missing " + item.slug);
+  assert.match(migration, /INSERT INTO categories/i);
   assert.match(migration, /INSERT INTO resources/i);
   assert.match(migration, /installation_type/);
   assert.match(migration, /review_required/);
