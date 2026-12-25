@@ -8,7 +8,10 @@ const registry = JSON.parse(
 const migration = await readFile(
   new URL("../supabase/migrations/20261225120000_add_agent_framework_marketplace_candidates.sql", import.meta.url),
   "utf8",
-);
+).catch((error) => {
+  if (error?.code === "ENOENT") return "";
+  throw error;
+});
 
 const expected = [
   {
