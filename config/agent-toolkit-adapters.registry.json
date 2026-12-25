@@ -34,7 +34,11 @@
         "tools",
         "mcp"
       ],
-      "notes": "Runtime application; not a Cloudflare Worker package."
+      "notes": "Runtime application; not a Cloudflare Worker package.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     },
     {
       "id": "cc-switch",
@@ -50,7 +54,11 @@
         "mcp_configuration",
         "skills_configuration"
       ],
-      "notes": "Tauri desktop client; integrate through explicit export/import or a supported API, never mutate private databases."
+      "notes": "Tauri desktop client; integrate through explicit export/import or a supported API, never mutate private databases.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     },
     {
       "id": "ponytail",
@@ -65,7 +73,11 @@
         "engineering_workflows",
         "agent_skills"
       ],
-      "notes": "Treat workflow instructions as untrusted content until reviewed."
+      "notes": "Treat workflow instructions as untrusted content until reviewed.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     },
     {
       "id": "ecc",
@@ -83,7 +95,11 @@
         "commands",
         "agents"
       ],
-      "notes": "Hooks and scripts require source-level security review and allowlisted execution."
+      "notes": "Hooks and scripts require source-level security review and allowlisted execution.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     },
     {
       "id": "addy-agent-skills",
@@ -97,7 +113,11 @@
       "capabilities": [
         "skills"
       ],
-      "notes": "Metadata-first skill ingestion; review each skill and license scope."
+      "notes": "Metadata-first skill ingestion; review each skill and license scope.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     },
     {
       "id": "paperclip",
@@ -112,7 +132,11 @@
         "agent_orchestration",
         "task_management"
       ],
-      "notes": "Requires independent deployment, authentication, tenant isolation and resource review."
+      "notes": "Requires independent deployment, authentication, tenant isolation and resource review.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     },
     {
       "id": "claude-mem",
@@ -127,7 +151,11 @@
         "session_memory",
         "context_retrieval"
       ],
-      "notes": "Requires data retention, deletion, consent and tenant-isolation review before use."
+      "notes": "Requires data retention, deletion, consent and tenant-isolation review before use.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     },
     {
       "id": "taste-skill",
@@ -142,7 +170,11 @@
         "frontend_design",
         "ui_quality"
       ],
-      "notes": "Review output quality and any embedded scripts before enabling."
+      "notes": "Review output quality and any embedded scripts before enabling.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     }
   ]
 }
