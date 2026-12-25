@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRuntimeBinding } from "./runtime-env.server";
-import {
-  normalizeMarketplaceD1Resource,
-  type MarketplaceD1ResourceRow,
-} from "./marketplace-d1";
+import { normalizeMarketplaceD1Resource, type MarketplaceD1ResourceRow } from "./marketplace-d1";
 
 type D1Statement = {
   all<T>(): Promise<{ results: T[] }>;

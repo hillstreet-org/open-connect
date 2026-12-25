@@ -1,6 +1,16 @@
 export type MarketplaceResourceType =
-  | "skill" | "mcp" | "tool" | "plugin" | "agent" | "prompt" | "guide"
-  | "app" | "model" | "toolkit" | "memory" | "knowledge";
+  | "skill"
+  | "mcp"
+  | "tool"
+  | "plugin"
+  | "agent"
+  | "prompt"
+  | "guide"
+  | "app"
+  | "model"
+  | "toolkit"
+  | "memory"
+  | "knowledge";
 
 export type MarketplaceD1ResourceRow = {
   id: string;

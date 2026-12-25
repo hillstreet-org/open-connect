@@ -140,7 +140,10 @@ function MarketplaceContent() {
       if (legacy.error && d1Resources.length === 0) throw legacy.error;
       const merged = [...d1Resources, ...(legacy.data ?? [])];
       return merged
-        .filter((item, index, all) => all.findIndex((candidate) => candidate.slug === item.slug) === index)
+        .filter(
+          (item, index, all) =>
+            all.findIndex((candidate) => candidate.slug === item.slug) === index,
+        )
         .filter(
           (item) => !["guide", "app", "model", "memory", "knowledge"].includes(item.resource_type),
         );
@@ -229,7 +232,10 @@ function MarketplaceContent() {
     [library.data],
   );
   const selectableIds = useMemo(
-    () => results.filter((item) => item.installation_type !== "metadata" && !libraryIds.has(item.id)).map((item) => item.id),
+    () =>
+      results
+        .filter((item) => item.installation_type !== "metadata" && !libraryIds.has(item.id))
+        .map((item) => item.id),
     [results, libraryIds],
   );
   const selectedIds = useMemo(
@@ -466,7 +472,7 @@ function MarketplaceContent() {
                   const canonicalUrl =
                     typeof config["canonical_url"] === "string"
                       ? config["canonical_url"]
-                      : item.source_url ?? null;
+                      : (item.source_url ?? null);
                   const publicItem = { ...item, published: true };
                   const migrated =
                     !item.package_path && migratedResourceDownload(publicItem, migratedPackages);
@@ -536,7 +542,11 @@ function MarketplaceContent() {
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3 pt-1 text-xs text-muted-foreground">
-                        <span className="font-mono">{item.installation_type === "metadata" ? "metadata candidate" : `v${item.version}`}</span>
+                        <span className="font-mono">
+                          {item.installation_type === "metadata"
+                            ? "metadata candidate"
+                            : `v${item.version}`}
+                        </span>
                         {user ? (
                           <div className="flex flex-col items-end gap-1">
                             <div className="flex gap-1">
