@@ -3,7 +3,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const registry = JSON.parse(
-  await readFile(new URL("../config/agent-toolkit-adapters.registry.json", import.meta.url), "utf8"),
+  await readFile(
+    new URL("../config/agent-toolkit-adapters.registry.json", import.meta.url),
+    "utf8",
+  ),
 );
 
 test("agent toolkit registry has unique, pinned upstream adapters", () => {
