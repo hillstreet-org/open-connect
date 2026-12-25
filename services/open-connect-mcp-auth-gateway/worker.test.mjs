@@ -23,6 +23,7 @@ function token(claims = {}) {
     iss: ISSUER,
     sub: "user_test",
     aud: RESOURCE,
+    scope: "mcp:connect resources:read agents:invoke",
     exp: Math.floor(Date.now() / 1000) + 300,
     ...claims,
   });
