@@ -1,4 +1,10 @@
-export type MarketplaceJsonValue = string | number | boolean | null | MarketplaceJsonValue[] | { [key: string]: MarketplaceJsonValue };
+export type MarketplaceJsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | MarketplaceJsonValue[]
+  | { [key: string]: MarketplaceJsonValue };
 
 export type MarketplaceResourceType =
   | "skill"
@@ -63,6 +69,9 @@ export function normalizeMarketplaceD1Resource(row: MarketplaceD1ResourceRow): M
     verified: row.verified === true || row.verified === 1,
     featured: row.featured === true || row.featured === 1,
     supported_clients: parseJson<string[]>(row.supported_clients, []),
-    installation_config: parseJson<{ [key: string]: MarketplaceJsonValue }>(row.installation_config as string | { [key: string]: MarketplaceJsonValue } | null, {}),
+    installation_config: parseJson<{ [key: string]: MarketplaceJsonValue }>(
+      row.installation_config as string | { [key: string]: MarketplaceJsonValue } | null,
+      {},
+    ),
   };
 }
