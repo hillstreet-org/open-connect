@@ -44,6 +44,7 @@ binding = "OC_AI"
 binding = "OPEN_CONNECT_CONTROL_DB"
 database_name = "open-connect-db"
 database_id = "6505f1b0-e4f0-4eed-9c41-2d78c3285b0b"
+migrations_dir = "cloudflare/d1/migrations"
 
 [env.preview.vars]
 OPEN_CONNECT_D1_ORGANIZATION_PREVIEW = "true"
@@ -70,3 +71,4 @@ binding = "OC_AI"
 binding = "OPEN_CONNECT_CONTROL_DB"
 database_name = "open-connect-db-staging"
 database_id = "84f6127c-4d6c-41b9-9217-a29555c2df24"
+migrations_dir = "cloudflare/d1/migrations"
