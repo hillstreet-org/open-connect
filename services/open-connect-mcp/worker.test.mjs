@@ -153,7 +153,6 @@ test("protects the agent API with the same Clerk issuer and audience checks", as
   assert.equal(response.status, 401);
 });
 
-
 test("rejects MCP requests when the access token lacks mcp:connect", async () => {
   const response = await worker.fetch(
     new Request(RESOURCE, {

@@ -70,14 +70,10 @@ function scopeChallenge(env, requiredScopes) {
     new URL(settings(env).resource).origin,
   ).toString();
   const scope = requiredScopes.join(" ");
-  return json(
-    { error: "insufficient_scope", required_scopes: requiredScopes },
-    403,
-    {
-      "www-authenticate": `Bearer resource_metadata="${resourceMetadata}", error="insufficient_scope", scope="${scope}"`,
-      ...corsHeaders(),
-    },
-  );
+  return json({ error: "insufficient_scope", required_scopes: requiredScopes }, 403, {
+    "www-authenticate": `Bearer resource_metadata="${resourceMetadata}", error="insufficient_scope", scope="${scope}"`,
+    ...corsHeaders(),
+  });
 }
 
 function decodeBase64Url(value) {
