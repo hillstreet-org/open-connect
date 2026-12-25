@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const registry = JSON.parse(
+  await readFile(new URL("../config/agent-toolkit-adapters.registry.json", import.meta.url), "utf8"),
+);
+
+test("agent toolkit registry has unique, pinned upstream adapters", () => {
+  assert.equal(registry.schema_version, "1.0.0");
+  assert.equal(registry.registry_id, "open-connect-agent-toolkit-adapters");
+  assert.equal(registry.policy.require_commit_pin, true);
+  assert.equal(registry.policy.enabled_by_default, false);
+  assert.equal(registry.policy.install_by_default, false);
+  assert.equal(registry.policy.execution_by_default, false);
+  assert.equal(registry.adapters.length, 8);
+  const ids = new Set();
+  for (const adapter of registry.adapters) {
+    assert.ok(adapter.id && !ids.has(adapter.id), `duplicate or missing id: ${adapter.id}`);
+    ids.add(adapter.id);
+    assert.match(adapter.repository, /^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/);
+    assert.match(adapter.commit, /^[a-f0-9]{40}$/);
+    assert.ok(adapter.ref);
+    assert.ok(adapter.kind);
+    assert.ok(adapter.execution_target);
+    assert.ok(adapter.adapter_contract);
+    assert.ok(Array.isArray(adapter.capabilities));
+    assert.equal(adapter.enabled, false);
+    assert.equal(adapter.install_state, "review_required");
+    assert.equal(adapter.license_status, "pending_independent_verification");
+    assert.equal(adapter.security_status, "review_required");
+  }
+});
+
+test("desktop and server runtimes are not mislabeled as Cloudflare Worker modules", () => {
+  const byId = Object.fromEntries(registry.adapters.map((adapter) => [adapter.id, adapter]));
+  assert.equal(byId.opencode.execution_target, "isolated_server_runtime");
+  assert.equal(byId["cc-switch"].execution_target, "owner_managed_desktop");
+  assert.equal(byId.paperclip.execution_target, "isolated_server_runtime");
+  assert.equal(byId["claude-mem"].execution_target, "isolated_memory_service");
+});
