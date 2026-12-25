@@ -1,3 +1,5 @@
+export type MarketplaceJsonValue = string | number | boolean | null | MarketplaceJsonValue[] | { [key: string]: MarketplaceJsonValue };
+
 export type MarketplaceResourceType =
   | "skill"
   | "mcp"
@@ -52,7 +54,7 @@ export type MarketplaceResource = Omit<
   verified: boolean;
   featured: boolean;
   supported_clients: string[];
-  installation_config: Record<string, unknown>;
+  installation_config: { [key: string]: MarketplaceJsonValue };
 };
 
 export function normalizeMarketplaceD1Resource(row: MarketplaceD1ResourceRow): MarketplaceResource {
@@ -61,6 +63,6 @@ export function normalizeMarketplaceD1Resource(row: MarketplaceD1ResourceRow): M
     verified: row.verified === true || row.verified === 1,
     featured: row.featured === true || row.featured === 1,
     supported_clients: parseJson<string[]>(row.supported_clients, []),
-    installation_config: parseJson<Record<string, unknown>>(row.installation_config, {}),
+    installation_config: parseJson<{ [key: string]: MarketplaceJsonValue }>(row.installation_config as string | { [key: string]: MarketplaceJsonValue } | null, {}),
   };
 }
