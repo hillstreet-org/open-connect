@@ -5,8 +5,14 @@
     "mode": "metadata_only",
     "auto_install": false,
     "auto_publish": false,
-    "approved_states": ["approved"],
-    "visible_states": ["approved", "review_required", "rejected"]
+    "approved_states": [
+      "approved"
+    ],
+    "visible_states": [
+      "approved",
+      "review_required",
+      "rejected"
+    ]
   },
   "resources": [
     {
@@ -268,6 +274,56 @@
       "risk": "high",
       "state": "rejected",
       "reason": "Portable runtime duplicates existing capabilities and carries sensitive state."
+    },
+    {
+      "slug": "open-nowaikit-servicenow-mcp",
+      "name": "NowAIKit ServiceNow MCP",
+      "type": "mcp",
+      "url": "https://github.com/aartiq/servicenow-mcp",
+      "license": null,
+      "risk": "high",
+      "state": "review_required",
+      "reason": "GitHub reports NOASSERTION for the source license. Hosted MCP endpoint, per-user authentication, ServiceNow role scopes, write approvals, and audit behavior require independent license and security review before connection or distribution."
+    },
+    {
+      "slug": "open-freellmapi",
+      "name": "FreeLLMAPI",
+      "type": "toolkit",
+      "url": "https://github.com/tashfeenahmed/freellmapi",
+      "license": "MIT",
+      "risk": "high",
+      "state": "review_required",
+      "reason": "MIT source license is declared, but the upstream README limits the project to personal experimentation. Review provider terms, free-tier quotas, encrypted key handling, data egress, and production-use restrictions before adopting it as a model gateway."
+    },
+    {
+      "slug": "open-raven-agent-runtime",
+      "name": "Raven Agent Runtime",
+      "type": "agent",
+      "url": "https://github.com/EverMind-AI/Raven",
+      "license": "Apache-2.0",
+      "risk": "critical",
+      "state": "review_required",
+      "reason": "Apache-2.0 source license is declared; Python 3.12+ runtime and agent tool execution require dependency, sandbox, filesystem, network, credential, and human-approval review. Keep it external to the Open Connect process until validated."
+    },
+    {
+      "slug": "open-google-adk-go",
+      "name": "Google Agent Development Kit for Go",
+      "type": "toolkit",
+      "url": "https://github.com/google/adk-go",
+      "license": "Apache-2.0",
+      "risk": "high",
+      "state": "review_required",
+      "reason": "Apache-2.0 license is declared; upstream go.mod requires Go 1.26.12+. Review dependency licenses, provider credentials, data egress, and deployment compatibility before offering this SDK as an Open Connect development option."
+    },
+    {
+      "slug": "open-google-adk-python",
+      "name": "Google Agent Development Kit for Python",
+      "type": "toolkit",
+      "url": "https://github.com/google/adk-python",
+      "license": "Apache-2.0",
+      "risk": "high",
+      "state": "review_required",
+      "reason": "Apache-2.0 license is declared; upstream package requires Python 3.11+ and includes optional provider/cloud integrations. Review dependency licenses, credential scopes, data egress, and deployment compatibility before offering this SDK as an Open Connect development option."
     }
   ]
 }
