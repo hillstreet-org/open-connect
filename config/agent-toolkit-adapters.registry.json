@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "open-connect-agent-toolkit-adapters",
+  "canonical_repository": "https://github.com/hillstreet-org/open-connect",
+  "policy": {
+    "ingestion_mode": "metadata_only",
+    "enabled_by_default": false,
+    "install_by_default": false,
+    "execution_by_default": false,
+    "license_status": "pending_independent_verification",
+    "security_status": "review_required",
+    "require_commit_pin": true,
+    "require_source_review": true,
+    "require_runtime_compatibility_test": true,
+    "require_tenant_isolation_test": true,
+    "require_secret_boundary_test": true,
+    "cloudflare_workers_only": false,
+    "secret_policy": "Never store provider secrets in registry metadata or client configuration.",
+    "promotion_policy": "A toolkit may become installable only after source, license, dependency, runtime, permission, data-retention and rollback reviews pass."
+  },
+  "adapters": [
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "repository": "anomalyco/opencode",
+      "ref": "dev",
+      "commit": "16cf4bee32b7d609fbd7e6116464d10e2fff60dc",
+      "kind": "coding_agent_runtime",
+      "execution_target": "isolated_server_runtime",
+      "adapter_contract": "coding_agent",
+      "capabilities": [
+        "agent_sessions",
+        "model_providers",
+        "tools",
+        "mcp"
+      ],
+      "notes": "Runtime application; not a Cloudflare Worker package.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    },
+    {
+      "id": "cc-switch",
+      "name": "CC Switch",
+      "repository": "farion1231/cc-switch",
+      "ref": "main",
+      "commit": "22b5befb94173f54a9e4c50a80aed29a2e1f5006",
+      "kind": "desktop_client_configuration",
+      "execution_target": "owner_managed_desktop",
+      "adapter_contract": "desktop_configuration",
+      "capabilities": [
+        "provider_profiles",
+        "mcp_configuration",
+        "skills_configuration"
+      ],
+      "notes": "Tauri desktop client; integrate through explicit export/import or a supported API, never mutate private databases.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    },
+    {
+      "id": "ponytail",
+      "name": "Ponytail",
+      "repository": "DietrichGebert/ponytail",
+      "ref": "main",
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "kind": "engineering_workflow_skills",
+      "execution_target": "isolated_agent_runner",
+      "adapter_contract": "skill_bundle",
+      "capabilities": [
+        "engineering_workflows",
+        "agent_skills"
+      ],
+      "notes": "Treat workflow instructions as untrusted content until reviewed.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    },
+    {
+      "id": "ecc",
+      "name": "Everything Claude Code (ECC)",
+      "repository": "affaan-m/ECC",
+      "ref": "main",
+      "commit": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+      "kind": "agent_harness",
+      "execution_target": "isolated_agent_runner",
+      "adapter_contract": "harness_bundle",
+      "capabilities": [
+        "skills",
+        "hooks",
+        "rules",
+        "commands",
+        "agents"
+      ],
+      "notes": "Hooks and scripts require source-level security review and allowlisted execution.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    },
+    {
+      "id": "addy-agent-skills",
+      "name": "Addy Osmani Agent Skills",
+      "repository": "addyosmani/agent-skills",
+      "ref": "main",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "kind": "agent_skill_library",
+      "execution_target": "compatible_agent_hosts",
+      "adapter_contract": "skill_bundle",
+      "capabilities": [
+        "skills"
+      ],
+      "notes": "Metadata-first skill ingestion; review each skill and license scope.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    },
+    {
+      "id": "paperclip",
+      "name": "Paperclip",
+      "repository": "paperclipai/paperclip",
+      "ref": "master",
+      "commit": "78fe27f733e1589e2f87f66d3dc31685e55507d4",
+      "kind": "agent_orchestration_service",
+      "execution_target": "isolated_server_runtime",
+      "adapter_contract": "orchestration_service",
+      "capabilities": [
+        "agent_orchestration",
+        "task_management"
+      ],
+      "notes": "Requires independent deployment, authentication, tenant isolation and resource review.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    },
+    {
+      "id": "claude-mem",
+      "name": "Claude-Mem",
+      "repository": "thedotmack/claude-mem",
+      "ref": "main",
+      "commit": "d027f9e725474515d32a391312152c5c2d977c10",
+      "kind": "persistent_agent_memory",
+      "execution_target": "isolated_memory_service",
+      "adapter_contract": "memory_provider",
+      "capabilities": [
+        "session_memory",
+        "context_retrieval"
+      ],
+      "notes": "Requires data retention, deletion, consent and tenant-isolation review before use.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    },
+    {
+      "id": "taste-skill",
+      "name": "Taste Skill",
+      "repository": "Leonxlnx/taste-skill",
+      "ref": "main",
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "kind": "frontend_design_skill",
+      "execution_target": "compatible_agent_hosts",
+      "adapter_contract": "skill_bundle",
+      "capabilities": [
+        "frontend_design",
+        "ui_quality"
+      ],
+      "notes": "Review output quality and any embedded scripts before enabling.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    }
+  ]
+}
