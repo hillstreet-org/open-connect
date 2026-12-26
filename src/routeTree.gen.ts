@@ -29,6 +29,7 @@ import { Route as AuthenticatedCloudRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCloudBrowserRouteImport } from './routes/_authenticated/cloud-browser'
 import { Route as AuthenticatedCloudComputerRouteImport } from './routes/_authenticated/cloud-computer'
 import { Route as AuthenticatedCloudPhoneRouteImport } from './routes/_authenticated/cloud-phone'
+import { Route as ApiInternalCloudPhoneRouteImport } from './routes/api/internal/cloud-phone'
 import { Route as AuthenticatedCloudSandboxRouteImport } from './routes/_authenticated/cloud-sandbox'
 import { Route as AuthenticatedCloudTerminalRouteImport } from './routes/_authenticated/cloud-terminal'
 import { Route as AuthenticatedConnectionsRouteImport } from './routes/_authenticated/connections'
@@ -401,6 +402,11 @@ const ApiInternalSchedulerRoute = ApiInternalSchedulerRouteImport.update({
   path: '/api/internal/scheduler',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInternalCloudPhoneRoute = ApiInternalCloudPhoneRouteImport.update({
+  id: '/api/internal/cloud-phone',
+  path: '/api/internal/cloud-phone',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1DatabricksRoute = ApiV1DatabricksRouteImport.update({
   id: '/api/v1/databricks',
   path: '/api/v1/databricks',
@@ -505,6 +511,8 @@ export interface FileRoutesByFullPath {
   '/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/api/internal/scheduler': typeof ApiInternalSchedulerRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
   '/api/v1/databricks': typeof ApiV1DatabricksRoute
   '/api/v1/health': typeof ApiV1HealthRoute
   '/api/v1/resources': typeof ApiV1ResourcesRoute
@@ -576,6 +584,8 @@ export interface FileRoutesByTo {
   '/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/api/internal/scheduler': typeof ApiInternalSchedulerRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
   '/api/v1/databricks': typeof ApiV1DatabricksRoute
   '/api/v1/health': typeof ApiV1HealthRoute
   '/api/v1/resources': typeof ApiV1ResourcesRoute
@@ -649,6 +659,8 @@ export interface FileRoutesById {
   '/_authenticated/project-access/$projectId': typeof AuthenticatedProjectAccessProjectIdRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/api/internal/scheduler': typeof ApiInternalSchedulerRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
+  '/api/internal/cloud-phone': typeof ApiInternalCloudPhoneRoute
   '/api/v1/databricks': typeof ApiV1DatabricksRoute
   '/api/v1/health': typeof ApiV1HealthRoute
   '/api/v1/resources': typeof ApiV1ResourcesRoute
@@ -894,6 +906,7 @@ export interface RootRouteChildren {
   V1ModelsRoute: typeof V1ModelsRoute
   V1IndexRoute: typeof V1IndexRoute
   ApiInternalSchedulerRoute: typeof ApiInternalSchedulerRoute
+  ApiInternalCloudPhoneRoute: typeof ApiInternalCloudPhoneRoute
   ApiV1DatabricksRoute: typeof ApiV1DatabricksRoute
   ApiV1HealthRoute: typeof ApiV1HealthRoute
   ApiV1ResourcesRoute: typeof ApiV1ResourcesRoute
@@ -1339,6 +1352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInternalSchedulerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/internal/cloud-phone': {
+      id: '/api/internal/cloud-phone'
+      path: '/api/internal/cloud-phone'
+      fullPath: '/api/internal/cloud-phone'
+      preLoaderRoute: typeof ApiInternalCloudPhoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/databricks': {
       id: '/api/v1/databricks'
       path: '/api/v1/databricks'
@@ -1541,6 +1561,7 @@ const rootRouteChildren: RootRouteChildren = {
   V1ModelsRoute: V1ModelsRoute,
   V1IndexRoute: V1IndexRoute,
   ApiInternalSchedulerRoute: ApiInternalSchedulerRoute,
+  ApiInternalCloudPhoneRoute: ApiInternalCloudPhoneRoute,
   ApiV1DatabricksRoute: ApiV1DatabricksRoute,
   ApiV1HealthRoute: ApiV1HealthRoute,
   ApiV1ResourcesRoute: ApiV1ResourcesRoute,
