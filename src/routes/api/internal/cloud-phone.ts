@@ -249,7 +249,9 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
             // a second one or surfacing a spurious 500.
             const { data: racedSession, error: racedLookupError } = await d
               .from("cloud_phone_sessions")
-              .select("id, device_id, state, connection_type, last_activity_at, created_at, ended_at")
+              .select(
+                "id, device_id, state, connection_type, last_activity_at, created_at, ended_at",
+              )
               .eq("device_id", device_id)
               .in("state", ["connecting", "active", "paused"])
               .order("created_at", { ascending: false })
@@ -257,9 +259,12 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
               .maybeSingle();
             if (!racedLookupError && racedSession) {
               const active = racedSession as DbSession;
-              return json({
-                session: { id: active.id, state: active.state, already_active: true },
-              }, 200);
+              return json(
+                {
+                  session: { id: active.id, state: active.state, already_active: true },
+                },
+                200,
+              );
             }
             return jsonError(String(error), 500);
           }
