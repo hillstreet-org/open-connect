@@ -76,7 +76,7 @@ jobs:
             local location
             location=$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); gsub(/\r/, ""); print; exit }' "$headers")
             printf "auth HTTP %s\n" "$code" >> /tmp/probe-report.txt
-            if [ "$code" != "302" ] || [[ "$location" != https://accounts.open-connect.site/sign-in\?* ]]; then
+            if [ "$code" != "302" ] || { [[ "$location" != "https://accounts.open-connect.site/sign-in" && "$location" != https://accounts.open-connect.site/sign-in\?* ]]; }; then
               failed=true
               printf "auth expected HTTP 302 to the Clerk sign-in host; got %s (%s)\n" "$code" "$location" >> /tmp/probe-report.txt
             fi
