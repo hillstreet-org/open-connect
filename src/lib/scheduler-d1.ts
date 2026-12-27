@@ -23,6 +23,24 @@ export function parseSchedulerAutomationConfig(value: unknown): SchedulerAutomat
   return parsed as SchedulerAutomationConfig;
 }
 
+/** True only when a metadata JSON object explicitly stores the boolean auto_capture=true. */
+export function isAutoCaptureMetadata(value: unknown): boolean {
+  let metadata = value;
+  if (typeof value === "string") {
+    try {
+      metadata = JSON.parse(value) as unknown;
+    } catch {
+      return false;
+    }
+  }
+  return (
+    metadata !== null &&
+    typeof metadata === "object" &&
+    !Array.isArray(metadata) &&
+    (metadata as Record<string, unknown>).auto_capture === true
+  );
+}
+
 /** Scheduled inference is Cloudflare-only and restricted to the known free model set. */
 export function resolveSchedulerCloudflareModel(requested: unknown): string {
   const model = typeof requested === "string" ? requested.trim() : "";
@@ -78,7 +96,7 @@ export async function pruneDataControlHistory(db: SchedulerD1): Promise<{ delete
     const memory = await db
       .prepare(
         `DELETE FROM memory_records
-         WHERE user_id = ? AND created_at < ? AND metadata LIKE '%auto_capture%'`,
+         WHERE user_id = ? AND created_at < ? AND CASE WHEN json_valid(metadata) THEN json_extract(metadata, '$.auto_capture') ELSE 0 END = 1`,
       )
       .bind(user_id, cutoff)
       .run();
@@ -87,7 +105,7 @@ export async function pruneDataControlHistory(db: SchedulerD1): Promise<{ delete
     const knowledge = await db
       .prepare(
         `DELETE FROM knowledge_items
-         WHERE user_id = ? AND created_at < ? AND metadata LIKE '%auto_capture%'`,
+         WHERE user_id = ? AND created_at < ? AND CASE WHEN json_valid(metadata) THEN json_extract(metadata, '$.auto_capture') ELSE 0 END = 1`,
       )
       .bind(user_id, cutoff)
       .run();
