@@ -41,4 +41,8 @@ test("desktop and server runtimes are not mislabeled as Cloudflare Worker module
   assert.equal(byId["cc-switch"].execution_target, "owner_managed_desktop");
   assert.equal(byId.paperclip.execution_target, "isolated_server_runtime");
   assert.equal(byId["claude-mem"].execution_target, "isolated_memory_service");
+  assert.equal(byId.ponytail.execution_target, "isolated_agent_runner");
+  assert.equal(byId.ecc.execution_target, "isolated_agent_runner");
+  assert.equal(byId["addy-agent-skills"].execution_target, "compatible_agent_hosts");
+  assert.equal(byId["taste-skill"].execution_target, "compatible_agent_hosts");
 });
