@@ -44,7 +44,11 @@ jobs:
             local body="/tmp/probe-${name}.body"
             local code
 
-            code=$(curl --silent --show-error --location               --output "$body"               --write-out "%{http_code}"               --max-time 25               "$url")
+            code=$(curl --silent --show-error \
+              --output "$body" \
+              --write-out "%{http_code}" \
+              --max-time 25 \
+              "$url")
             curl_exit=$?
 
             if [ "$curl_exit" -ne 0 ]; then
@@ -61,7 +65,24 @@ jobs:
           check health https://open-connect.site/api/v1/health 200
           check oauth https://open-connect.site/.well-known/oauth-authorization-server 200
           check home https://open-connect.site/ 200
-          check auth https://open-connect.site/auth 200
+          check_auth_redirect() {
+            local headers="/tmp/probe-auth.headers"
+            local code
+            code=$(curl --silent --show-error --dump-header "$headers" \
+              --output /tmp/probe-auth.body \
+              --write-out "%{http_code}" \
+              --max-time 25 \
+              https://open-connect.site/auth)
+            local location
+            location=$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); gsub(/\r/, ""); print; exit }' "$headers")
+            printf "auth HTTP %s\n" "$code" >> /tmp/probe-report.txt
+            if [ "$code" != "302" ] || { [[ "$location" != "https://accounts.open-connect.site/sign-in" && "$location" != https://accounts.open-connect.site/sign-in\?* ]]; }; then
+              failed=true
+              printf "auth expected HTTP 302 to the Clerk sign-in host; got %s (%s)\n" "$code" "$location" >> /tmp/probe-report.txt
+            fi
+          }
+
+          check_auth_redirect
 
           if [ -f /tmp/probe-health.body ]; then
             python3 - <<'PY' || failed=true
