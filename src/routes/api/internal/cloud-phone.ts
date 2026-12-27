@@ -26,11 +26,12 @@ interface Db {
   from: (table: string) => DbQuery;
 }
 
-interface DbQuery {
+interface DbQuery extends PromiseLike<{ data: unknown; error: unknown }> {
   select: (cols?: string) => DbQuery;
   eq: (col: string, val: unknown) => DbQuery;
   in: (col: string, vals: unknown[]) => DbQuery;
   order: (col: string, opts?: { ascending?: boolean }) => DbQuery;
+  limit: (count: number) => DbQuery;
   maybeSingle: () => Promise<{ data: unknown; error: unknown }>;
   insert: (row: unknown) => DbQuery;
   update: (row: unknown) => DbQuery;
@@ -85,8 +86,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
             "id, provider, name, model, platform_version, serial, status, runtime_id, storage_reference, capabilities, last_seen_at, created_at, updated_at",
           )
           .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-          .maybeSingle();
+          .order("created_at", { ascending: false });
 
         if (error) {
           return jsonError(String(error), 500);
@@ -97,8 +97,7 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
           .from("cloud_phone_sessions")
           .select("id, device_id, state, connection_type, last_activity_at, created_at, ended_at")
           .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-          .maybeSingle();
+          .order("created_at", { ascending: false });
 
         if (sessionError) {
           return jsonError(String(sessionError), 500);
@@ -221,6 +220,8 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
             .select("id, state")
             .eq("device_id", device_id)
             .in("state", ["connecting", "active", "paused"])
+            .order("created_at", { ascending: false })
+            .limit(1)
             .maybeSingle();
 
           if (activeSession) {
@@ -243,6 +244,23 @@ export const Route = createFileRoute("/api/internal/cloud-phone")({
             .maybeSingle();
 
           if (error) {
+            // The partial unique index is the concurrency authority. If another
+            // request won the race, return that active session instead of creating
+            // a second one or surfacing a spurious 500.
+            const { data: racedSession, error: racedLookupError } = await d
+              .from("cloud_phone_sessions")
+              .select("id, device_id, state, connection_type, last_activity_at, created_at, ended_at")
+              .eq("device_id", device_id)
+              .in("state", ["connecting", "active", "paused"])
+              .order("created_at", { ascending: false })
+              .limit(1)
+              .maybeSingle();
+            if (!racedLookupError && racedSession) {
+              const active = racedSession as DbSession;
+              return json({
+                session: { id: active.id, state: active.state, already_active: true },
+              }, 200);
+            }
             return jsonError(String(error), 500);
           }
 
