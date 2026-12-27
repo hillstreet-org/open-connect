@@ -97,6 +97,21 @@ create policy "users manage own cloud phone sessions"
 
 revoke insert, update, delete on public.cloud_phone_sessions from anon, authenticated;
 
+-- Fail safely rather than deleting or silently rewriting pre-existing sessions.
+do $
+begin
+  if exists (
+    select 1
+    from public.cloud_phone_sessions
+    where state in ('connecting', 'active', 'paused')
+    group by device_id
+    having count(*) > 1
+  ) then
+    raise exception 'Cloud Phone migration blocked: duplicate active sessions exist; reconcile them before applying the unique index.';
+  end if;
+end
+$;
+
 -- Enforce one live session per device under concurrent create_session requests.
 create unique index idx_cloud_phone_sessions_one_active
   on public.cloud_phone_sessions(device_id)
