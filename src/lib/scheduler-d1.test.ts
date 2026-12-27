@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   parseSchedulerAutomationConfig,
+  isAutoCaptureMetadata,
   resolveSchedulerCloudflareModel,
   SCHEDULER_CLOUDFLARE_FREE_MODELS,
 } from "./scheduler-d1.ts";
@@ -31,4 +32,14 @@ test("maps the previous free auto-router alias to Cloudflare without external fa
 
 test("rejects unapproved model routes", () => {
   assert.throws(() => resolveSchedulerCloudflareModel("gpt-4o"), /approved Cloudflare/);
+});
+
+test("only treats the exact JSON boolean true as auto-captured metadata", () => {
+  assert.equal(isAutoCaptureMetadata('{"auto_capture":true}'), true);
+  assert.equal(isAutoCaptureMetadata('{"auto_capture":false}'), false);
+  assert.equal(isAutoCaptureMetadata('{"auto_capture":"false"}'), false);
+  assert.equal(isAutoCaptureMetadata('{"note":"auto_capture"}'), false);
+  assert.equal(isAutoCaptureMetadata("not-json"), false);
+  assert.equal(isAutoCaptureMetadata({ auto_capture: true }), true);
+  assert.equal(isAutoCaptureMetadata({ auto_capture: 1 }), false);
 });
