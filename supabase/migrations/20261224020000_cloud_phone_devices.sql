@@ -1,4 +1,5 @@
 -- Cloud Phone: multi-platform device registry
+-- Clerk subject IDs are opaque strings, not Supabase auth UUIDs.
 -- Supports android-physical, android-virtual, ios-physical, ios-simulator providers
 
 create type public.cloud_phone_provider as enum (
@@ -32,7 +33,7 @@ create type public.cloud_phone_session_state as enum (
 
 create table public.cloud_phone_devices (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id text not null,
   provider public.cloud_phone_provider not null,
   name text not null check (length(name) between 1 and 240),
   model text not null,
@@ -54,23 +55,12 @@ create index idx_cloud_phone_devices_status on public.cloud_phone_devices(status
 
 alter table public.cloud_phone_devices enable row level security;
 
-create policy "users read own cloud phone devices"
-  on public.cloud_phone_devices for select
-  to authenticated
-  using (user_id = auth.uid());
-
-create policy "users manage own cloud phone devices"
-  on public.cloud_phone_devices for all
-  to authenticated
-  using (user_id = auth.uid())
-  with check (user_id = auth.uid());
-
 revoke insert, update, delete on public.cloud_phone_devices from anon, authenticated;
 
 create table public.cloud_phone_sessions (
   id uuid primary key default gen_random_uuid(),
   device_id uuid not null references public.cloud_phone_devices(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id text not null,
   state public.cloud_phone_session_state not null default 'requested',
   connection_type text not null check (connection_type in ('local-bridge','cloudflare-tunnel','websocket')),
   last_activity_at timestamptz not null default now(),
@@ -83,17 +73,6 @@ create index idx_cloud_phone_sessions_user on public.cloud_phone_sessions(user_i
 create index idx_cloud_phone_sessions_state on public.cloud_phone_sessions(state);
 
 alter table public.cloud_phone_sessions enable row level security;
-
-create policy "users read own cloud phone sessions"
-  on public.cloud_phone_sessions for select
-  to authenticated
-  using (user_id = auth.uid());
-
-create policy "users manage own cloud phone sessions"
-  on public.cloud_phone_sessions for all
-  to authenticated
-  using (user_id = auth.uid())
-  with check (user_id = auth.uid());
 
 revoke insert, update, delete on public.cloud_phone_sessions from anon, authenticated;
 

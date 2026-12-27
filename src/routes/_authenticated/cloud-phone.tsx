@@ -143,8 +143,8 @@ function ProviderCard({ provider }: { provider: ProviderConfig }) {
       </CardContent>
       <CardFooter className="pt-1">
         {provider.status === "supported" ? (
-          <Button variant="outline" size="sm" className="w-full">
-            Enroll Device
+          <Button variant="outline" size="sm" disabled className="w-full text-muted-foreground">
+            Enrollment UI Pending
           </Button>
         ) : provider.status === "blocked" ? (
           <Button variant="outline" size="sm" disabled className="w-full text-muted-foreground">
@@ -325,22 +325,10 @@ function CloudPhonePage() {
               <CardTitle className="text-base">Enrolled Devices</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-                <DeviceRow
-                  device={{
-                    name: "Redmi A5",
-                    provider: "android-physical",
-                    serial: "redmi-a5-usb",
-                    model: "Redmi A5",
-                    platform_version: "15",
-                    status: "ready",
-                  }}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                No devices enrolled for {selectedPlatform.toUpperCase()}. Use the provider cards
-                above to enroll a device.
-              </p>
+              <EmptySection
+                title="No devices loaded"
+                description={`No persisted ${selectedPlatform.toUpperCase()} devices are available. Enrollment and device-list UI wiring are not yet complete.`}
+              />
             </CardContent>
           </Card>
 
