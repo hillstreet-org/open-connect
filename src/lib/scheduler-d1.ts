@@ -37,7 +37,7 @@ export function isAutoCaptureMetadata(value: unknown): boolean {
     metadata !== null &&
     typeof metadata === "object" &&
     !Array.isArray(metadata) &&
-    (metadata as Record<string, unknown>).auto_capture === true
+    (metadata as Record<string, unknown>)["auto_capture"] === true
   );
 }
 
