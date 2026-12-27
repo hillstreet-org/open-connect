@@ -96,3 +96,8 @@ create policy "users manage own cloud phone sessions"
   with check (user_id = auth.uid());
 
 revoke insert, update, delete on public.cloud_phone_sessions from anon, authenticated;
+
+-- Enforce one live session per device under concurrent create_session requests.
+create unique index idx_cloud_phone_sessions_one_active
+  on public.cloud_phone_sessions(device_id)
+  where state in ('connecting', 'active', 'paused');
