@@ -17,7 +17,7 @@
 | Sentry | HillStreet organization exists. Canonical-looking project slugs include `fsmarketing` and `open-connect`; additional similarly named projects also exist and must not be deleted without consumer review. | Connected; deduplication not authorized |
 | Notion | Multiple active Notion connections/workspaces exist. Search found project records, but no canonical workspace was selected for new shared-standard writes. | Connected; target selection pending |
 | GitBook | HillStreet organization exists on the free plan; its Open Connect site is currently unpublished with public visibility. The Platform space contains 119 pages, including existing standards. Git Sync is configured to export GitBook content to GitHub, but its last recorded operation failed because the target branch is protected. | Connected; PR Changes and Preview checks pass; sync direction is a governance blocker |
-| Docker Hub | Multiple connections exist, but organization listing returned HTTP 401 because the connector sent a PAT as a Bearer token where the Docker Hub API expected a login JWT. The local Docker credential helper has a Docker Hub entry, but manifest inspection of both `hillstreetorg/fsmarketing:latest` and `hillstreet/open-affiliate:latest` failed. | Blocked |
+| Docker Hub | Authenticated organization listing returns HTTP 401 because the connector sends a PAT as a Bearer token instead of exchanging it for a Docker Hub JWT. Public repository inventory confirms the real namespace is `hillstreet`; `hillstreet/fsmarketing`, `hillstreet/fsmarketing-server`, and `hillstreet/open-connect` exist. `hillstreetorg/fsmarketing` and `hillstreet/open-affiliate` do not exist. `fsmarketing-server:latest` was pushed 2026-12-27; `fsmarketing:latest` was pushed 2026-12-07. | Namespace verified; FSMarketing image choice and authenticated publishing blocked |
 
 ## FSMarketing Cloudflare findings
 
@@ -28,7 +28,7 @@
 - The existing FSMarketing deployment documentation says the Cloudflare queue consumer remains fail-closed while the remote renderer is unconfigured. Do not claim video rendering is operational based on Worker health.
 - Read-only Worker settings inventory found these credential-like `plain_text` bindings on `fsmarketing-api`: `CLERK_SECRET_KEY`, `LANGFUSE_SECRET_KEY`, `KLING_API_KEY`, `LUMA_API_KEY`, `MINIMAX_API_KEY`, `PIKA_API_KEY`, and `RUNWAY_API_KEY`. No values were read or emitted. `fsmarketing-mcp-gateway` has `CLERK_SECRET_KEY` as `secret_text`; `fsmarketing-mcp` has only a Service Binding. Migrate the API Worker credentials to encrypted secrets without rotation, then verify before any further production deployment.
 - Production smoke test: `GET https://api.fsmarketing.pro/health` returned 200; `GET https://mcp.fsmarketing.pro/.well-known/oauth-protected-resource/mcp` returned 200; unauthenticated MCP `initialize` returned 401. This verifies routing and unauthenticated access control only, not an authenticated OAuth tool call.
-- The FSMarketing Docker publishing workflow currently targets `docker.io/hillstreet/open-affiliate`, while the deployment documentation names `hillstreetorg/fsmarketing`. Resolve the intended Docker Hub namespace and authentication before changing the image target or enabling publishing.
+- The FSMarketing Docker publishing workflow currently targets `docker.io/hillstreet/open-affiliate` (not found), while the deployment documentation names `hillstreetorg/fsmarketing` (also not found). Existing candidates are `docker.io/hillstreet/fsmarketing-server` and `docker.io/hillstreet/fsmarketing`; the former has the newer `latest` tag. Confirm which existing repository is the intended server image before changing the workflow. The GitHub Docker Hub login failed with `unauthorized: incorrect username or password`, and the publish step skipped; no image was pushed.
 
 ## Existing checkout safety
 
@@ -40,9 +40,9 @@
 
 ## Blockers and safe next actions
 
-1. Repair Docker Hub authentication using the proper login/JWT flow without exposing or rotating existing credentials; then verify access to the intended namespace and repository.
+1. Repair Docker Hub authentication using the proper login/JWT flow without exposing or rotating existing credentials; then verify write access to the existing `hillstreet` namespace.
 2. Migrate the seven credential-like `plain_text` bindings on `fsmarketing-api` to encrypted Worker secrets, preserving their existing values and avoiding rotation. Do not deploy the API Worker until this is validated.
-3. Confirm whether `hillstreetorg/fsmarketing` is the intended image target before modifying the workflow.
+3. Confirm whether `hillstreet/fsmarketing-server` or `hillstreet/fsmarketing` is the canonical FSMarketing container image before modifying the workflow.
 4. Select the canonical Notion workspace before creating or changing pages.
 5. Resolve GitBook source-of-truth direction: current Git Sync exports GitBook to GitHub and failed on branch protection. Review the GitBook/GitHub diff and free-plan publishing constraints before changing sync direction or publishing.
 6. Complete an authenticated FSMarketing MCP OAuth initialize/tool-call test; the unauthenticated 401 is only an access-control check.
