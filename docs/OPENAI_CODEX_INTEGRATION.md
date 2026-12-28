@@ -1,8 +1,9 @@
 # OpenAI and Codex integration
 
-Open-Connect exposes one remote MCP endpoint at `https://mcp.open-connect.site/mcp`. Codex can load it
-directly from `.codex/config.toml`, while the repository marketplace can install the bundled
-`open-connect-plugin`.
+Codex and other generic Open Connect OAuth clients use `https://open-connect.site/mcp`. The separate
+`https://mcp.open-connect.site/mcp` endpoint is Clerk-backed for the ChatGPT-specific custom app.
+Codex can load the native endpoint directly from `.codex/config.toml`, while the repository
+marketplace can install the bundled `open-connect-plugin`.
 
 ## Authentication
 
