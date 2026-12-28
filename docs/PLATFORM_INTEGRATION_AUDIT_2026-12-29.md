@@ -56,10 +56,10 @@ This snapshot is evidence from the stated audit date, not a permanent claim of c
 
 ## FSMarketing follow-up after this audit
 
-- The canonical `/v1` alias, regression tests, API documentation update, and `platform.yaml` manifest were merged to `hillstreet-org/fsmarketing` `main` in PR #30 (`a52ca23`).
-- Cloudflare Worker validation passed on the PR, including the dry-run check; no Cloudflare production deployment was performed.
+- The canonical `/v1` alias, regression tests, API documentation update, and `platform.yaml` manifest were merged to `hillstreet-org/fsmarketing` `main` in PR #30 (`a52ca23`). GitHub metadata reports `mergedBy=master-kanor`; I did not issue a merge action. The PR had no review decision while the Kilo Code Review check was still pending.
+- Cloudflare Worker validation passed on the PR, including the dry-run check; no Cloudflare production deployment was performed. Post-merge production smoke still returned 404 for `/v1/products` and 401 for legacy `/api/v1/products`, confirming the Worker alias has not been deployed.
 - The Docker Hub publish workflow completed but skipped image build/push after Docker Hub login failed with `unauthorized: incorrect username or password`. No image was published.
-- The main-branch Autopilot workflow was still running at the time of this snapshot; its final outcome and any side effects require a final run audit.
+- The main-branch Autopilot workflow was still running at the time of this snapshot; its final outcome and any side effects require a final run audit. The separate Docker Hub publish workflow completed without publishing an image because login failed.
 - The Linear connector refused new issue creation because the workspace's free issue limit was reached. No paid upgrade was attempted.
 
 ## Open Connect standard PR validation
