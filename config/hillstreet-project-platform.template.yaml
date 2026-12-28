@@ -1,0 +1,137 @@
+# HillStreet project platform manifest template
+# Copy this file into a project repository as platform.yaml.
+# Keep credentials in provider secret stores; never place secret values here.
+
+standard:
+  name: hillstreet-engineering-platform
+  version: "1.0.0"
+
+project:
+  name: "<project-name>"
+  slug: "<project-slug>"
+  domain: "<domain.com>"
+  repository: "hillstreet-org/<project-slug>"
+  default_branch: main
+  environment: production
+
+domains:
+  website: "https://<domain.com>"
+  www: "https://www.<domain.com>"
+  app: "https://app.<domain.com>"
+  admin: "https://admin.<domain.com>"
+  api: "https://api.<domain.com>"
+  api_version_prefix: /v1
+  mcp: "https://mcp.<domain.com>/mcp"
+  hooks: "https://hooks.<domain.com>"
+  hooks_inbound_prefix: /v1/inbound
+  docs: "https://docs.<domain.com>"
+  status: "https://status.<domain.com>"
+  cdn: "https://cdn.<domain.com>"
+  auth: "https://auth.<domain.com>"
+  oauth: "https://oauth.<domain.com>"
+
+platforms:
+  github:
+    enabled: true
+    organization: hillstreet-org
+    repository: "<project-slug>"
+    source_of_truth: true
+
+  docker_hub:
+    enabled: false
+    namespace: hillstreet
+    repository: "<project-slug>"
+    image: "docker.io/hillstreet/<project-slug>"
+    publish_requires_verified_auth: true
+
+  cloudflare:
+    enabled: true
+    account: Primary
+    zone: "<domain.com>"
+    runtime: workers
+    pages: false
+    d1: false
+    r2: false
+    kv: false
+    queues: false
+    workflows: false
+    service_bindings: false
+
+  clerk:
+    enabled: false
+    reuse_existing_application: true
+    application_name: "<project-name>"
+    development_instance: ""
+    production_instance: ""
+    frontend_api_domain: "clerk.<domain.com>"
+    accounts_domain: "accounts.<domain.com>"
+
+  linear:
+    enabled: true
+    team: "Hillstreet Groups"
+    project: "<project-name>"
+
+  sentry:
+    enabled: true
+    organization: hillstreet
+    project: "<project-slug>"
+    environments:
+      - development
+      - staging
+      - production
+
+  notion:
+    enabled: false
+    workspace: "REQUIRES_OWNER_SELECTION"
+    project_record: ""
+
+  gitbook:
+    enabled: false
+    organization: hillstreet
+    space: ""
+    visibility: private
+    sync_repository: "hillstreet-org/<project-slug>"
+
+runtime:
+  primary: cloudflare-workers
+  container_runtime: none
+  optional_container_runtimes:
+    - cloud-run
+    - render
+  enable_optional_runtime_only_after_free_quota_verification: true
+
+security:
+  separate_environments: true
+  least_privilege: true
+  authentication_required_for_private_services: true
+  authorization_enforced_server_side: true
+  cors_allowlist: true
+  webhook_signature_validation: true
+  replay_protection: true
+  idempotency: true
+  audit_logging: true
+  secrets_in_source_control: false
+
+cost_policy:
+  currency: USD
+  monthly_budget_usd: 0
+  max_cost_usd: 0
+  allow_paid_fallback: false
+  require_explicit_approval_for_paid_services: true
+  on_quota_exhaustion: queue_or_stop
+
+release:
+  pull_request_required: true
+  tests_required: true
+  staging_before_production: true
+  production_approval_required: true
+  rollback_plan_required: true
+  verify_live_endpoints: true
+
+status:
+  overall: not-started
+  inventory: not-started
+  configuration: not-started
+  validation: not-started
+  deployment: not-started
+  blockers: []
