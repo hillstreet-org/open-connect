@@ -61,9 +61,20 @@ test("ChatGPT-compatible 100x skill routes all 14 modes without requiring the CL
   assert.ok(skill.includes("remains disabled"));
   assert.ok(map.includes("34b7ad35d6720ff07f96c878fab83cf2f52150c2"));
   for (const mode of [
-    "100x", "100x-cook", "100x-mockup", "100x-wrapup", "100x-overnight",
-    "100x-report", "100x-setup", "100x-continue", "100x-judge", "100x-grind",
-    "100x-solo", "100x-status", "100x-adhd", "100x-bakeoff",
+    "100x",
+    "100x-cook",
+    "100x-mockup",
+    "100x-wrapup",
+    "100x-overnight",
+    "100x-report",
+    "100x-setup",
+    "100x-continue",
+    "100x-judge",
+    "100x-grind",
+    "100x-solo",
+    "100x-status",
+    "100x-adhd",
+    "100x-bakeoff",
   ]) {
     assert.ok(skill.includes(mode), "missing mode " + mode);
     assert.ok(map.includes(mode), "missing map entry " + mode);
