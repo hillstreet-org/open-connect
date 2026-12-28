@@ -1,5 +1,10 @@
 # Composio Sync — Status as of 2026-10-24 (evening update)
 
+## Open Connect endpoint correction (2026-12-28)
+
+The `custom_open_connect` Composio entry must use `https://open-connect.site/mcp` for the Open Connect native OAuth/bearer-key flow. Do not point this entry at `https://mcp.open-connect.site/mcp`: that endpoint is the Clerk-backed ChatGPT gateway and rejects Open Connect `oc_live_` bearer keys. Custom MCP registration is dashboard-only; update the existing entry's URL, preserve its current credential and other settings, save, then retry tool sync. Do not create a duplicate entry or rotate credentials for this endpoint mismatch.
+
+
 ## Verified working (live tool calls executed 2026-10-24)
 | Custom MCP app | Composio toolkit | Account | Verified |
 |---|---|---|---|

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   authenticatedProfile,
   CLERK_MCP_ENDPOINT,
+  OPEN_CONNECT_MCP_ENDPOINT,
   MCP_RESOURCE,
   oauthCallback,
   oauthResource,
@@ -22,9 +23,11 @@ test("OAuth resource is exact, defaults canonically, and rejects malformed/multi
   ])
     assert.throws(() => oauthResource(value), /resource/);
 });
-test("MCP transport uses the dedicated subdomain while preserving the existing OAuth resource audience", () => {
+test("Clerk transport and native Open Connect OAuth use separate MCP endpoints", () => {
   assert.equal(CLERK_MCP_ENDPOINT, "https://mcp.open-connect.site/mcp");
-  assert.equal(MCP_RESOURCE, "https://open-connect.site/mcp");
+  assert.equal(OPEN_CONNECT_MCP_ENDPOINT, "https://open-connect.site/mcp");
+  assert.equal(MCP_RESOURCE, OPEN_CONNECT_MCP_ENDPOINT);
+  assert.notEqual(CLERK_MCP_ENDPOINT, OPEN_CONNECT_MCP_ENDPOINT);
 });
 
 test("resource-bound tokens cannot cross to models, APIs or other hosts", () => {
