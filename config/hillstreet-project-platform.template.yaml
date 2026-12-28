@@ -39,9 +39,9 @@ platforms:
 
   docker_hub:
     enabled: false
-    namespace: hillstreetorg
+    namespace: hillstreet
     repository: "<project-slug>"
-    image: "docker.io/hillstreetorg/<project-slug>"
+    image: "docker.io/hillstreet/<project-slug>"
     publish_requires_verified_auth: true
 
   cloudflare:
