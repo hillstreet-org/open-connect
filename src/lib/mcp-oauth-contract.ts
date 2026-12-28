@@ -3,7 +3,8 @@ import { isAcceptableRedirectUri } from "./oauth-redirect.ts";
 export const CLERK_MCP_ENDPOINT = "https://mcp.open-connect.site/mcp";
 
 export const OAUTH_ISSUER = "https://open-connect.site";
-export const MCP_RESOURCE = `${OAUTH_ISSUER}/mcp`;
+export const OPEN_CONNECT_MCP_ENDPOINT = `${OAUTH_ISSUER}/mcp`;
+export const MCP_RESOURCE = OPEN_CONNECT_MCP_ENDPOINT;
 /** One resource is supported; never silently accept a different audience. */
 export function oauthResource(value: unknown): string {
   if (value === undefined || value === "") return MCP_RESOURCE;
