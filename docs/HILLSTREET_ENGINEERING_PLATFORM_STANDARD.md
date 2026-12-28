@@ -46,7 +46,7 @@ The existing [HillStreet Cloudflare Infrastructure Standard](HILLSTREET_CLOUDFLA
 
 - GitHub organization: `hillstreet-org`
 - Cloudflare account: user-designated **Primary**
-- Docker Hub namespace: `hillstreetorg` (target namespace; verify ownership and registry access before publishing)
+- Docker Hub namespace: `hillstreet` (existing namespace; public repositories confirmed)
 - Linear workspace/team: existing Hillstreet workspace and `Hillstreet Groups` team
 - Sentry organization: `hillstreet`
 - GitBook organization: existing `HillStreet` organization
@@ -142,7 +142,7 @@ Use the existing Cloudflare account and project resources first.
 
 Canonical image format:
 
-`docker.io/hillstreetorg/{project-slug}:{tag}`
+`docker.io/hillstreet/{project-slug}:{tag}`
 
 Use immutable commit-SHA tags and release-version tags. Use `latest` only as a convenience pointer for the approved stable branch/release. Generate an SBOM and provenance where the build platform supports them.
 
