@@ -43,3 +43,29 @@ test("100x remains a pinned, disabled isolated-runner adapter", async () => {
   assert.equal(adapter.enabled, false);
   assert.equal(adapter.execution_target, "isolated_agent_runner");
 });
+
+test("ChatGPT-compatible 100x skill routes all 14 modes without requiring the CLI", async () => {
+  const skill = await readFile(
+    new URL("../skills/first-party/open-connect-100x-engineering/SKILL.md", import.meta.url),
+    "utf8",
+  );
+  const map = await readFile(
+    new URL(
+      "../skills/first-party/open-connect-100x-engineering/references/upstream-mode-map.md",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.match(skill, /^---\nname: open-connect-100x-engineering\ndescription: .+\n---/);
+  assert.ok(skill.includes("ChatGPT-compatible"));
+  assert.ok(skill.includes("remains disabled"));
+  assert.ok(map.includes("34b7ad35d6720ff07f96c878fab83cf2f52150c2"));
+  for (const mode of [
+    "100x", "100x-cook", "100x-mockup", "100x-wrapup", "100x-overnight",
+    "100x-report", "100x-setup", "100x-continue", "100x-judge", "100x-grind",
+    "100x-solo", "100x-status", "100x-adhd", "100x-bakeoff",
+  ]) {
+    assert.ok(skill.includes(mode), "missing mode " + mode);
+    assert.ok(map.includes(mode), "missing map entry " + mode);
+  }
+});
