@@ -16,7 +16,7 @@
 | Linear | Existing `Hillstreet Groups` team and project records for FSMarketing and Open Connect are present. | Connected |
 | Sentry | HillStreet organization exists. Canonical-looking project slugs include `fsmarketing` and `open-connect`; additional similarly named projects also exist and must not be deleted without consumer review. | Connected; deduplication not authorized |
 | Notion | Multiple active Notion connections/workspaces exist. Search found project records, but no canonical workspace was selected for new shared-standard writes. | Connected; target selection pending |
-| GitBook | HillStreet organization exists with private Platform and API Reference spaces. The Platform space contains 119 pages, including the existing Cloudflare and Open Connect platform standards. A detailed change-request listing returned zero items; reconcile summary metadata before editing. | Connected; GitBook PR Changes and Preview checks passed |
+| GitBook | HillStreet organization exists on the free plan; its Open Connect site is currently unpublished with public visibility. The Platform space contains 119 pages, including existing standards. Git Sync is configured to export GitBook content to GitHub, but its last recorded operation failed because the target branch is protected. | Connected; PR Changes and Preview checks pass; sync direction is a governance blocker |
 | Docker Hub | Multiple connections exist, but organization listing returned HTTP 401 because the connector sent a PAT as a Bearer token where the Docker Hub API expected a login JWT. The local Docker credential helper has a Docker Hub entry, but manifest inspection of both `hillstreetorg/fsmarketing:latest` and `hillstreet/open-affiliate:latest` failed. | Blocked |
 
 ## FSMarketing Cloudflare findings
@@ -35,13 +35,14 @@
 - The local FSMarketing checkout is on `fix/autopilot-log-loop-guard` and has existing modified/untracked files: `.github/workflows/autopilot.yml`, `.gitignore`, and `tests/test_autopilot.py`. They were not modified.
 - The local Docker daemon is available. Docker Hub credential configuration exists locally, but a usable authenticated push was not proven.
 - A Google Cloud SDK binary and one active gcloud account exist for project `metal-cascade-517904-u7`, but `gcloud run services list` failed because the stored auth token requires interactive reauthentication. Cloud Run service inventory and a $0 deployment path have not been verified.
+- GitBook organization metadata reports the free plan and an ended trial. The Open Connect site is unpublished (`published=false`) despite public visibility and an Ultimate site type. Git Sync direction is `export` to `hillstreet-org/open-connect`; the last operation failed because its generated GitBook branch was protected. Do not flip sync direction, unprotect branches, or publish the site without reviewing content ownership, diffs, and plan requirements.
 
 ## Blockers and safe next actions
 
 1. Repair Docker Hub authentication using the proper login/JWT flow without exposing or rotating existing credentials; then verify access to the intended namespace and repository.
 2. Confirm whether `hillstreetorg/fsmarketing` is the intended image target before modifying the workflow.
 3. Select the canonical Notion workspace before creating or changing pages.
-4. Verify GitBook Platform-space sync and private visibility; the PR's GitBook Changes and Preview checks have passed.
+4. Resolve GitBook source-of-truth direction: current Git Sync exports GitBook to GitHub and failed on branch protection. Review the GitBook/GitHub diff and free-plan publishing constraints before changing sync direction or publishing.
 5. Complete an authenticated FSMarketing MCP OAuth initialize/tool-call test; the unauthenticated 401 is only an access-control check.
 6. Reauthenticate gcloud interactively only if Cloud Run becomes necessary, then inspect services and billing/free-tier constraints. Keep Cloud Run and Render disabled by default.
 7. Add and test `/v1` as an API-hostname compatibility alias while preserving `/api/v1` for the current frontend and existing clients.
