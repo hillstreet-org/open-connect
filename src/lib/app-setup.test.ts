@@ -4,7 +4,8 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSyn
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { installConfiguration, setupIdentity, setupReadiness } from "./app-setup.ts";
+import { MCP_ENDPOINT, installConfiguration, setupIdentity, setupReadiness } from "./app-setup.ts";
+import { MCP_RESOURCE } from "./mcp-oauth-contract.ts";
 import { setupFiles, setupZip } from "./app-setup-bundle.ts";
 import { scanResourceBytes } from "./resource-safety.server.ts";
 const templates = Object.fromEntries(
@@ -25,6 +26,16 @@ test("editor configs use their own schemas and contain no provider credentials",
   assert.throws(() => setupIdentity("My app", "foreign-id"));
   assert.ok(setupIdentity("Task-builder").slug.includes("task-builder"));
 });
+test("generic client setup uses the native Open Connect OAuth MCP endpoint", () => {
+  assert.equal(MCP_ENDPOINT, MCP_RESOURCE);
+  const vscode = installConfiguration("vscode");
+  assert.ok("servers" in vscode.config);
+  assert.equal(vscode.config.servers["open-connect"].url, MCP_RESOURCE);
+  const cursor = installConfiguration("cursor");
+  assert.ok("mcpServers" in cursor.config);
+  assert.equal(cursor.config.mcpServers["open-connect"].url, MCP_RESOURCE);
+});
+
 test("readiness never treats configured/uninspected or empty catalogs as verified execution", () => {
   assert.equal(setupReadiness("configured_unverified", 5, new Date().toISOString()).ready, false);
   assert.equal(setupReadiness("connected", 0, new Date().toISOString()).ready, false);
