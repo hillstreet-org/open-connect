@@ -60,7 +60,7 @@
     "test:toolkit-registry": "node --test scripts/agent-toolkit-registry.test.mjs scripts/open-connect-engineering-skill.test.mjs"
   },
   "dependencies": {
-    "@browserbasehq/sdk": "2.24.0",
+    "@browserbasehq/sdk": "2.31.0",
     "@cfworker/json-schema": "^4.1.4",
     "@clerk/backend": "^3.41.0",
     "@clerk/tanstack-react-start": "^1.7.26",
