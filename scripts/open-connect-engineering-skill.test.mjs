@@ -10,7 +10,7 @@ const registryPath = new URL("../config/agent-toolkit-adapters.registry.json", i
 test("first-party Open Connect engineering skill is portable and has a substantial reference", async () => {
   const skill = await readFile(skillPath, "utf8");
   const reference = await readFile(referencePath, "utf8");
-  assert.match(skill, /^---\\nname: open-connect-engineering\\ndescription: .+\\n---/);
+  assert.match(skill, /^---\nname: open-connect-engineering\ndescription: .+\n---/);
   assert.ok(skill.includes("Required handoff packet"));
   assert.ok(reference.length >= 1000);
   assert.ok(skill.includes("references/toolkit-integration-matrix.md"));
