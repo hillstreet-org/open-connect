@@ -30,6 +30,10 @@ This catalog records the ChatGPT apps and reusable skill sources explicitly nomi
 | ToolMatch — `asdk_app_6a54e74781e48191aaf2688915a856d1` | Discover and compare ChatGPT apps for missing capabilities | Discovery-only app reference | User-supplied app reference; do not treat results as proof of provider authorization. |
 | NVIDIA Skills — `Plugin_4d6946d375b4819182b4ea54d47a68a0` | NVIDIA-specific GPU, CUDA, AI and robotics workflows | Conditional skill routing when NVIDIA technology is in scope | Skill finder is available; no NVIDIA account, GPU runner, or deployment is implied. |
 
+## ChatGPT-compatible 100x skill
+
+Open Connect now includes a first-party portable skill at `skills/first-party/open-connect-100x-engineering/SKILL.md`. It maps all 14 upstream 100x workflow modes to supported ChatGPT/Open Connect capabilities, records the pinned upstream revision and MIT provenance, and does not require the separate CLI. The optional CLI remains disabled until an isolated Node.js runner passes security and tenant-isolation gates. The same skill is included in the private `open-connect-engineering` ChatGPT plugin.
+
 ## Skill routing available in this ChatGPT session
 
 The following skill entry points are available to the current assistant session. Open Connect should preserve their provenance and use them as references unless their source files and redistribution rights are independently verified.
