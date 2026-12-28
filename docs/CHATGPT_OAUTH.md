@@ -12,10 +12,9 @@ served by `open-connect.site/oauth/authorize` with an `oc_cli_…` client ID
 belongs to the legacy connection. Return to ChatGPT settings and check which
 app was selected. Review an older duplicate and its grants before disconnecting it.
 
-## Legacy OAuth and developer API keys
+## Open Connect native OAuth and developer API keys
 
-The remaining sections document the legacy issuer at `open-connect.site`.
-Its OAuth grants and developer API keys are scoped to `https://mcp.open-connect.site/mcp`.
+Generic clients, including Composio and Codex, use `https://open-connect.site/mcp` with issuer `https://open-connect.site` and resource audience `https://open-connect.site/mcp`. This route validates Open Connect-issued bearer keys. The separate `https://mcp.open-connect.site/mcp` endpoint is Clerk-backed and reserved for the ChatGPT-specific custom app; do not mix credentials between these endpoints.
 
 ## Administrator access
 
@@ -36,8 +35,7 @@ alone does not remove. Public PKCE token exchange remains available; consent req
 
 ## AI client configuration
 
-Use `https://mcp.open-connect.site/mcp` as a **Streamable HTTP MCP** endpoint, with OAuth dynamic
-registration and PKCE S256. Compatible clients may use a dedicated bearer API key instead.
+Use `https://open-connect.site/mcp` as the **Streamable HTTP MCP** endpoint for generic OAuth clients such as Composio and Codex, with dynamic registration and PKCE S256. Compatible clients may use a dedicated Open Connect bearer API key instead. ChatGPT's dedicated Clerk app continues to use `https://mcp.open-connect.site/mcp`.
 Do not paste a key into a URL, prompt, skill, or shared configuration. Keep model access at
 `https://open-connect.site/v1` separate from the MCP tools endpoint.
 
