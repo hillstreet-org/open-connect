@@ -175,6 +175,28 @@
       "install_state": "review_required",
       "license_status": "pending_independent_verification",
       "security_status": "review_required"
+    },
+    {
+      "id": "100x-engineer-skill",
+      "name": "100x Engineer Skill",
+      "repository": "DeadInternetStudios/100x-engineer-skill",
+      "ref": "main",
+      "commit": "34b7ad35d6720ff07f96c878fab83cf2f52150c2",
+      "kind": "engineering_verification_skill_and_cli",
+      "execution_target": "isolated_agent_runner",
+      "adapter_contract": "skill_bundle_with_optional_cli",
+      "capabilities": [
+        "engineering_workflows",
+        "verification_gates",
+        "browser_checks",
+        "evidence_capture",
+        "code_review"
+      ],
+      "notes": "MIT source reviewed at pinned commit. Skill instructions may be distributed after attribution and content review; optional CLI requires Node.js 22+, Git and Playwright. Do not execute inside Cloudflare Workers or auto-install into user agent environments. Runtime remains disabled pending independent security, compatibility, tenant-isolation and secret-boundary tests.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     }
   ]
 }

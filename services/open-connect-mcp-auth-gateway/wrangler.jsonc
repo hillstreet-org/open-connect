@@ -11,6 +11,10 @@
       "zone_name": "open-connect.site"
     },
     {
+      "pattern": "mcp.open-connect.site/.well-known/oauth-authorization-server",
+      "zone_name": "open-connect.site"
+    },
+    {
       "pattern": "mcp.open-connect.site/mcp*",
       "zone_name": "open-connect.site"
     }

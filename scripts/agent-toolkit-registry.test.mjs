@@ -16,7 +16,7 @@ test("agent toolkit registry has unique, pinned upstream adapters", () => {
   assert.equal(registry.policy.enabled_by_default, false);
   assert.equal(registry.policy.install_by_default, false);
   assert.equal(registry.policy.execution_by_default, false);
-  assert.equal(registry.adapters.length, 8);
+  assert.equal(registry.adapters.length, 9);
   const ids = new Set();
   for (const adapter of registry.adapters) {
     assert.ok(adapter.id && !ids.has(adapter.id), `duplicate or missing id: ${adapter.id}`);
@@ -45,4 +45,6 @@ test("desktop and server runtimes are not mislabeled as Cloudflare Worker module
   assert.equal(byId.ecc.execution_target, "isolated_agent_runner");
   assert.equal(byId["addy-agent-skills"].execution_target, "compatible_agent_hosts");
   assert.equal(byId["taste-skill"].execution_target, "compatible_agent_hosts");
+  assert.equal(byId["100x-engineer-skill"].execution_target, "isolated_agent_runner");
+  assert.equal(byId["100x-engineer-skill"].enabled, false);
 });
