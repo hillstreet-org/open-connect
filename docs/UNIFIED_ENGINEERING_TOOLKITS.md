@@ -1,7 +1,6 @@
 # Unified engineering toolkits
 
 ## Purpose
-
 Consolidate engineering workflows, reusable agent skills, integration adapters and ChatGPT access under the canonical Open Connect control plane. This document describes the current staged integration contract; it does not claim every upstream runtime is installed or enabled.
 
 ## Delivery planes
@@ -9,6 +8,10 @@ Consolidate engineering workflows, reusable agent skills, integration adapters a
 - **Open Connect core:** source-pinned metadata in `config/agent-toolkit-adapters.registry.json`; discovery and approval remain governed by the existing capability and resource registries.
 - **Private ChatGPT plugin:** a separate account-scoped package. It must connect only to a verified Open Connect MCP endpoint and use the server's supported OAuth flow. The plugin package must not contain credentials.
 - **Reusable skills:** portable `SKILL.md` instructions with source attribution and license metadata. Skill availability does not install or execute a third-party CLI, hook, browser or runtime.
+
+## Nominated toolkit catalog
+
+The requested ChatGPT apps, installed skill entry points, intended integration forms, and evidence gaps are inventoried in [ENGINEERING_TOOLKIT_CATALOG.md](./ENGINEERING_TOOLKIT_CATALOG.md). That catalog distinguishes user-supplied app references from verified provider connections and callable Open Connect tools. Do not treat an app ID as an API credential or MCP endpoint.
 
 ## 100x Engineer Skill adapter
 
@@ -38,7 +41,7 @@ Consolidate engineering workflows, reusable agent skills, integration adapters a
 ## Security and enablement policy
 
 - Default to metadata-only, disabled, and non-executable.
-- Require pinned commit, license and provenance verification, source and dependency review, runtime compatibility, permission review, data-retention review, tenant-isolation and secret-boundary tests, and a documented rollback plan before promotion.
+- Require pinned commit, license and provenance verification, source and dependency review, runtime compatibility, permission review, data-retention review, tenant-isolation and secrets-boundary tests, and a documented rollback plan before promotion.
 - Keep provider secrets in the existing credential broker or provider vault. Registry records may contain logical credential references only.
 - Expose only scoped capability handles to agents; never expose provider master credentials or vault exports.
 - Keep write actions approval-gated. Production deployments, permission changes, credential changes, public posting, exports and destructive operations require explicit authorization.
