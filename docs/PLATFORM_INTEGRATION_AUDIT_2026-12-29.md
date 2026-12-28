@@ -16,16 +16,17 @@
 | Linear | Existing `Hillstreet Groups` team and project records for FSMarketing and Open Connect are present. | Connected |
 | Sentry | HillStreet organization exists. Canonical-looking project slugs include `fsmarketing` and `open-connect`; additional similarly named projects also exist and must not be deleted without consumer review. | Connected; deduplication not authorized |
 | Notion | Multiple active Notion connections/workspaces exist. Search found project records, but no canonical workspace was selected for new shared-standard writes. | Connected; target selection pending |
-| GitBook | HillStreet organization exists with private spaces including Platform and API Reference. Platform space has existing draft change requests. | Connected; publication/sync model needs review |
-| Docker Hub | Multiple connections exist, but organization listing returned HTTP 401 because the connector sent a PAT as a Bearer token where the Docker Hub API expected a login JWT. | Blocked |
+| GitBook | HillStreet organization exists with private Platform and API Reference spaces. The Platform space contains 119 pages, including the existing Cloudflare and Open Connect platform standards. A detailed change-request listing returned zero items; reconcile summary metadata before editing. | Connected; GitBook PR Changes and Preview checks passed |
+| Docker Hub | Multiple connections exist, but organization listing returned HTTP 401 because the connector sent a PAT as a Bearer token where the Docker Hub API expected a login JWT. The local Docker credential helper has a Docker Hub entry, but manifest inspection of both `hillstreetorg/fsmarketing:latest` and `hillstreet/open-affiliate:latest` failed. | Blocked |
 
 ## FSMarketing Cloudflare findings
 
 - The `fsmarketing-api` Worker is deployed and owns the custom domains `fsmarketing.pro`, `www.fsmarketing.pro`, `app.fsmarketing.pro`, `api.fsmarketing.pro`, and `mcp.fsmarketing.pro`.
 - It uses existing `fsmarketing-db`, `fsmarketing-os`, `fsmarketing-wk`, and `fsmarketing-jobs` resources.
 - The `fsmarketing-mcp-gateway` Worker has routes for `mcp.fsmarketing.pro/mcp*` and the OAuth protected-resource metadata path, and binds to `fsmarketing-mcp`.
-- Existing API documentation uses `/api/v1`. The shared standard recommends `/v1` on the `api.` hostname. Do not remove `/api/v1` until the route implementation, clients, tests, and traffic have been reconciled; introduce `/v1` additively if needed.
+- Existing API documentation and the landing-page product link use `/api/v1`. The production smoke test on 2026-12-29 returned HTTP 401 for `GET /api/v1/products` (route reached; authentication required) and HTTP 404 for `GET /v1/products` (canonical route absent). The shared standard recommends `/v1` on the `api.` hostname. Do not remove `/api/v1`; add `/v1` as a compatibility alias on the API hostname, test both routes, and migrate clients separately.
 - The existing FSMarketing deployment documentation says the Cloudflare queue consumer remains fail-closed while the remote renderer is unconfigured. Do not claim video rendering is operational based on Worker health.
+- Production smoke test: `GET https://api.fsmarketing.pro/health` returned 200; `GET https://mcp.fsmarketing.pro/.well-known/oauth-protected-resource/mcp` returned 200; unauthenticated MCP `initialize` returned 401. This verifies routing and unauthenticated access control only, not an authenticated OAuth tool call.
 - The FSMarketing Docker publishing workflow currently targets `docker.io/hillstreet/open-affiliate`, while the deployment documentation names `hillstreetorg/fsmarketing`. Resolve the intended Docker Hub namespace and authentication before changing the image target or enabling publishing.
 
 ## Existing checkout safety
@@ -33,18 +34,28 @@
 - The local Open Connect checkout is on `main`, 2,830 commits behind `origin/main`, and has an untracked `DESIGN.md`. It was not modified.
 - The local FSMarketing checkout is on `fix/autopilot-log-loop-guard` and has existing modified/untracked files: `.github/workflows/autopilot.yml`, `.gitignore`, and `tests/test_autopilot.py`. They were not modified.
 - The local Docker daemon is available. Docker Hub credential configuration exists locally, but a usable authenticated push was not proven.
-- A Google Cloud SDK binary and one active gcloud account exist for project `metal-cascade-517904-u7`. Cloud Run service inventory and a $0 deployment path have not yet been verified.
+- A Google Cloud SDK binary and one active gcloud account exist for project `metal-cascade-517904-u7`, but `gcloud run services list` failed because the stored auth token requires interactive reauthentication. Cloud Run service inventory and a $0 deployment path have not been verified.
 
 ## Blockers and safe next actions
 
 1. Repair Docker Hub authentication using the proper login/JWT flow without exposing or rotating existing credentials; then verify access to the intended namespace and repository.
 2. Confirm whether `hillstreetorg/fsmarketing` is the intended image target before modifying the workflow.
 3. Select the canonical Notion workspace before creating or changing pages.
-4. Review existing GitBook Platform-space drafts and site visibility before adding or publishing documentation.
-5. Complete an authenticated FSMarketing MCP initialize/tool-call test; the Clerk public discovery check is not end-to-end OAuth evidence.
-6. Inventory Cloud Run services and billing/free-tier constraints before considering container migration. Keep Cloud Run and Render disabled by default.
-7. Reconcile the existing `/api/v1` routes with the desired canonical `/v1` routes through additive compatibility, not a breaking cutover.
+4. Verify GitBook Platform-space sync and private visibility; the PR's GitBook Changes and Preview checks have passed.
+5. Complete an authenticated FSMarketing MCP OAuth initialize/tool-call test; the unauthenticated 401 is only an access-control check.
+6. Reauthenticate gcloud interactively only if Cloud Run becomes necessary, then inspect services and billing/free-tier constraints. Keep Cloud Run and Render disabled by default.
+7. Add and test `/v1` as an API-hostname compatibility alias while preserving `/api/v1` for the current frontend and existing clients.
 
 ## Change policy
 
 This snapshot is evidence from the stated audit date, not a permanent claim of current service health. Re-run the relevant read-only inventory before each production change. Preserve existing resources, data, secrets, DNS and rollback paths until the replacement has passed acceptance.
+
+
+## Open Connect standard PR validation
+
+- PR: https://github.com/hillstreet-org/open-connect/pull/1566
+- Branch: `chore/hillstreet-engineering-platform-standard`
+- GitHub `Build & validate`: success.
+- GitBook `Changes` and `Preview`: success.
+- Automated formatting/lint workflow: success; changed-file inventory remains the three intended documentation/configuration files.
+- PR is protected with the `do-not-merge` label because the repository has scheduled PR automation that can auto-merge eligible PRs and trigger a production deployment. No merge or production deployment has been performed.
