@@ -9,7 +9,7 @@
     "review_required": true
   },
   "generated_from": "config/vendored-skills.manifest.json",
-  "count": 249,
+  "count": 250,
   "duplicate_count": 2,
   "duplicates": [
     {
@@ -10259,6 +10259,47 @@
       "identity": "https://github.com/openhands/extensions::vercel",
       "group": null,
       "rel_path": "vercel"
+    },
+    {
+      "slug": "open-rea-reverse-engineer-anything",
+      "name": "reverse-engineer-anything",
+      "description": "Use REA concepts and evidence-led workflows to inspect software artifacts you own or are explicitly authorized to examine. Distinguish static inspection from runtime interaction, preserve provenance, and state limitations.",
+      "resource_type": "skill",
+      "category_slug": "developer",
+      "author": "REA: Reverse Engineer Anything",
+      "source": "vendored-upstream",
+      "source_url": "https://github.com/morluto/rea",
+      "repository_url": "https://github.com/morluto/rea",
+      "version": "1.0.0+3867aee7",
+      "license": "MIT",
+      "installation_type": "skill-source",
+      "source_bytes": 5792,
+      "installation_config": {
+        "vendored_path": "skills/vendor/rea/reverse-engineer-anything",
+        "upstream_repo": "https://github.com/morluto/rea",
+        "requested": "https://github.com/morluto/rea",
+        "review_state": "vendored_review_required",
+        "executable": false,
+        "ingestion_mode": "vendored_source",
+        "license_declared": null,
+        "content_hash": "3867aee773d9cde1e4d3a840d05b87dd9301c06c86e8a7f19e359a97651a9ac5",
+        "upstream_commit": "b53739b2b7e7a66a0862926db99c1d7838aa9b96",
+        "upstream_ref": "main"
+      },
+      "supported_clients": [
+        "ChatGPT",
+        "Claude",
+        "Codex",
+        "Open-Connect"
+      ],
+      "verified": false,
+      "featured": false,
+      "published": true,
+      "source_id": "rea",
+      "trust": "verified_community",
+      "identity": "https://github.com/morluto/rea::reverse-engineer-anything",
+      "group": null,
+      "rel_path": "reverse-engineer-anything"
     }
   ]
 }

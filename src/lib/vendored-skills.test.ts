@@ -232,6 +232,27 @@ test("generated migrations re-point references before retiring duplicates", () =
   );
 });
 
+test("REA skill is added by an append-only metadata-only migration", () => {
+  const migration = readFileSync(
+    resolve(process.cwd(), "supabase/migrations/20261228160000_add_rea_vendored_skill.sql"),
+    "utf8",
+  );
+  assert.match(migration, /open-rea-reverse-engineer-anything/);
+  assert.match(migration, /vendored_review_required/);
+  assert.match(migration, /"executable":false/);
+  assert.match(migration, /"upstream_commit":"b53739b2b7e7a66a0862926db99c1d7838aa9b96"/);
+
+  const historicalMigration = readFileSync(
+    resolve(process.cwd(), "supabase/migrations/20261006010000_vendored_skill_dedupe_renames.sql"),
+    "utf8",
+  );
+  assert.doesNotMatch(
+    historicalMigration,
+    /open-rea-reverse-engineer-anything/,
+    "previously applied migration must remain unchanged",
+  );
+});
+
 test("vendored sources contain no executable upstream code", () => {
   const manifest = readJson("config/vendored-skills.manifest.json") as {
     policy: { excluded_extensions: string[]; excluded_executables: string };

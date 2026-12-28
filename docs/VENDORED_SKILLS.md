@@ -13,8 +13,9 @@ package stays metadata-only until a separate security review approves it.
 | OpenHands core agent skills | `https://github.com/OpenHands/OpenHands` (`.agents/skills`) | `skills/vendor/openhands-core`       | In-repo agent skills. `OpenHands/openhands` resolves to the same repository.             |
 | Manus Skills                | `https://github.com/master-kanor/manus-skills`              | `skills/vendor/manus-skills`         | Community arsenal grouped by tier, workflow, utility, design, analysis, and integration. |
 | OpenClaw                    | `https://github.com/openclaw/openclaw`                      | `skills/vendor/openclaw`             | Operator skills, custodian skills, and repository agent skills.                          |
+| REA: Reverse Engineer Anything | `https://github.com/morluto/rea` | `skills/vendor/rea` | One adapted, safety-bounded `reverse-engineer-anything` Skill. The upstream CLI, MCP server, and analysis-provider code are not vendored. |
 
-All four upstream repositories are MIT licensed. Only non-executable source text is vendored:
+All five upstream repositories are MIT licensed. Only non-executable source text is vendored:
 prompt bodies, references, assets, and JSON/YAML manifests. Executable upstream code — anything with
 a script extension (`.py`, `.js`, `.mjs`, `.ts`, `.tsx`, `.sh`, …) or a `#!` shebang — is
 intentionally excluded. The marketplace serves `SKILL.md` only, so vendoring third-party scripts
@@ -31,7 +32,8 @@ skills/vendor/**/SKILL.md              # vendored upstream sources
 config/vendored-skills.generated.json  # marketplace catalog (metadata only)
 public/downloads/skills/<slug>/SKILL.md# static download package
 supabase/migrations/20261006000000_vendored_upstream_skills.sql  # frozen: original vendoring
-supabase/migrations/20261006010000_vendored_skill_dedupe_renames.sql  # catalog update + dedupe
+supabase/migrations/20261006010000_vendored_skill_dedupe_renames.sql  # historical dedupe migration
+supabase/migrations/20261228160000_add_rea_vendored_skill.sql           # additive REA catalog row
 ```
 
 - `npm run skills:generate` rebuilds the catalog and the static download packages from the
