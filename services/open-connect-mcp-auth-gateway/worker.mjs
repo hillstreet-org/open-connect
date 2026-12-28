@@ -2,6 +2,7 @@ const DEFAULT_ISSUER = "https://clerk.open-connect.site";
 const DEFAULT_RESOURCE = "https://mcp.open-connect.site/mcp";
 const METADATA_PATH = "/.well-known/oauth-protected-resource/mcp";
 const LEGACY_METADATA_PATH = "/.well-known/oauth-protected-resource";
+const AUTHORIZATION_METADATA_PATH = "/.well-known/oauth-authorization-server";
 const JWKS_CACHE_TTL_MS = 5 * 60 * 1000;
 const ALLOWED_MCP_METHODS = new Set(["GET", "POST", "DELETE"]);
 const jwksCache = new Map();
@@ -166,18 +167,41 @@ export default {
     const url = new URL(request.url);
 
     const isMetadataPath = url.pathname === METADATA_PATH || url.pathname === LEGACY_METADATA_PATH;
+    const isAuthorizationMetadataPath = url.pathname === AUTHORIZATION_METADATA_PATH;
     const isMcpPath = url.pathname === "/mcp";
 
     if (request.method === "OPTIONS") {
-      if (!isMcpPath) return json({ error: "not_found" }, 404, corsHeaders());
+      if (!isMcpPath && !isMetadataPath && !isAuthorizationMetadataPath) {
+        return json({ error: "not_found" }, 404, corsHeaders());
+      }
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
 
-    if (isMetadataPath) {
-      if (request.method !== "GET") {
+    if (isAuthorizationMetadataPath) {
+      if (request.method !== "GET" && request.method !== "HEAD") {
         return json({ error: "method_not_allowed" }, 405, {
           ...corsHeaders(),
-          allow: "GET, OPTIONS",
+          allow: "GET, HEAD, OPTIONS",
+        });
+      }
+
+      // Compatibility for OAuth clients that probe the MCP host directly.
+      // Keep Clerk as the canonical issuer; never mirror its metadata under a
+      // different issuer URL or advertise the MCP resource as an auth server.
+      return new Response(null, {
+        status: 302,
+        headers: {
+          ...corsHeaders(),
+          location: `${settings(env).issuer}/.well-known/oauth-authorization-server`,
+        },
+      });
+    }
+
+    if (isMetadataPath) {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return json({ error: "method_not_allowed" }, 405, {
+          ...corsHeaders(),
+          allow: "GET, HEAD, OPTIONS",
         });
       }
       return json(metadata(env), 200, corsHeaders());
