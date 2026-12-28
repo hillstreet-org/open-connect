@@ -1,5 +1,7 @@
 import {
   authenticatedProfile,
+  CLERK_MCP_ENDPOINT,
+  OPEN_CONNECT_MCP_ENDPOINT,
   PROFILE_SCHEMA,
   oauthScopeChallenge,
 } from "@/lib/mcp-oauth-contract";
@@ -1885,7 +1887,8 @@ export const Route = createFileRoute("/mcp")({
           protocol: "mcp",
           planes: ["resources", "connections", "models", "credentials"],
           endpoints: {
-            mcp: "https://mcp.open-connect.site/mcp",
+            mcp: OPEN_CONNECT_MCP_ENDPOINT,
+            clerk_mcp: CLERK_MCP_ENDPOINT,
             models: "https://open-connect.site/v1",
             api: "https://open-connect.site/api/v1",
             oauth: "https://open-connect.site/.well-known/oauth-authorization-server",
