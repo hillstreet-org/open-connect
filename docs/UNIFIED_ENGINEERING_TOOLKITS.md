@@ -26,12 +26,19 @@ Consolidate engineering workflows, reusable agent skills, integration adapters a
 3. **Integration operations:** GitHub, Cloudflare, Clerk, Composio, Notion, Sentry and other separately authorized MCP providers.
 4. **Reusable knowledge:** first-party Open Connect skills plus reviewed, attributed upstream skill sources.
 
-The registry remains the authoritative inventory. Do not create duplicate resource stores for skills, plugins, tools, agents and toolkits.
+`config/agent-toolkit-adapters.registry.json` is authoritative for adapter metadata only. The existing resource and capability registries remain authoritative for their respective skills, plugins, tools, agents and toolkits. Do not create duplicate resource stores.
+
+## Current MCP integration evidence
+
+- Production MCP resource registered in the Open Connect Clerk production instance: `https://mcp.open-connect.site/mcp`.
+- Clerk public discovery check passed for endpoint challenge, protected-resource metadata, issuer discovery, HTTPS endpoints, S256 PKCE advertisement, CIMD compatibility, scope guidance and audience configuration.
+- Runtime token validation, interactive sign-in/consent, redirect validation and an authenticated MCP tool call remain unverified until a real client completes OAuth.
+- The staging resource `https://mcp-staging.open-connect.site/mcp` is configured, but its public discovery check reported a scope-guidance warning. Staging is not the production target for the private ChatGPT plugin.
 
 ## Security and enablement policy
 
 - Default to metadata-only, disabled, and non-executable.
-- Require pinned commit, license verification, source review, dependency review, runtime compatibility, tenant-isolation tests and secret-boundary tests before promotion.
+- Require pinned commit, license and provenance verification, source and dependency review, runtime compatibility, permission review, data-retention review, tenant-isolation and secret-boundary tests, and a documented rollback plan before promotion.
 - Keep provider secrets in the existing credential broker or provider vault. Registry records may contain logical credential references only.
 - Expose only scoped capability handles to agents; never expose provider master credentials or vault exports.
 - Keep write actions approval-gated. Production deployments, permission changes, credential changes, public posting, exports and destructive operations require explicit authorization.
@@ -44,7 +51,7 @@ The registry remains the authoritative inventory. Do not create duplicate resour
 | Inventory | Existing registries, source pins and generated outputs reconciled |
 | Source review | License, provenance, content and dependencies checked |
 | Adapter tests | Contract, permission, tenant-isolation and secret-boundary tests pass |
-| Plugin verification | Private plugin exists; its MCP tools are discoverable; OAuth and scopes are verified |
+| Plugin verification | Private plugin package is saved with the verified production MCP URL and OAuth/CIMD configuration; complete an interactive client authorization and tool-call smoke test |
 | CI | Lint, typecheck, targeted tests, full build and SSR smoke pass |
 | Deployment | Preview smoke checks pass; production promotion is separately approved |
 
