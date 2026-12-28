@@ -7,7 +7,8 @@ import backend from "../open-connect-mcp/worker.mjs";
 const ISSUER = "https://clerk.open-connect.site";
 const RESOURCE = "https://mcp.open-connect.site/mcp";
 const METADATA = "https://mcp.open-connect.site/.well-known/oauth-protected-resource/mcp";
-const AUTHORIZATION_METADATA = "https://mcp.open-connect.site/.well-known/oauth-authorization-server";
+const AUTHORIZATION_METADATA =
+  "https://mcp.open-connect.site/.well-known/oauth-authorization-server";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = {
@@ -70,13 +71,19 @@ test("publishes RFC 9728 metadata for the exact Clerk-protected MCP resource", a
 test("redirects MCP-host authorization metadata discovery to the canonical Clerk issuer", async () => {
   const response = await worker.fetch(new Request(AUTHORIZATION_METADATA), env());
   assert.equal(response.status, 302);
-  assert.equal(response.headers.get("location"), `${ISSUER}/.well-known/oauth-authorization-server`);
+  assert.equal(
+    response.headers.get("location"),
+    `${ISSUER}/.well-known/oauth-authorization-server`,
+  );
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
   assert.equal(response.headers.get("cache-control"), "no-store");
 });
 
 test("allows CORS preflight for MCP-host authorization metadata discovery", async () => {
-  const response = await worker.fetch(new Request(AUTHORIZATION_METADATA, { method: "OPTIONS" }), env());
+  const response = await worker.fetch(
+    new Request(AUTHORIZATION_METADATA, { method: "OPTIONS" }),
+    env(),
+  );
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
   assert.match(response.headers.get("access-control-allow-methods") || "", /GET/);
