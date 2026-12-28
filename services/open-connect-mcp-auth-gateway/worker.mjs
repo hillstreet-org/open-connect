@@ -192,6 +192,7 @@ export default {
         status: 302,
         headers: {
           ...corsHeaders(),
+          "cache-control": "no-store",
           location: `${settings(env).issuer}/.well-known/oauth-authorization-server`,
         },
       });
