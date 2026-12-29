@@ -1063,6 +1063,42 @@
       "trust": "official_upstream",
       "enabled": true,
       "max_items": 2000
+    },
+    {
+      "id": "aas-core-agentic-skills",
+      "name": "Agentic Awesome Skills and AAS Core",
+      "adapter": "github_repository_search",
+      "url": "https://api.github.com/search/repositories?q=agentic-awesome-skills+in%3Aname+user%3Asickn33",
+      "catalog_url": "https://aaskills.tech/aas-core/",
+      "group": "agent-platforms",
+      "required": false,
+      "categories": [
+        "ai-engineering",
+        "agents",
+        "skills",
+        "mcp",
+        "codex"
+      ],
+      "trust": "community_index",
+      "enabled": true
+    },
+    {
+      "id": "awesome-ai-driven-development",
+      "name": "Awesome AI-Driven Development",
+      "adapter": "github_repository_search",
+      "url": "https://api.github.com/search/repositories?q=awesome-AI-driven-development+in%3Aname+user%3Aeltociear",
+      "catalog_url": "https://github.com/eltociear/awesome-AI-driven-development",
+      "group": "agent-platforms",
+      "required": false,
+      "categories": [
+        "ai-engineering",
+        "developer-tools",
+        "coding-agents",
+        "mcp",
+        "testing"
+      ],
+      "trust": "community_index",
+      "enabled": true
     }
   ]
 }
