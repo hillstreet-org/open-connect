@@ -11,6 +11,21 @@ import {
   registryFingerprint,
 } from "../src/lib/registry-normalize.ts";
 
+export const UPSTREAM_SOURCE_SPECS = Object.freeze({
+  "aas-core": Object.freeze({
+    marketplaceSourceId: "aas-core-agentic-skills",
+    repositoryUrl: "https://github.com/sickn33/agentic-awesome-skills",
+    repositoryFullName: "sickn33/agentic-awesome-skills",
+    searchUrl: "https://api.github.com/search/repositories?q=agentic-awesome-skills+in%3Aname+user%3Asickn33",
+  }),
+  "awesome-ai-driven-development": Object.freeze({
+    marketplaceSourceId: "awesome-ai-driven-development",
+    repositoryUrl: "https://github.com/eltociear/awesome-AI-driven-development",
+    repositoryFullName: "eltociear/awesome-AI-driven-development",
+    searchUrl: "https://api.github.com/search/repositories?q=awesome-AI-driven-development+in%3Aname+user%3Aeltociear",
+  }),
+});
+
 export function buildCatalogCandidate(source, item, pin, allowedHosts) {
   if (!isAllowedCatalogUrl(String(item.html_url || ""), allowedHosts)) {
     throw new Error(`disallowed upstream repository URL for ${source.id}`);
@@ -129,18 +144,26 @@ export async function collectAiDevelopmentCandidates({
         `missing or disabled GitHub marketplace source: ${pin.marketplace_source_id}`,
       );
     }
-    const expectedRepository = new URL(pin.repository).pathname
-      .replace(/^\//, "")
-      .replace(/\.git$/i, "");
+    const upstreamSpec = UPSTREAM_SOURCE_SPECS[pin.id];
+    if (
+      !upstreamSpec ||
+      pin.marketplace_source_id !== upstreamSpec.marketplaceSourceId ||
+      pin.repository !== upstreamSpec.repositoryUrl ||
+      source.url !== upstreamSpec.searchUrl
+    ) {
+      throw new Error(`unapproved upstream source definition: ${pin.id}`);
+    }
+    const expectedRepository = upstreamSpec.repositoryFullName;
     if (!/^[a-f0-9]{40}$/.test(pin.commit || "")) {
       throw new Error(`upstream source is not commit-pinned: ${pin.id}`);
     }
-    const response = await fetchImpl(source.url, {
+    const response = await fetchImpl(upstreamSpec.searchUrl, {
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": "open-connect-ai-development-catalog-sync/1.0",
         Authorization: `Bearer ${token}`,
       },
+      redirect: "error",
       signal: AbortSignal.timeout(20_000),
     });
     if (!response.ok) throw new Error(`${source.id} GitHub API returned HTTP ${response.status}`);
