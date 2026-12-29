@@ -16,7 +16,7 @@ test("agent toolkit registry has unique, pinned upstream adapters", () => {
   assert.equal(registry.policy.enabled_by_default, false);
   assert.equal(registry.policy.install_by_default, false);
   assert.equal(registry.policy.execution_by_default, false);
-  assert.equal(registry.adapters.length, 9);
+  assert.equal(registry.adapters.length, 11);
   const ids = new Set();
   for (const adapter of registry.adapters) {
     assert.ok(adapter.id && !ids.has(adapter.id), `duplicate or missing id: ${adapter.id}`);
@@ -47,4 +47,19 @@ test("desktop and server runtimes are not mislabeled as Cloudflare Worker module
   assert.equal(byId["taste-skill"].execution_target, "compatible_agent_hosts");
   assert.equal(byId["100x-engineer-skill"].execution_target, "isolated_agent_runner");
   assert.equal(byId["100x-engineer-skill"].enabled, false);
+});
+
+test("AAS Core and AI development directory are pinned, discovery-only catalog adapters", () => {
+  const byId = Object.fromEntries(registry.adapters.map((adapter) => [adapter.id, adapter]));
+  assert.equal(byId["aas-core"].repository, "sickn33/agentic-awesome-skills");
+  assert.equal(byId["aas-core"].ref, "v23.7.0");
+  assert.match(byId["aas-core"].commit, /^[a-f0-9]{40}$/);
+  assert.equal(byId["aas-core"].execution_target, "read_only_mcp_catalog");
+  assert.equal(byId["aas-core"].enabled, false);
+  assert.equal(byId["aas-core"].install_state, "review_required");
+  assert.equal(byId["aas-core"].license_status, "pending_independent_verification");
+  assert.equal(byId["awesome-ai-driven-development"].repository, "eltociear/awesome-AI-driven-development");
+  assert.match(byId["awesome-ai-driven-development"].commit, /^[a-f0-9]{40}$/);
+  assert.equal(byId["awesome-ai-driven-development"].enabled, false);
+  assert.equal(byId["awesome-ai-driven-development"].install_state, "review_required");
 });
