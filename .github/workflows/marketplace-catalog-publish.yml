@@ -12,7 +12,7 @@ on:
   # suppresses push-triggered workflows for those; publish after the sync
   # workflows instead so the review queue stays current.
   workflow_run:
-    workflows: ["Marketplace catalog sync"]
+    workflows: ["Marketplace catalog sync", "AI development catalog sync"]
     branches: [main]
     types: [completed]
   workflow_dispatch:
