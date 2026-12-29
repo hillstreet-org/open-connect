@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-
 const aiDevelopmentCatalog = JSON.parse(
   await readFile(
     new URL("../config/ai-development-catalog.registry.json", import.meta.url),
@@ -10,16 +9,10 @@ const aiDevelopmentCatalog = JSON.parse(
   ),
 );
 const marketplaceSources = JSON.parse(
-  await readFile(
-    new URL("../config/marketplace-sources.registry.json", import.meta.url),
-    "utf8",
-  ),
+  await readFile(new URL("../config/marketplace-sources.registry.json", import.meta.url), "utf8"),
 );
 const capabilitySources = JSON.parse(
-  await readFile(
-    new URL("../config/capability-sources.registry.json", import.meta.url),
-    "utf8",
-  ),
+  await readFile(new URL("../config/capability-sources.registry.json", import.meta.url), "utf8"),
 );
 
 const registry = JSON.parse(
@@ -78,7 +71,10 @@ test("AAS Core and AI development directory are pinned, discovery-only catalog a
   assert.equal(byId["aas-core"].enabled, false);
   assert.equal(byId["aas-core"].install_state, "review_required");
   assert.equal(byId["aas-core"].license_status, "pending_independent_verification");
-  assert.equal(byId["awesome-ai-driven-development"].repository, "eltociear/awesome-AI-driven-development");
+  assert.equal(
+    byId["awesome-ai-driven-development"].repository,
+    "eltociear/awesome-AI-driven-development",
+  );
   assert.match(byId["awesome-ai-driven-development"].commit, /^[a-f0-9]{40}$/);
   assert.equal(byId["awesome-ai-driven-development"].enabled, false);
   assert.equal(byId["awesome-ai-driven-development"].install_state, "review_required");
@@ -104,7 +100,11 @@ test("AI development catalog is pinned, metadata-only and non-executable", () =>
     aas.selected_skills.map((skill) => skill.id),
     ["systematic-debugging", "test-driven-development", "agents-md"],
   );
-  assert.ok(aas.selected_skills.every((skill) => skill.redistribution === "per_skill_license_review_required"));
+  assert.ok(
+    aas.selected_skills.every(
+      (skill) => skill.redistribution === "per_skill_license_review_required",
+    ),
+  );
 
   const directory = catalog.sources.find((source) => source.id === "awesome-ai-driven-development");
   assert.ok(directory);
@@ -113,7 +113,9 @@ test("AI development catalog is pinned, metadata-only and non-executable", () =>
   assert.equal(directory.integration.enabled, false);
   assert.equal(directory.integration.executable, false);
 
-  for (const plugin of catalog.distribution_surfaces.filter((surface) => surface.kind === "chatgpt_plugin_reference")) {
+  for (const plugin of catalog.distribution_surfaces.filter(
+    (surface) => surface.kind === "chatgpt_plugin_reference",
+  )) {
     assert.equal(plugin.state, "external_reference_only");
     assert.ok(plugin.external_app_reference);
   }
