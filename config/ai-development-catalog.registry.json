@@ -78,7 +78,8 @@
           "codex_agent_invocation": "pending_usage_limit_retest",
           "redistribution": "per_skill_license_review_required"
         }
-      ]
+      ],
+      "marketplace_source_id": "aas-core-agentic-skills"
     },
     {
       "id": "awesome-ai-driven-development",
@@ -105,7 +106,8 @@
           "upstream_reference"
         ],
         "open_connect_runtime": "metadata_reference_only"
-      }
+      },
+      "marketplace_source_id": "awesome-ai-driven-development"
     }
   ],
   "distribution_surfaces": [
