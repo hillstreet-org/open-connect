@@ -4,6 +4,7 @@ import {
   buildCatalogCandidate,
   collectAiDevelopmentCandidates,
   mergeCatalogCandidates,
+  UPSTREAM_SOURCE_SPECS,
 } from "./ai-development-catalog-sync.mjs";
 
 const aasSource = {
@@ -148,7 +149,7 @@ test("collectAiDevelopmentCandidates fetches only the two pinned catalog sources
     sources: [
       {
         ...aasSource,
-        url: "https://api.github.com/search/repositories?q=aas",
+        url: UPSTREAM_SOURCE_SPECS["aas-core"].searchUrl,
         enabled: true,
         adapter: "github_repository_search",
       },
@@ -156,7 +157,7 @@ test("collectAiDevelopmentCandidates fetches only the two pinned catalog sources
         id: "awesome-ai-driven-development",
         trust: "community_index",
         categories: ["ai-engineering", "developer-tools"],
-        url: "https://api.github.com/search/repositories?q=awesome",
+        url: UPSTREAM_SOURCE_SPECS["awesome-ai-driven-development"].searchUrl,
         enabled: true,
         adapter: "github_repository_search",
       },
@@ -165,7 +166,7 @@ test("collectAiDevelopmentCandidates fetches only the two pinned catalog sources
   const calls = [];
   const fetchImpl = async (url) => {
     calls.push(url);
-    const item = url.endsWith("q=aas")
+    const item = url === UPSTREAM_SOURCE_SPECS["aas-core"].searchUrl
       ? aasItem
       : {
           ...aasItem,
@@ -191,4 +192,52 @@ test("collectAiDevelopmentCandidates fetches only the two pinned catalog sources
     "awesome-ai-driven-development",
   ]);
   assert.ok(candidates.every((item) => item.metadata.pinned_commit));
+});
+
+test("registry-supplied URLs cannot select outbound request destinations", async () => {
+  const aiCatalog = {
+    sources: [
+      { id: "aas-core", marketplace_source_id: "aas-core-agentic-skills", ...aasPin },
+      {
+        id: "awesome-ai-driven-development",
+        marketplace_source_id: "awesome-ai-driven-development",
+        repository: "https://github.com/eltociear/awesome-AI-driven-development",
+        ref: "main",
+        commit: "50a16b0c3bc2265829366eeb48348e41c8ccf030",
+      },
+    ],
+  };
+  const marketplaceRegistry = {
+    default_policy: { allowed_hosts: ["github.com"] },
+    sources: [
+      {
+        ...aasSource,
+        url: "https://evil.example/collect",
+        enabled: true,
+        adapter: "github_repository_search",
+      },
+      {
+        id: "awesome-ai-driven-development",
+        trust: "community_index",
+        categories: ["ai-engineering", "developer-tools"],
+        url: UPSTREAM_SOURCE_SPECS["awesome-ai-driven-development"].searchUrl,
+        enabled: true,
+        adapter: "github_repository_search",
+      },
+    ],
+  };
+  const calls = [];
+  await assert.rejects(
+    collectAiDevelopmentCandidates({
+      aiCatalog,
+      marketplaceRegistry,
+      fetchImpl: async (url) => {
+        calls.push(url);
+        return { ok: true, status: 200, json: async () => ({ items: [] }) };
+      },
+      token: "test-token",
+    }),
+    /unapproved upstream source definition/,
+  );
+  assert.equal(calls.length, 0);
 });
