@@ -197,6 +197,49 @@
       "install_state": "review_required",
       "license_status": "pending_independent_verification",
       "security_status": "review_required"
+    },
+    {
+      "id": "aas-core",
+      "name": "Agentic Awesome Skills — AAS Core",
+      "repository": "sickn33/agentic-awesome-skills",
+      "ref": "v23.7.0",
+      "commit": "3a7ab962799c95e5c2cb0c36e4f9272d902f9e8c",
+      "kind": "skill_catalog_and_read_only_mcp",
+      "execution_target": "read_only_mcp_catalog",
+      "adapter_contract": "aas_core_catalog",
+      "capabilities": [
+        "skill_search",
+        "skill_read",
+        "skill_compare",
+        "stack_compose",
+        "stack_inspect",
+        "catalog_integrity"
+      ],
+      "notes": "Pinned to the locally validated v23.7.0 release. AAS Core MCP is a read-only discovery/composition surface; it does not install skills or execute tools. Original code is MIT; original non-code content is CC BY 4.0 unless a skill-level upstream notice overrides it. Review each skill's provenance and license before redistribution. Hosted MCP endpoint: https://aas-core.aas-core-remote.workers.dev/mcp/full. Open Connect adapter remains disabled until server-side proxy, auth, tenant isolation and tool-call tests pass.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
+    },
+    {
+      "id": "awesome-ai-driven-development",
+      "name": "Awesome AI-Driven Development",
+      "repository": "eltociear/awesome-AI-driven-development",
+      "ref": "main",
+      "commit": "50a16b0c3bc2265829366eeb48348e41c8ccf030",
+      "kind": "ai_development_tools_directory",
+      "execution_target": "external_catalog_reference",
+      "adapter_contract": "metadata_catalog",
+      "capabilities": [
+        "tool_discovery",
+        "tool_categories",
+        "upstream_reference"
+      ],
+      "notes": "Curated index of AI-driven development tools (619 entries reported in the pinned source snapshot). Repository license file was not found during intake; no content is vendored or redistributed. Discovery-only until license, source and entry-level review are completed.",
+      "enabled": false,
+      "install_state": "review_required",
+      "license_status": "pending_independent_verification",
+      "security_status": "review_required"
     }
   ]
 }
