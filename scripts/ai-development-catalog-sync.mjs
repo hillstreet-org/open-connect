@@ -81,33 +81,33 @@ export function mergeCatalogCandidates(existing, incoming) {
   const seenFingerprints = new Set();
   const merged = [];
   for (const candidate of byIdentity.values()) {
-    const canonicalUrl = canonicalizeUrl(candidate.canonicalUrl);
-    if (seenUrls.has(canonicalUrl)) continue;
-    seenUrls.add(canonicalUrl);
+    const canonicalKey = canonicalizeUrl(candidate.canonicalUrl);
+    if (seenUrls.has(canonicalKey)) continue;
+    seenUrls.add(canonicalKey);
 
-    let slug = candidate.slug || normalizeOpenSlug(candidate.name || canonicalUrl);
-    let fingerprint = candidate.fingerprint || registryFingerprint({ ...candidate, canonicalUrl });
+    let slug = candidate.slug || normalizeOpenSlug(candidate.name || canonicalKey);
+    let fingerprint = candidate.fingerprint || registryFingerprint(candidate);
     if (seenSlugs.has(slug)) {
-      const suffix = createHash("sha256").update(canonicalUrl).digest("hex").slice(0, 8);
+      const suffix = createHash("sha256").update(canonicalKey).digest("hex").slice(0, 8);
       slug = `${slug}-${suffix}`;
-      fingerprint = registryFingerprint({ ...candidate, canonicalUrl, slug });
+      fingerprint = registryFingerprint({ ...candidate, slug });
     }
     if (seenFingerprints.has(fingerprint)) {
       const suffix = createHash("sha256")
-        .update(`${candidate.sourceId}\0${candidate.externalId}\0${canonicalUrl}`)
+        .update(`${candidate.sourceId}\0${candidate.externalId}\0${canonicalKey}`)
         .digest("hex")
         .slice(0, 8);
       slug = `${slug}-${suffix}`;
-      fingerprint = registryFingerprint({ ...candidate, canonicalUrl, slug });
+      fingerprint = registryFingerprint({ ...candidate, slug });
     }
     if (seenSlugs.has(slug) || seenFingerprints.has(fingerprint)) {
-      throw new Error(`unable to create unique marketplace identity for ${canonicalUrl}`);
+      throw new Error(`unable to create unique marketplace identity for ${canonicalKey}`);
     }
     seenSlugs.add(slug);
     seenFingerprints.add(fingerprint);
-    merged.push({ ...candidate, canonicalUrl, slug, fingerprint });
+    merged.push({ ...candidate, slug, fingerprint });
   }
-  return merged.sort((a, b) => a.canonicalUrl.localeCompare(b.canonicalUrl));
+  return merged;
 }
 
 export async function collectAiDevelopmentCandidates({
