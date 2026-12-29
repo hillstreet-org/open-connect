@@ -3,8 +3,17 @@
   "registry_id": "open-connect-capability-sources",
   "purpose": "Deduplicated sources for MCP servers, skills, plugins, tools, and browser agents.",
   "deduplication": {
-    "identity_key": ["kind", "canonical_url", "canonical_name"],
-    "precedence": ["official", "verified_first_party", "verified_community", "discovery_only"],
+    "identity_key": [
+      "kind",
+      "canonical_url",
+      "canonical_name"
+    ],
+    "precedence": [
+      "official",
+      "verified_first_party",
+      "verified_community",
+      "discovery_only"
+    ],
     "duplicate_tool_policy": "namespace_or_whitelist",
     "duplicate_skill_policy": "retain_highest_precedence_source",
     "install_mode": "idempotent_upsert"
@@ -27,9 +36,18 @@
       "canonical_url": "https://docs.docker.com/ai/docker-agent/tools/mcp/",
       "trust": "official",
       "status": "cataloged",
-      "transports": ["docker-mcp-gateway", "stdio", "streamable-http", "sse"],
+      "transports": [
+        "docker-mcp-gateway",
+        "stdio",
+        "streamable-http",
+        "sse"
+      ],
       "credential_transport": "environment_or_oauth",
-      "policy": ["whitelist_tools", "defer_large_toolsets", "namespace_collisions"]
+      "policy": [
+        "whitelist_tools",
+        "defer_large_toolsets",
+        "namespace_collisions"
+      ]
     },
     {
       "id": "docker-agent-skills",
@@ -59,8 +77,19 @@
       "trust": "official",
       "status": "authorization_required",
       "authentication": "oauth_preferred_or_credential://tinyfish/open-connect",
-      "capabilities": ["search", "fetch", "browser", "agent"],
-      "consumers": ["Open-Connect", "ChatGPT", "Claude", "Codex", "Open-System"]
+      "capabilities": [
+        "search",
+        "fetch",
+        "browser",
+        "agent"
+      ],
+      "consumers": [
+        "Open-Connect",
+        "ChatGPT",
+        "Claude",
+        "Codex",
+        "Open-System"
+      ]
     },
     {
       "id": "toolmatch",
@@ -120,12 +149,48 @@
       "vendored_path": "skills/vendor/openclaw",
       "install_policy": "metadata_only_review_required",
       "license": "MIT"
+    },
+    {
+      "id": "aas-core-agentic-skills",
+      "kind": "skill_provider",
+      "category": "developer",
+      "canonical_url": "https://aaskills.tech/aas-core/",
+      "documentation_url": "https://aaskills.tech/docs/aas-core/",
+      "repository_url": "https://github.com/sickn33/agentic-awesome-skills",
+      "trust": "community_index",
+      "status": "cataloged_metadata_only",
+      "mcp_endpoint": "https://aas-core.aas-core-remote.workers.dev/mcp/full",
+      "release": "v23.7.0",
+      "install_policy": "metadata_only_review_required",
+      "license": "MIT for original code; CC-BY-4.0 for original non-code; individual skill overrides apply",
+      "consumers": [
+        "Open-Connect",
+        "ChatGPT",
+        "Codex",
+        "Claude",
+        "OpenCode"
+      ]
+    },
+    {
+      "id": "awesome-ai-driven-development",
+      "kind": "tool_discovery_provider",
+      "category": "developer",
+      "canonical_url": "https://github.com/eltociear/awesome-AI-driven-development",
+      "trust": "community_index",
+      "status": "discovery_only",
+      "pinned_commit": "50a16b0c3bc2265829366eeb48348e41c8ccf030",
+      "license": null,
+      "import_policy": "metadata_only; no bulk content redistribution until license is verified"
     }
   ],
   "credential_policy": {
     "raw_secrets_in_registry": false,
     "raw_secrets_in_agent_context": false,
-    "allowed_references": ["credential://", "oauth://", "profile://"],
+    "allowed_references": [
+      "credential://",
+      "oauth://",
+      "profile://"
+    ],
     "production_mutations_require_approval": true
   }
 }
