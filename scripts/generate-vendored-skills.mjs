@@ -530,10 +530,20 @@ ${resources.map((r) => `    ${sqlLiteral(r.slug)}`).join(",\n")}
   ]);
 `;
 
-await writeFile(
-  resolve(root, "supabase/migrations/20261006010000_vendored_skill_dedupe_renames.sql"),
-  renameMigration,
+const historicalMigrationPath = resolve(
+  root,
+  "supabase/migrations/20261006010000_vendored_skill_dedupe_renames.sql",
 );
+if (await pathExists(historicalMigrationPath)) {
+  const existingMigration = await readFile(historicalMigrationPath, "utf8");
+  if (existingMigration !== renameMigration) {
+    warnings.push(
+      "historical vendored-skill migration was left unchanged; ship catalog changes in a new additive migration",
+    );
+  }
+} else {
+  await writeFile(historicalMigrationPath, renameMigration);
+}
 
 console.log(
   JSON.stringify(

@@ -120,6 +120,18 @@
       "vendored_path": "skills/vendor/openclaw",
       "install_policy": "metadata_only_review_required",
       "license": "MIT"
+    },
+    {
+      "id": "rea-skills",
+      "kind": "skill_directory",
+      "category": "developer",
+      "canonical_url": "https://github.com/morluto/rea/tree/main/.agents/skills",
+      "trust": "verified_community",
+      "status": "vendored_metadata_only",
+      "discovery": "SKILL.md",
+      "vendored_path": "skills/vendor/rea",
+      "install_policy": "metadata_only_review_required",
+      "license": "MIT"
     }
   ],
   "credential_policy": {
