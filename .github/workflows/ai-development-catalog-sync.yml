@@ -1,0 +1,75 @@
+name: AI development catalog sync
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - config/ai-development-catalog.registry.json
+      - config/marketplace-sources.registry.json
+      - scripts/ai-development-catalog-sync.mjs
+      - scripts/ai-development-catalog-sync.test.mjs
+      - .github/workflows/ai-development-catalog-sync.yml
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: open-connect-ai-development-catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Collect only the pinned AI development sources and merge without replacing existing catalog entries
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/ai-development-catalog-sync.mjs
+      - name: Validate the complete marketplace catalog
+        run: npm run marketplace:validate
+      - name: Test the isolated catalog collector and merge policy
+        run: node --experimental-strip-types --test scripts/ai-development-catalog-sync.test.mjs
+      - name: Create or update the catalog review pull request
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- config/marketplace-candidates.generated.json)" ]; then
+            echo "AI development catalog is current."
+            exit 0
+          fi
+          branch="automation/ai-development-catalog-sync"
+          git config user.name "open-connect-marketplace[bot]"
+          git config user.email "open-connect-marketplace[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add config/marketplace-candidates.generated.json
+          git commit -m "chore(marketplace): add pinned AI development sources"
+          git push --force-with-lease origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')" ]; then
+            gh pr create \
+              --base main \
+              --head "$branch" \
+              --title "chore(marketplace): add AAS Core and AI development sources" \
+              --body "Automated metadata-only discovery of the two pinned AI development sources. Existing catalog rows are preserved. New records remain pending license/security review and are not installable."
+          fi
+          gh workflow run ci.yml --ref "$branch"
+          gh pr merge "$branch" --auto --merge
+      - name: Upload redacted catalog sync evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-development-catalog-sync-${{ github.run_id }}
+          path: audit-results/ai-development-catalog
+          retention-days: 14
+          if-no-files-found: warn
