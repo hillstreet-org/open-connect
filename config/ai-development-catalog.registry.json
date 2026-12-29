@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "open-connect-ai-development-catalog",
+  "canonical_repository": "https://github.com/hillstreet-org/open-connect",
+  "policy": {
+    "ingestion_mode": "metadata_only",
+    "enabled_by_default": false,
+    "install_by_default": false,
+    "execution_by_default": false,
+    "auto_publish": false,
+    "require_source_pin": true,
+    "require_license_review": true,
+    "require_security_review": true,
+    "require_tenant_isolation_test": true,
+    "require_secret_boundary_test": true,
+    "rule": "A catalog entry is not an installed plugin, active MCP connection, or executable capability."
+  },
+  "sources": [
+    {
+      "id": "aas-core",
+      "name": "Agentic Awesome Skills — AAS Core",
+      "repository": "https://github.com/sickn33/agentic-awesome-skills",
+      "ref": "v23.7.0",
+      "commit": "3a7ab962799c95e5c2cb0c36e4f9272d902f9e8c",
+      "version": "23.7.0",
+      "package": "aas_core",
+      "catalog_integrity": "sha256-7aa764d8e11e50ded78286726fda8bcb43ecedb8f95714ad4cf8ca8bfa109d54",
+      "documentation": "https://aaskills.tech/aas-core/",
+      "setup_documentation": "https://aaskills.tech/docs/aas-core/",
+      "hosted_mcp_endpoint": "https://aas-core.aas-core-remote.workers.dev/mcp/full",
+      "chatgpt_app_reference": "asdk_app_6b331500e65c819192a49c3e390370f3",
+      "license": {
+        "code": "MIT",
+        "original_non_code_content": "CC-BY-4.0",
+        "scope_note": "Individual imported skills may carry more specific upstream licenses and attribution requirements."
+      },
+      "integration": {
+        "kind": "read_only_skill_catalog_mcp",
+        "state": "cataloged_adapter_disabled",
+        "enabled": false,
+        "installable": false,
+        "executable": false,
+        "supported_clients": [
+          "ChatGPT",
+          "Codex",
+          "Claude Code",
+          "OpenCode"
+        ],
+        "capabilities": [
+          "skill_search",
+          "skill_read",
+          "skill_compare",
+          "stack_compose",
+          "stack_inspect"
+        ],
+        "open_connect_runtime": "not_implemented",
+        "activation_gate": "Implement authenticated MCP proxy, tenant isolation, tool allowlisting, audit events and end-to-end tool-call tests before enabling."
+      },
+      "selected_skills": [
+        {
+          "id": "systematic-debugging",
+          "local_codex_path": "~/.agents/skills/systematic-debugging/SKILL.md",
+          "local_file_integrity": "matched_pinned_release",
+          "codex_agent_invocation": "pending_usage_limit_retest",
+          "redistribution": "per_skill_license_review_required"
+        },
+        {
+          "id": "test-driven-development",
+          "local_codex_path": "~/.agents/skills/test-driven-development/SKILL.md",
+          "local_file_integrity": "matched_pinned_release",
+          "codex_agent_invocation": "pending_usage_limit_retest",
+          "redistribution": "per_skill_license_review_required"
+        },
+        {
+          "id": "agents-md",
+          "local_codex_path": "~/.agents/skills/agents-md/SKILL.md",
+          "local_file_integrity": "matched_pinned_release",
+          "codex_agent_invocation": "pending_usage_limit_retest",
+          "redistribution": "per_skill_license_review_required"
+        }
+      ]
+    },
+    {
+      "id": "awesome-ai-driven-development",
+      "name": "Awesome AI-Driven Development",
+      "repository": "https://github.com/eltociear/awesome-AI-driven-development",
+      "ref": "main",
+      "commit": "50a16b0c3bc2265829366eeb48348e41c8ccf030",
+      "snapshot_tool_count": 619,
+      "chatgpt_app_reference": "plugins_6b3317270e7481919d8fc1e2a1a4a9a8",
+      "license": {
+        "repository_license": null,
+        "status": "not_found_pending_verification",
+        "policy": "Do not redistribute the directory content or bundled entries until licensing is established."
+      },
+      "integration": {
+        "kind": "developer_tool_discovery_directory",
+        "state": "cataloged_discovery_only",
+        "enabled": false,
+        "installable": false,
+        "executable": false,
+        "capabilities": [
+          "tool_discovery",
+          "category_browsing",
+          "upstream_reference"
+        ],
+        "open_connect_runtime": "metadata_reference_only"
+      }
+    }
+  ],
+  "distribution_surfaces": [
+    {
+      "id": "chatgpt-aas-core",
+      "kind": "chatgpt_plugin_reference",
+      "external_app_reference": "asdk_app_6b331500e65c819192a49c3e390370f3",
+      "state": "external_reference_only"
+    },
+    {
+      "id": "chatgpt-ai-development-tools-catalog",
+      "kind": "chatgpt_plugin_reference",
+      "external_app_reference": "plugins_6b3317270e7481919d8fc1e2a1a4a9a8",
+      "state": "external_reference_only"
+    },
+    {
+      "id": "open-connect-marketplace",
+      "kind": "marketplace_metadata",
+      "state": "review_required",
+      "installable": false,
+      "published_to_database": false
+    },
+    {
+      "id": "open-connect-mcp",
+      "kind": "mcp_capability",
+      "state": "not_exposed",
+      "reason": "The current Open Connect MCP runtime does not yet proxy AAS Core tools."
+    }
+  ]
+}
