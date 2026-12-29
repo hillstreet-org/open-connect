@@ -166,17 +166,18 @@ test("collectAiDevelopmentCandidates fetches only the two pinned catalog sources
   const calls = [];
   const fetchImpl = async (url) => {
     calls.push(url);
-    const item = url === UPSTREAM_SOURCE_SPECS["aas-core"].searchUrl
-      ? aasItem
-      : {
-          ...aasItem,
-          id: 456,
-          name: "awesome-AI-driven-development",
-          full_name: "eltociear/awesome-AI-driven-development",
-          html_url: "https://github.com/eltociear/awesome-AI-driven-development",
-          license: null,
-          owner: { login: "eltociear" },
-        };
+    const item =
+      url === UPSTREAM_SOURCE_SPECS["aas-core"].searchUrl
+        ? aasItem
+        : {
+            ...aasItem,
+            id: 456,
+            name: "awesome-AI-driven-development",
+            full_name: "eltociear/awesome-AI-driven-development",
+            html_url: "https://github.com/eltociear/awesome-AI-driven-development",
+            license: null,
+            owner: { login: "eltociear" },
+          };
     return { ok: true, status: 200, json: async () => ({ items: [item] }) };
   };
   const candidates = await collectAiDevelopmentCandidates({

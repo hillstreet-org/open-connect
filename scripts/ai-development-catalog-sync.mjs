@@ -16,13 +16,15 @@ export const UPSTREAM_SOURCE_SPECS = Object.freeze({
     marketplaceSourceId: "aas-core-agentic-skills",
     repositoryUrl: "https://github.com/sickn33/agentic-awesome-skills",
     repositoryFullName: "sickn33/agentic-awesome-skills",
-    searchUrl: "https://api.github.com/search/repositories?q=agentic-awesome-skills+in%3Aname+user%3Asickn33",
+    searchUrl:
+      "https://api.github.com/search/repositories?q=agentic-awesome-skills+in%3Aname+user%3Asickn33",
   }),
   "awesome-ai-driven-development": Object.freeze({
     marketplaceSourceId: "awesome-ai-driven-development",
     repositoryUrl: "https://github.com/eltociear/awesome-AI-driven-development",
     repositoryFullName: "eltociear/awesome-AI-driven-development",
-    searchUrl: "https://api.github.com/search/repositories?q=awesome-AI-driven-development+in%3Aname+user%3Aeltociear",
+    searchUrl:
+      "https://api.github.com/search/repositories?q=awesome-AI-driven-development+in%3Aname+user%3Aeltociear",
   }),
 });
 
