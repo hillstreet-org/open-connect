@@ -68,3 +68,26 @@ The 100x source describes a portable skill suite and a separate CLI. Its upstrea
 ## Known Open Connect MCP limitation
 
 At the time of this catalog, the production MCP server exposes only `open_connect_status` and `open_connect_agent_chat`. The catalog above does not imply that the listed third-party tools are already callable through MCP. Implement and test server-side capability handlers before describing them as available.
+
+
+## AAS Core and AI development tools
+
+Open Connect records AAS Core and the AI-driven development directory as separate catalog resources. These are source references and discovery integrations, not claims that third-party runtimes are installed or callable through the Open Connect MCP server.
+
+| Resource | Source pin | Open Connect representation | State |
+|---|---|---|---|
+| AAS Core | `sickn33/agentic-awesome-skills@v23.7.0` — `3a7ab962799c95e5c2cb0c36e4f9272d902f9e8c` | Skill catalog + read-only MCP provider reference | Cataloged; adapter disabled pending server-side auth, tenant isolation and tool-call tests |
+| Awesome AI-Driven Development | `eltociear/awesome-AI-driven-development@50a16b0c3bc2265829366eeb48348e41c8ccf030` | Discovery-only developer-tool directory | Cataloged; license verification pending |
+
+AAS Core surfaces:
+- Documentation: https://aaskills.tech/aas-core/
+- Hosted MCP endpoint: https://aas-core.aas-core-remote.workers.dev/mcp/full
+- Upstream: https://github.com/sickn33/agentic-awesome-skills
+- ChatGPT plugin reference: `asdk_app_6b331500e65c819192a49c3e390370f3`
+- AI Development Tools Catalog plugin reference: `plugins_6b3317270e7481919d8fc1e2a1a4a9a8`
+
+The pinned local Codex selection references `systematic-debugging`, `test-driven-development`, and `agents-md`. The installed local files were integrity-checked against the pinned release. Codex agent-level invocation was still blocked by the account usage limit during the last recorded smoke test; Open Connect must not advertise these skills as remotely executable until an authenticated integration test passes.
+
+License boundary: AAS original code is MIT; original documentation and other non-code written content are CC BY 4.0 unless a more specific upstream notice applies. Individual imported skills can carry their own license and attribution requirements. The AI-driven development directory did not expose a repository LICENSE file during intake. Therefore neither source is bulk-vendored by this change. Every imported skill or tool must be reviewed independently.
+
+Both adapters remain `enabled: false`, `install_state: review_required`, and `execution_by_default: false`. Marketplace discovery is metadata-only. No third-party package, MCP server, plugin code, or credential is installed or executed by catalog sync.
