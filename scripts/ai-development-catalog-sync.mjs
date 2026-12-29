@@ -16,9 +16,8 @@ export function buildCatalogCandidate(source, item, pin, allowedHosts) {
     throw new Error(`disallowed upstream repository URL for ${source.id}`);
   }
   const description = item.description ? String(item.description).slice(0, 500) : null;
-  const license = item.license?.spdx_id && item.license.spdx_id !== "NOASSERTION"
-    ? item.license.spdx_id
-    : null;
+  const license =
+    item.license?.spdx_id && item.license.spdx_id !== "NOASSERTION" ? item.license.spdx_id : null;
   const suspicious = hasSuspiciousMetadata(`${item.name || ""}\n${description || ""}`);
   const candidate = {
     sourceId: source.id,
@@ -122,11 +121,17 @@ export async function collectAiDevelopmentCandidates({
   }
   const results = [];
   for (const pin of aiCatalog.sources) {
-    const source = marketplaceRegistry.sources.find((entry) => entry.id === pin.marketplace_source_id);
+    const source = marketplaceRegistry.sources.find(
+      (entry) => entry.id === pin.marketplace_source_id,
+    );
     if (!source || source.enabled === false || source.adapter !== "github_repository_search") {
-      throw new Error(`missing or disabled GitHub marketplace source: ${pin.marketplace_source_id}`);
+      throw new Error(
+        `missing or disabled GitHub marketplace source: ${pin.marketplace_source_id}`,
+      );
     }
-    const expectedRepository = new URL(pin.repository).pathname.replace(/^\//, "").replace(/\.git$/i, "");
+    const expectedRepository = new URL(pin.repository).pathname
+      .replace(/^\//, "")
+      .replace(/\.git$/i, "");
     if (!/^[a-f0-9]{40}$/.test(pin.commit || "")) {
       throw new Error(`upstream source is not commit-pinned: ${pin.id}`);
     }
@@ -143,8 +148,10 @@ export async function collectAiDevelopmentCandidates({
     const item = (payload.items || []).find(
       (entry) => String(entry.full_name || "").toLowerCase() === expectedRepository.toLowerCase(),
     );
-    if (!item) throw new Error(`${source.id} did not return expected repository ${expectedRepository}`);
-    const allowedHosts = source.allowed_result_hosts || marketplaceRegistry.default_policy.allowed_hosts;
+    if (!item)
+      throw new Error(`${source.id} did not return expected repository ${expectedRepository}`);
+    const allowedHosts =
+      source.allowed_result_hosts || marketplaceRegistry.default_policy.allowed_hosts;
     results.push(buildCatalogCandidate(source, item, pin, allowedHosts));
   }
   return results;
@@ -173,22 +180,34 @@ async function main() {
   await mkdir(auditPath, { recursive: true });
   await writeFile(
     resolve(auditPath, "summary.json"),
-    `${JSON.stringify({
-      sourceIds: incoming.map((candidate) => candidate.sourceId),
-      incomingCandidates: incoming.length,
-      mergedCandidates: merged.length,
-      changed,
-      reviewStates: Object.fromEntries(
-        incoming.map((candidate) => [candidate.sourceId, candidate.reviewState]),
-      ),
-    }, null, 2)}\n`,
+    `${JSON.stringify(
+      {
+        sourceIds: incoming.map((candidate) => candidate.sourceId),
+        incomingCandidates: incoming.length,
+        mergedCandidates: merged.length,
+        changed,
+        reviewStates: Object.fromEntries(
+          incoming.map((candidate) => [candidate.sourceId, candidate.reviewState]),
+        ),
+      },
+      null,
+      2,
+    )}\n`,
   );
-  console.log(JSON.stringify({
-    incomingCandidates: incoming.length,
-    mergedCandidates: merged.length,
-    changed,
-    reviewStates: Object.fromEntries(incoming.map((candidate) => [candidate.sourceId, candidate.reviewState])),
-  }, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        incomingCandidates: incoming.length,
+        mergedCandidates: merged.length,
+        changed,
+        reviewStates: Object.fromEntries(
+          incoming.map((candidate) => [candidate.sourceId, candidate.reviewState]),
+        ),
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

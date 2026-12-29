@@ -146,7 +146,12 @@ test("collectAiDevelopmentCandidates fetches only the two pinned catalog sources
   const marketplaceRegistry = {
     default_policy: { allowed_hosts: ["github.com"] },
     sources: [
-      { ...aasSource, url: "https://api.github.com/search/repositories?q=aas", enabled: true, adapter: "github_repository_search" },
+      {
+        ...aasSource,
+        url: "https://api.github.com/search/repositories?q=aas",
+        enabled: true,
+        adapter: "github_repository_search",
+      },
       {
         id: "awesome-ai-driven-development",
         trust: "community_index",
@@ -181,9 +186,9 @@ test("collectAiDevelopmentCandidates fetches only the two pinned catalog sources
   });
   assert.equal(candidates.length, 2);
   assert.equal(calls.length, 2);
-  assert.deepEqual(
-    candidates.map((item) => item.sourceId).sort(),
-    ["aas-core-agentic-skills", "awesome-ai-driven-development"],
-  );
+  assert.deepEqual(candidates.map((item) => item.sourceId).sort(), [
+    "aas-core-agentic-skills",
+    "awesome-ai-driven-development",
+  ]);
   assert.ok(candidates.every((item) => item.metadata.pinned_commit));
 });
