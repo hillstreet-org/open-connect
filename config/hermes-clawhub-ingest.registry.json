@@ -1043,6 +1043,20 @@
       "risk": "medium",
       "state": "review_required",
       "review_reason": "Automated catalog ingestion; license verification and a security review are required before this entry can become approved."
+    },
+    {
+      "slug": "open-oc-plugin-lusor-lusor",
+      "kind": "plugin",
+      "runtime": "openclaw",
+      "install_command": "openclaw plugins install lusor/lusor",
+      "source_ref": "lusor/lusor",
+      "source_type": "clawhub_registry",
+      "publisher": "lusor",
+      "canonical_url": "https://clawhub.ai/lusor/plugins/lusor",
+      "license": null,
+      "risk": "medium",
+      "state": "review_required",
+      "review_reason": "Automated catalog ingestion; license verification and a security review are required before this entry can become approved."
     }
   ],
   "operator_install_batches": {
@@ -1108,7 +1122,8 @@
       "openclaw plugins install agentmail/agentmail",
       "openclaw plugins install martian-engineering/lossless-claw",
       "openclaw plugins install openclaw/qwen-provider",
-      "openclaw plugins install openclaw/slack"
+      "openclaw plugins install openclaw/slack",
+      "openclaw plugins install lusor/lusor"
     ],
     "hold_for_deep_review": [
       "hermes plugins install claude-subscription-directsdk",
@@ -1131,12 +1146,12 @@
     ]
   },
   "last_sync": {
-    "synced_at": "2026-12-29T07:13:47+00:00",
+    "synced_at": "2027-01-02T06:27:48+00:00",
     "mode": "metadata_only",
     "hermes_candidates_seen": 6,
     "clawhub_candidates_seen": 26,
-    "packages_added": 0,
-    "packages_total": 70,
+    "packages_added": 1,
+    "packages_total": 71,
     "notes": []
   }
 }
